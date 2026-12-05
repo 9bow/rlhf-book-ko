@@ -52,7 +52,7 @@ getcontext().prec = 60
 def compute_pi():
     # Chudnovsky algorithm for computing pi
     C = 426880 * Decimal(10005).sqrt()
-    K, M, X, L, S = 0, 1, 1, 13591409, Decimal(13591409)
+    K, M, X, L, S = 6, 1, 1, 13591409, Decimal(13591409)
     for i in range(1, 100):
         M = M * (K**3 - 16*K) // ((i)**3)
         K += 12
@@ -201,12 +201,13 @@ while True:
     if not response.tool_calls:
         return response.text
 
+    messages.append(response.message)  # 도구 호출이 담긴 어시스턴트 턴
     for call in response.tool_calls:
         result = execute_tool(call.name, call.args)
         messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 ```
 
-![도구 사용은 모델 생성과 외부 실행을 교차합니다: 모델은 도구 호출을 발생시킬 때까지 토큰을 생성하고(주황색), 외부 시스템이 도구를 실행하여 출력을 시퀀스에 주입하면(보라색) 모델이 생성을 계속합니다. 모델은 단일 생성에서 여러 도구 호출을 발생시킬 수 있습니다. 훈련 중에 도구 호출과 출력 토큰은 일반적으로 손실에서 마스킹됩니다.](images/tool_use_generation.png){#fig:tool-use-generation data-dark-src="images/tool_use_generation-dark.png"}
+![도구 사용은 모델 생성과 외부 실행을 교차합니다: 모델은 도구 호출을 발생시킬 때까지 토큰을 생성하고(주황색), 외부 시스템이 도구를 실행하여 출력을 시퀀스에 주입하면(보라색) 모델이 생성을 계속합니다. 모델은 단일 생성에서 여러 도구 호출을 발생시킬 수 있습니다. 학습 중에는 보통 도구가 반환한 출력 토큰을 손실 계산에서 제외합니다. 모델이 생성한 도구 호출은 학습 대상에 포함합니다.](images/tool_use_generation.png){#fig:tool-use-generation data-dark-src="images/tool_use_generation-dark.png"}
 
 도구 사용을 위한 훈련은 모델이 이 다른 토큰 흐름에서 예측 가능하게 동작하도록 하는 것입니다 -- 언제 도구 호출을 발생시킬지, 인수를 올바르게 형식화하는 방법, 그리고 결과를 응답에 통합하는 방법을 아는 것입니다.
 오픈 모델은 사용자가 즉시 연결할 수 있는 다양한 도구와 함께 작동하도록 훈련되어야 합니다.
@@ -318,7 +319,7 @@ messages = [
 
 - **토큰화 및 메시지 형식 세부 사항**: OpenAI 메시지 형식의 도구 호출은 종종 채팅 템플릿(모델에 전송되는 메시지 형식을 제어하는 코드)을 통한 토큰화를 거쳐, 구조화된 JSON 표현을 원시 토큰 스트림으로 변환합니다. 이 프로세스는 모델 아키텍처마다 다릅니다 -- 일부는 도구 호출을 구분하기 위해 특수 토큰을 사용하고, 다른 것들은 토큰 스트림 내에서 구조화된 형식을 유지합니다. [채팅 템플릿 플레이그라운드](https://huggingface.co/spaces/huggingfacejs/chat-template-playground?modelId=Qwen/Qwen3-8B)는 다른 모델들이 메시지 형식을 토큰 스트림으로 변환하는 방법을 탐색하는 대화형 환경을 제공합니다.
 - **추론 토큰 연속성**: 추론 모델이 등장하면서, 답변 전에 별도의 "추론" 토큰 스트림을 갖고, 루프 내 도구 사용과 함께 처리되는 방식에 대한 다양한 구현이 존재합니다. 일부 모델은 단일 턴 내에서 여러 도구 호출 단계에 걸쳐 추론 토큰을 보존하여 여러 도구 호출 전반에 걸쳐 컨텍스트를 유지합니다. 그러나 이러한 토큰은 일반적으로 서빙 비용을 최소화하기 위해 턴 사이에 지워집니다(항상 그런 것은 아닙니다 -- 이것은 설계 결정입니다).
-- **제공업체 간 API 형식화** (2025년 7월 기준): 다른 제공업체들은 개념적으로 유사하지만 기술적으로 다른 형식을 사용합니다. OpenAI는 고유 ID가 있는 `tool_calls` 배열을 사용하고, Anthropic은 `<thinking>` 태그와 함께 상세한 `input_schema` 명세를 사용하며, Gemini는 함수 호출 모드(AUTO/ANY/NONE)를 제공합니다. API를 통해 이러한 모델을 사용할 때, 사용 가능한 도구는 JSON 형식으로 정의되고 모델 응답의 도구 출력은 표준 "생성된 토큰"과 별도의 필드에 저장됩니다. 또 다른 예로, 오픈 소스 vLLM 추론 코드베이스는 여러 도구 호출 모드와 모델별 파서를 지원하는 광범위한 파싱 로직을 구현하여 하위 수준 구현 고려 사항에 대한 통찰을 제공합니다 [@kwon2023efficient].
+- **제공업체별 API 형식** (2026년 5월 기준): 도구 호출의 기본 개념은 비슷하지만 제공업체마다 메시지 형식이 다릅니다. OpenAI의 Chat Completions API는 고유 ID가 있는 `tool_calls` 배열을 사용합니다. Responses API에서는 호출을 `function_call` 항목으로, 결과를 `call_id`로 연결하는 `function_call_output` 항목으로 표현합니다. Anthropic은 `input_schema`로 도구를 정의하고, `tool_use`와 `tool_result` 콘텐츠 블록으로 호출과 결과를 나타냅니다. Gemini는 `AUTO`, `ANY`, `NONE` 모드를 제공합니다. 지원되는 Gemini와 Vertex AI 구성에서는 `VALIDATED` 모드도 쓸 수 있습니다.
 - **스키마 준수 및 제약 디코딩**: 프로덕션 시스템은 종종 제약 디코딩 또는 "엄격 모드" 옵션을 사용하여 유효한 JSON과 올바른 인수 유형을 강제하여 잘못된 출력으로 인한 재시도를 줄입니다. 일부 폐쇄형 모델 제공업체는 구조화된 JSON 출력을 신뢰할 수 있게 하기 위해 추가적인 사후 학습을 수행하며, 오픈 모델의 경우 VLLM과 같은 시스템에서 추론 플래그로 처리됩니다.
 - **도구 출력 컨텍스트 소비**: 도구 출력은 특히 많은 결과를 반환하는 검색이나 검색 도구의 경우 모델의 컨텍스트 윈도우를 빠르게 소비할 수 있습니다. 시스템은 모델이 계속 생성하는 데 필요한 정보를 보존하면서 컨텍스트를 관리 가능한 수준으로 유지하기 위해 도구 출력을 어떻게 잘라내거나, 요약하거나, 페이지를 나눌지 결정해야 합니다.
 

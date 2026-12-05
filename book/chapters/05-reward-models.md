@@ -255,7 +255,7 @@ ORM의 훈련 데이터는 표준 선호도 조정과 유사한 방식으로 구
 > 아키텍처적으로, 이는 우리의 검증자가 언어 모델임을 의미하며, 토큰별로 예측을 출력하는 작은 스칼라 헤드를 가진다.
 > 우리는 이 스칼라 헤드를 언어 모델의 최종 역임베딩 (unembedding) 레이어가 출력하는 로짓에 작동하는 단일 편향 파라미터와 단일 이득 파라미터로 구현한다.
 
-이를 번역하면, 전체 시퀀스에 대해 하나의 로짓을 출력하는 전통적인 RM의 분류 헤드 대신 매 토큰에 스칼라 로짓을 출력하는 작은 헤드를 사용한다. 원래 GSM8K 논문은 이 ORM을 다음 토큰 언어 모델링 손실과 함께 학습했지만, 이것이 이후의 기본 관행으로 이어지지는 않았다.
+일반적인 보상 모델은 선형 헤드로 전체 시퀀스에 로짓 하나를 출력한다. 이 구현은 작은 헤드로 토큰마다 스칼라 로짓을 출력한다. 원래 GSM8K 논문은 이 ORM을 다음 토큰 언어 모델링 손실과 함께 학습했지만, 이것이 이후의 기본 관행으로 이어지지는 않았다.
 
 `outcome reward model`이라는 표현은 2022년에 결과 감독 ORM과 과정 보상 모델을 비교한 연구 [@uesato2022solving]에서 등장했다. 이 연구 계열에는 별도 스칼라 헤드 대신 LLM 토크나이저의 `correct`·`incorrect` 토큰을 단계 수준 신호로 쓰는 구현도 있다.
 형식적으로, [@lyu2025exploring]에 따르면 이는 토큰별 이진 교차 엔트로피 (binary cross-entropy) 손실이다:
@@ -354,7 +354,7 @@ loss = F.binary_cross_entropy_with_logits(
 
 [@lightman2023let]에 따르면, 이진 레이블 PRM은 일반적으로 단계별 교차 엔트로피 손실로 최적화된다:
 
-$$\mathcal{L}_{\text{PRM}}(\theta) = - \mathbb{E}_{(x, s) \sim \mathcal{D}} \left[ \sum_{i=1}^{K} y_{s_i} \log r_\theta(s_i \mid x, s_{< i}) + (1 - y_{s_i}) \log \left(1 - r_\theta(s_i \mid x, s_{< i})\right) \right] $$ {#eq:prm_loss}
+$$\mathcal{L}_{\text{PRM}}(\theta) = - \mathbb{E}_{(x, s) \sim \mathcal{D}} \left[ \sum_{i=1}^{K} \left( y_{s_i} \log r_\theta(s_i \mid x, s_{< i}) + (1 - y_{s_i}) \log \left(1 - r_\theta(s_i \mid x, s_{< i})\right) \right) \right] $$ {#eq:prm_loss}
 
 여기서 $s$는 $K$개의 주석이 달린 단계를 가진 샘플링된 사고의 연쇄이고, $y_{s_i} \in \{0,1\}$은 $i$번째 단계가 올바른지를 나타내며, $r_\theta(s_i \mid x, s_{< i})$는 원래 프롬프트 $x$와 모든 이전 단계 $s_{< i}$에 조건화된 단계 $s_i$가 유효하다는 PRM의 예측 확률이다.
 

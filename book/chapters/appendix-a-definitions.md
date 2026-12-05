@@ -72,7 +72,7 @@ $$ \mathcal{D}_{\text{KL}}(P || Q) = \sum_{x \in \mathcal{X}} P(x) \log \left(\f
 
 - **궤적 ($\tau$)**: 궤적 $\tau$는 에이전트가 경험하는 상태, 행동, 보상의 시퀀스이다: $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, ..., s_T, a_T, r_T)$.
 
-- **궤적 분포 ($(\tau\mid\pi)$)**: 정책 $\pi$ 하에서 궤적의 확률은 $P(\tau\mid\pi) = p(s_0)\prod_{t=0}^T \pi(a_t\mid s_t)p(s_{t+1}\mid s_t,a_t)$이며, 여기서 $p(s_0)$는 사전 상태 분포이고 $p(s_{t+1}\mid s_t,a_t)$는 전이 확률이다.
+- **궤적 분포 ($P(\tau\mid\pi)$)**: 정책 $\pi$ 하에서 궤적의 확률은 $P(\tau\mid\pi) = p(s_0)\prod_{t=0}^T \pi(a_t\mid s_t)p(s_{t+1}\mid s_t,a_t)$이며, 여기서 $p(s_0)$는 사전 상태 분포이고 $p(s_{t+1}\mid s_t,a_t)$는 전이 확률이다.
 
 - **정책 ($\pi$)**, RLHF에서는 **정책 모델 (policy model)**이라고도 한다: 강화학습 (RL)에서 정책은 주어진 상태에서 어떤 행동을 취할지 결정하기 위해 에이전트가 따르는 전략이나 규칙이다: $\pi(a\mid s)$.
 
@@ -108,9 +108,9 @@ $$ \mathcal{D}_{\text{KL}}(P || Q) = \sum_{x \in \mathcal{X}} P(x) \log \left(\f
 
 - **합성 데이터 (Synthetic Data)**: AI 모델을 위한 학습 데이터로 다른 AI 시스템의 출력인 것이다. 이는 모델의 개방형 프롬프트에서 생성된 텍스트부터 기존 콘텐츠를 재작성하는 모델까지 어떤 것이든 될 수 있다.
 - **증류 (Distillation)**: 증류는 AI 모델 학습에서 더 강력한 모델의 출력으로 모델을 학습시키는 일반적인 관행의 집합이다. 이것은 강하고 작은 모델을 만드는 것으로 알려진 합성 데이터의 한 유형이다. 대부분의 모델은 오픈 가중치 모델의 경우 라이선스를 통해, API를 통해서만 접근 가능한 모델의 경우 서비스 약관을 통해 증류에 관한 규칙을 명확히 한다. 증류라는 용어는 이제 ML 문헌의 특정 기술적 정의와 함께 중의적 의미를 갖게 되었다.
-- **(교사-학생) 지식 증류 (Knowledge Distillation)**: 특정 교사에서 학생 모델로의 지식 증류 (knowledge distillation)는 위에서 설명한 특정 유형의 증류이자 용어가 유래한 곳이다. 이것은 신경망 손실이 선택된 출력에서 직접 학습하는 대신 여러 잠재적 토큰/로짓 (logit)에 걸쳐 교사 모델의 로그 확률로부터 학습하도록 수정되는 특정 딥러닝 방법이다 [@hinton2015distilling]. 지식 증류로 학습된 현대 모델 시리즈의 예는 Gemma 2 [@team2024gemma] 또는 Gemma 3이다. 언어 모델링 설정의 경우, 다음 토큰 손실 함수는 다음과 같이 수정될 수 있으며 [@agarwal2024policy], 학생 모델 $P_\theta$가 교사 분포 $P_\phi$에서 학습한다:
+- **(교사-학생) 지식 증류 (Knowledge Distillation)**: 특정 교사에서 학생 모델로의 지식 증류 (knowledge distillation)는 위에서 설명한 특정 유형의 증류이자 용어가 유래한 곳이다. 이것은 신경망 손실이 선택된 출력에서 직접 학습하는 대신 여러 잠재적 토큰/로짓 (logit)에 걸쳐 교사 모델의 로그 확률로부터 학습하도록 수정되는 특정 딥러닝 방법이다 [@hinton2015distilling]. 지식 증류로 학습된 현대 모델 시리즈의 예는 Gemma 2 [@team2024gemma] 또는 Gemma 3이다. 언어 모델링 설정의 경우, 다음 토큰 손실 함수는 다음과 같이 수정될 수 있으며 [@agarwal2024policy], 학생 모델 $P_\theta$는 어휘 집합 $\mathcal{V}$ 위의 교사 분포 $P_\phi$를 학습한다.
 
-$$\mathcal{L}_{\text{KD}}(\theta) = -\,\mathbb{E}_{x \sim \mathcal{D}}\left[\sum_{t=1}^{T} P_{\phi}(x_t \mid x_{<t}) \log P_{\theta}(x_t \mid x_{<t})\right]. $$ {#eq:knowledge_distillation}
+$$\mathcal{L}_{\text{KD}}(\theta) = -\,\mathbb{E}_{x \sim \mathcal{D}}\left[\sum_{t=1}^{T} \sum_{v \in \mathcal{V}} P_{\phi}(v \mid x_{<t}) \log P_{\theta}(v \mid x_{<t})\right]. $$ {#eq:knowledge_distillation}
 
 - **문맥 내 학습 (ICL, In-context Learning)**: 여기서 문맥 내는 언어 모델의 컨텍스트 창 내의 모든 정보를 가리킨다. 보통 이것은 프롬프트에 추가된 정보이다. 문맥 내 학습의 가장 단순한 형태는 프롬프트 전에 유사한 형태의 예시들을 추가하는 것이다. 고급 버전은 특정 사용 사례에 어떤 정보를 포함시킬지 학습할 수 있다.
 - **사고의 연쇄 (CoT, Chain-of-Thought)**: 사고의 연쇄는 문제를 단계별 형태로 분해하는 동작으로 모델을 유도하는 언어 모델의 특정 동작이다. 이것의 원래 버전은 "단계별로 생각해 봅시다"라는 프롬프트를 통한 것이었다 [@wei2022chain].

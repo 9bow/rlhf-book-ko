@@ -1,70 +1,69 @@
-# Teaching Slides
+# 강의 슬라이드
 
-Lecture slides for the RLHF Book, built with [colloquium](https://github.com/natolambert/colloquium).
+RLHF Book 강의 슬라이드는 [Colloquium](https://github.com/natolambert/colloquium)으로 빌드합니다. Colloquium은 개발 중이며, 강의 콘텐츠와 함께 슬라이드 도구도 갱신됩니다.
 
-Colloquium is under active development -- expect improvements to the slide tooling alongside the content.
+## 강의 목록
 
-## Lecture sets
+- `course/`에는 책을 바탕으로 만든 입문 강의, 질의응답, 대화 자료가 있습니다. [한국어 강좌 페이지](https://9bow.github.io/rlhf-book-ko/course)
+- `SALA-2026/`은 2026년 3월 SALA 발표입니다.
+- `Cornell-CS4789-2026/`은 2026년 11월 코넬대학교 강화학습 초청 강의입니다.
+- `MIT-67920-2026/`은 코넬 강의에 분산 강화학습 시스템과 사후 학습 사례를 보강한 2026년 12월 MIT 초청 강의입니다.
 
-- **`course/`** — Published introductory course based on the book, including lecture, Q&A, and conversation decks ([course page](https://rlhfbook.com/course))
-- **`SALA-2026/`** — Talk presented at SALA in March 2026
+## 설치
 
-## Setup
-
-Install from the repo root (this pulls `colloquium` from GitHub via the `teach` extra):
+저장소 루트에서 다음 명령을 실행하세요. `teach` 추가 의존성은 `pyproject.toml`에 지정한 Colloquium 커밋을 설치합니다.
 
 ```bash
 uv sync --extra teach
 ```
 
-The `teach` extra intentionally tracks the GitHub source while `colloquium` is moving quickly.
-When running slide commands directly, use `uv run --extra teach ...` so `colloquium` is available even in a fresh environment.
+새 환경에서 슬라이드 명령을 바로 실행할 때는 `uv run --extra teach ...`를 사용하세요.
 
-Or install from a local clone for development:
+Colloquium 자체를 수정하려면 로컬 복제본을 설치할 수 있습니다.
 
 ```bash
 uv pip install -e /path/to/colloquium
 ```
 
-## Building
+## 빌드
 
-From the repo root:
+저장소 루트에서 전체 슬라이드를 빌드하세요. PDF 출력에는 Chrome 또는 Chromium이 필요합니다.
 
 ```bash
 make teach
 ```
 
-Or build a single lecture:
+다음 명령으로 강의 하나의 HTML을 빌드할 수도 있습니다.
 
 ```bash
 uv run --extra teach colloquium build teach/course/lec1-chap1-3.md -o build/html/teach/course/lec1-chap1-3/
 ```
 
-Output goes to `build/html/teach/`.
+빌드 결과는 `build/html/teach/`에 저장됩니다.
 
-## Live Preview
+## 미리 보기
 
-For course lectures, keep the generated HTML in `teach/course/` so `assets/...` image links resolve:
+정규 강의는 `assets/...` 이미지 링크가 작동하도록 HTML을 `teach/course/`에 생성하세요.
 
 ```bash
 uv run --extra teach python -c "from colloquium.serve import serve; serve('teach/course/lec5-chap7.md', port=8081, output_dir='teach/course')"
 ```
 
-Open `http://localhost:8081/lec5-chap7.html`.
+브라우저에서 `http://localhost:8081/lec5-chap7.html`을 여세요.
 
-For standalone talks with local assets, run from the talk directory:
+개별 발표는 발표 자료가 있는 디렉터리에서 미리 보기를 실행하세요.
 
 ```bash
 cd teach/SALA-2026
 uv run --extra teach colloquium serve talk.md
 ```
 
-Before sharing a preview URL, check at least one expected image URL returns `200 image/...`.
+미리 보기 주소를 공유하기 전에 이미지 URL이 HTTP `200`과 `image/...` 콘텐츠 유형을 반환하는지 확인하세요.
 
-## Talk Assets
+## 이미지 파일
 
-Each talk keeps its images in a local `assets/` directory (e.g. `teach/SALA-2026/assets/`). Reference them with relative paths in slides:
+발표별 이미지는 `teach/SALA-2026/assets/`처럼 각 발표의 `assets/` 디렉터리에 넣으세요. 슬라이드에서는 상대 경로로 참조하세요.
 
 ```markdown
-![description](assets/image.png)
+![이미지 설명](assets/image.png)
 ```

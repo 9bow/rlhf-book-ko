@@ -218,7 +218,7 @@ Tülu 3 레시피는 세 단계로 구성됩니다:
 ### DeepSeek R1: 추론을 위한 RLVR 확장
 
 OpenAI의 o1과 같은 추론 언어 모델의 부상으로, 사후 학습의 모범 사례는 학습 단계 전반에 걸쳐 컴퓨팅을 재배치하고 재분배하도록 다시 진화했습니다.
-추론 모델 사후 학습 레시피에 대한 가장 명확한 문서화는 DeepSeek R1 [@guo2025deepseek]이며, 이는 Alibaba의 더 큰 Qwen 3 모델들 (즉, 32B 및 225B MoE 모델만) [@yang2025qwen3] 또는 Xiaomi의 MiMo 7B [@xia2025mimo]에도 반영되었습니다.
+추론 모델 사후 학습 레시피에 대한 가장 명확한 문서화는 DeepSeek R1 [@guo2025deepseek]이며, 이는 Alibaba의 더 큰 Qwen 3 모델들 (즉, 밀집형 32B와 MoE 235B 모델만) [@yang2025qwen3] 또는 Xiaomi의 MiMo 7B [@xia2025mimo]에도 반영되었습니다.
 ![DeepSeek-R1의 다단계 학습 파이프라인. *Nature*에 게재된 DeepSeek R1 논문의 [그림 2](https://www.nature.com/articles/s41586-025-09422-z/figures/2)를 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)에 따라 재현했습니다 [@guo2025deepseek].](images/deepseek-r1-pipeline.png){#fig:deepseek-r1-pipeline .center}
 
 그림(@fig:deepseek-r1-pipeline)에 제시된 DeepSeek 레시피는 다음과 같습니다:

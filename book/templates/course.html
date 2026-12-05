@@ -99,77 +99,35 @@
       font-size: 0.9em;
     }
 
-    .slides-section h2 {
-      border-bottom: 3px solid #0645ad;
-      padding-bottom: 0.3em;
-      margin-top: 2em;
-      margin-bottom: 1em;
-    }
-
-    /* Other lectures sections */
+    /* Section headings: quiet, no rule. The dots above do the separating. */
+    .slides-section h2,
     .other-lectures-section h2 {
-      border-bottom: 3px solid #0645ad;
-      padding-bottom: 0.3em;
-      margin-top: 2em;
-      margin-bottom: 1em;
+      font-size: 1.5em;
+      margin-top: 0;
+      margin-bottom: 0.6em;
     }
 
-    .other-lectures-section h3 {
-      margin-top: 1.5em;
-      margin-bottom: 0.75em;
-      color: #333;
+    /* Three-dot break between sections */
+    hr.section-dots {
+      border: 0;
+      height: auto;
+      background: none;
+      margin: 2.75em 0 2.25em;
+      text-align: center;
+      color: #999;
+      overflow: visible;
     }
 
-    /* Talk entry — single column, full width */
-    .talk-entry {
-      border: 1px solid #e2e2e2;
-      border-radius: 0.35em;
-      background: #fff;
-      box-shadow: 0 4px 12px rgba(17, 17, 17, 0.06);
-      overflow: hidden;
-      margin-bottom: 2em;
+    hr.section-dots::before {
+      content: "\00b7\2002\00b7\2002\00b7";
+      font-size: 1.6em;
+      line-height: 1;
+      letter-spacing: 0.15em;
+      margin-right: -0.15em;
     }
 
-    /* Interactive slide viewer */
-    .slide-viewer {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%; /* 16:9 */
-      overflow: hidden;
-      background: #1a1a1a;
-    }
-
-    .slide-viewer iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 1280px;
-      height: 720px;
-      transform-origin: top left;
-      border: none;
-    }
-
-
-    /* Info bar below the viewer */
-    .talk-info {
-      padding: 1em 1.5em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75em;
-      border-top: 1px solid #e2e2e2;
-    }
-
-    .talk-info-left h3 {
-      margin: 0 0 0.25em 0;
-      font-size: 1.1em;
-    }
-
-    .talk-info-left .meta {
-      font-size: 0.85em;
-      color: #666;
-      margin: 0;
+    .slides-section .course-list {
+      margin-top: 1.25em;
     }
 
     .talk-actions {
@@ -177,15 +135,6 @@
       align-items: center;
       gap: 0.6em;
       flex-shrink: 0;
-    }
-
-    .talk-actions .tag {
-      display: inline-block;
-      font-size: 0.8em;
-      padding: 0.2em 0.6em;
-      border-radius: 0.25em;
-      background: rgba(6, 69, 173, 0.08);
-      color: #0645ad;
     }
 
     .btn {
@@ -216,47 +165,150 @@
       background: rgba(192, 57, 43, 0.18);
     }
 
-    .btn-source {
-      border-color: #333;
-      background: rgba(51, 51, 51, 0.1);
-      color: #333;
-    }
-
-    .btn-source:hover {
-      background: rgba(51, 51, 51, 0.18);
-    }
-
+    /* Dense lecture rows: flat list, hairline separators */
     .course-list {
-      display: grid;
-      gap: 1em;
+      border-top: 1px solid #e2e2e2;
     }
 
-    .course-entry {
-      border: 1px solid #e2e2e2;
-      border-radius: 0.35em;
-      background: #fff;
-      box-shadow: 0 4px 12px rgba(17, 17, 17, 0.06);
-      padding: 1.1em 1.3em;
+    .course-row {
+      border-bottom: 1px solid #e2e2e2;
+      padding: 0.55em 0.3em;
+    }
+
+    .course-row:hover {
+      background: rgba(6, 69, 173, 0.03);
+    }
+
+    .course-row h3 {
+      margin: 0 0 0.15em 0;
+      font-size: 1em;
+    }
+
+    .course-row .meta {
+      font-size: 0.85em;
+      color: #666;
+      margin: 0;
+      flex: 1 1 16em;
+    }
+
+    .course-row-lower {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1em;
+      align-items: baseline;
+      gap: 0.3em 1.25em;
       flex-wrap: wrap;
     }
 
-    .course-entry h3 {
-      margin: 0 0 0.2em 0;
-      font-size: 1.05em;
-    }
-
-    .course-entry .meta {
-      font-size: 0.9em;
-      color: #666;
+    .course-row-lower h3 {
+      flex: 1 1 16em;
       margin: 0;
     }
 
-    .course-entry.qa-entry {
-      background: #f7f7f7;
+    .row-actions {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.85em;
+    }
+
+    .row-actions .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
+      font-size: inherit;
+      color: #0645ad;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .row-actions .action:hover {
+      text-decoration: underline;
+    }
+
+    .row-actions .sep {
+      color: #999;
+      margin: 0 0.55em;
+    }
+
+    .row-actions .action-watch {
+      color: #c0392b;
+    }
+
+    .row-actions .action-source {
+      color: #555;
+    }
+
+    .course-row.qa-row {
+      background: #f9f9f9;
+      padding-left: 1.3em;
+    }
+
+    .course-row.qa-row:hover {
+      background: rgba(6, 69, 173, 0.03);
+    }
+
+    .qa-row h3 {
+      font-size: 0.92em;
+      color: #444;
+    }
+
+    /* Unfurlable question list on Q&A rows */
+    .qa-row .course-row-lower h3 {
+      flex: 0 1 auto;
+    }
+
+    .qa-toggle {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 0.85em;
+      color: #0645ad;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .qa-toggle::before {
+      content: '\25B8';
+      display: inline-block;
+      margin-right: 0.35em;
+      transition: transform 0.15s ease;
+    }
+
+    .qa-toggle[aria-expanded="true"]::before {
+      transform: rotate(90deg);
+    }
+
+    .qa-toggle:hover {
+      text-decoration: underline;
+    }
+
+    ul.qa-questions {
+      margin: 0.4em 0 0.25em;
+      padding-left: 1.9em;
+      font-size: 0.85em;
+    }
+
+    .qa-questions li {
+      margin: 0.2em 0;
+      color: #444;
+    }
+
+    .qa-questions a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .qa-questions a:hover {
+      color: #0645ad;
+      text-decoration: underline;
+    }
+
+    .qa-questions .qa-time {
+      color: #c0392b;
+    }
+
+    .qa-questions .qa-time:hover {
+      color: #c0392b;
     }
 
     .welcome-video {
@@ -282,16 +334,6 @@
       font-size: 0.9em;
       color: #666;
       margin: 0;
-    }
-
-    .page-guide {
-      margin: 0 0 2em;
-      padding-left: 1.2em;
-      color: #333;
-    }
-
-    .page-guide li {
-      margin-bottom: 0.45em;
     }
 
     /* Compact Books & Courses grid */
@@ -405,35 +447,60 @@
     :root[data-theme="dark"] .talk-group .when {
       color: var(--color-text-faint);
     }
-    :root[data-theme="dark"] .slides-section h2,
-    :root[data-theme="dark"] .other-lectures-section h2 {
-      border-bottom-color: var(--color-link);
+    :root[data-theme="dark"] hr.section-dots {
+      background: none;
+      color: var(--color-text-faint);
     }
-    :root[data-theme="dark"] .other-lectures-section h3,
-    :root[data-theme="dark"] .page-guide {
-      color: var(--color-heading);
-    }
-    :root[data-theme="dark"] .talk-entry,
-    :root[data-theme="dark"] .course-entry,
     :root[data-theme="dark"] .welcome-video,
     :root[data-theme="dark"] .resource-card {
       border-color: var(--color-border);
       background: var(--color-bg-section);
       box-shadow: 0 4px 12px var(--color-shadow);
     }
-    :root[data-theme="dark"] .talk-info {
-      border-top-color: var(--color-border);
-    }
-    :root[data-theme="dark"] .talk-info-left .meta,
-    :root[data-theme="dark"] .course-entry .meta,
+    :root[data-theme="dark"] .course-row .meta,
     :root[data-theme="dark"] .welcome-video .meta,
     :root[data-theme="dark"] .resource-card .rc-meta {
       color: var(--color-text-muted);
     }
-    :root[data-theme="dark"] .course-entry.qa-entry {
+    :root[data-theme="dark"] .course-list,
+    :root[data-theme="dark"] .course-row {
+      border-color: var(--color-border);
+    }
+    :root[data-theme="dark"] .course-row:hover,
+    :root[data-theme="dark"] .course-row.qa-row:hover {
+      background: rgba(96, 165, 250, 0.07);
+    }
+    :root[data-theme="dark"] .row-actions .action {
+      color: var(--color-link);
+    }
+    :root[data-theme="dark"] .row-actions .sep {
+      color: var(--color-text-faint);
+    }
+    :root[data-theme="dark"] .row-actions .action-watch {
+      color: #f87171;
+    }
+    :root[data-theme="dark"] .row-actions .action-source {
+      color: var(--color-text-muted);
+    }
+    :root[data-theme="dark"] .course-row.qa-row {
       background: var(--color-bg-subtle);
     }
-    :root[data-theme="dark"] .talk-actions .tag,
+    :root[data-theme="dark"] .qa-row h3 {
+      color: var(--color-text-muted);
+    }
+    :root[data-theme="dark"] .qa-toggle {
+      color: var(--color-link);
+    }
+    :root[data-theme="dark"] .qa-questions li {
+      color: var(--color-text-muted);
+    }
+    :root[data-theme="dark"] .qa-questions a:hover {
+      color: var(--color-link);
+    }
+    :root[data-theme="dark"] .qa-questions .qa-time,
+    :root[data-theme="dark"] .qa-questions .qa-time:hover {
+      color: #f87171;
+    }
     :root[data-theme="dark"] .resource-card .rc-kind {
       background: rgba(96, 165, 250, 0.14);
       color: var(--color-link);
@@ -455,14 +522,6 @@
     :root[data-theme="dark"] .btn-watch:hover {
       background: rgba(248, 113, 113, 0.24);
     }
-    :root[data-theme="dark"] .btn-source {
-      border-color: var(--color-border-strong);
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--color-text);
-    }
-    :root[data-theme="dark"] .btn-source:hover {
-      background: rgba(148, 163, 184, 0.24);
-    }
     :root[data-theme="dark"] .resource-card:hover {
       border-color: var(--color-link);
       background: rgba(96, 165, 250, 0.08);
@@ -481,7 +540,7 @@
   </script>
 </head>
 <body>
-<button id="theme-toggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환" aria-pressed="false">
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
   <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
   <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
 </button>
@@ -489,15 +548,6 @@
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="icon-watch" viewBox="0 0 24 24" fill="currentColor">
       <polygon points="5 3 19 12 5 21 5 3"/>
-    </symbol>
-    <symbol id="icon-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-    </symbol>
-    <symbol id="icon-slides" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/>
-    </symbol>
-    <symbol id="icon-github" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
     </symbol>
   </svg>
 
@@ -508,19 +558,21 @@
     <navigation-dropdown expanded="false"></navigation-dropdown>
   </header>
 
+  <!-- Pagefind only indexes pages carrying data-pagefind-body once any indexed
+       page uses it (the chapter template does), so mark the course content. -->
   <div data-pagefind-body data-pagefind-meta="title:강좌">
   <h1>강좌</h1>
 
   <p>
-    책을 따라가는 전체 강좌와 추가 자료, 저자가 진행한 다른 강의를 모았습니다.
+    책을 따라가는 정규 강의와 저자의 초청 강의, 추가 학습 자료를 모았습니다.
   </p>
 
-  <p class="meta">슬라이드 덱은 대체로 Claude Opus로 초안을 만들고, 사람이 상당한 수정을 더해 완성합니다. 예외는 각 덱에 별도로 표시됩니다.</p>
+  <p class="meta">저자는 최신 모델의 도움을 받아 마크다운 슬라이드 도구인 <a href="https://github.com/natolambert/colloquium" target="_blank" rel="noopener noreferrer">Colloquium</a>으로 강의 자료를 만들었습니다. 풀 리퀘스트를 환영합니다. 수업에 맞게 슬라이드를 수정하거나 확장해도 됩니다.</p>
 
   <div class="welcome-video">
     <div>
       <h3>강좌 소개</h3>
-      <p class="meta">무엇을 배우게 되는지에 대한 소개와 개요</p>
+      <p class="meta">강좌 구성과 학습 내용</p>
     </div>
     <div class="talk-actions">
       <a href="https://www.youtube.com/watch?v=jQPiH-KB4B0&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y" class="btn btn-watch" target="_blank" rel="noopener noreferrer">
@@ -530,205 +582,289 @@
     </div>
   </div>
 
-  <ul class="page-guide">
-    <li><a href="#prerequisites"><strong>선수 지식</strong></a> &mdash; 시작 전에 알고 있으면 좋은 배경입니다.</li>
-    <li><a href="#lectures"><strong>주요 자료</strong></a> &mdash; 책의 챕터 순서를 따라가는 핵심 강의 시리즈입니다. 녹화 영상, 슬라이드, PDF, 소스를 제공합니다.</li>
-    <li><a href="#extra-resources"><strong>추가 자료</strong></a> &mdash; 추천 도서, 외부 RL 강좌, 각 챕터와 함께 보면 좋은 Nathan의 발표를 모았습니다.</li>
-    <li><a href="#other-lectures"><strong>기타 초청 강의와 발표</strong></a> &mdash; 초청 강연 및 독립 발표 자료입니다.</li>
-  </ul>
+  <section class="slides-section" id="lectures">
+    <p id="prerequisites">주로 AI 분야 석사 과정이나 박사 과정 초반의 학습자를 대상으로 합니다. 필요한 내용을 익히며 따라가고 싶은 분이라면 누구나 들을 수 있습니다.</p>
 
-  <section class="slides-section" id="prerequisites">
-    <h2>선수 지식</h2>
+    <p>강화학습과 언어 모델링을 처음 배우는 분도 시작할 수 있습니다. 낯선 수학, 코드, 용어는 최신 LLM에 풀이를 요청해 가며 공부할 수 있습니다. 궁금한 주제는 더 깊이 살펴보고, 영상은 관심 있는 순서로 골라 보세요.</p>
 
-    <p>이 강좌는 대략 AI 분야의 초기 박사과정 또는 석사과정 학생을 염두에 두고 있지만, 충분히 시간을 들여 학습할 의지가 있는 사람이라면 따라올 수 있도록 설계되어 있습니다.</p>
-
-    <p>시작하기 위해 강화학습이나 언어 모델링 배경지식이 반드시 필요한 것은 아닙니다. 열심히 공부하는 학습자라면 오늘날의 상위 LLM을 튜터로 활용해 낯선 수학, 코드, 용어를 풀어가며 전체 강좌를 따라갈 수 있습니다. 흥미가 가는 주제를 깊이 파고들고, 영상을 건너뛰거나 순서를 바꾸어 봐도 좋습니다.</p>
-
-    <p>전통적인 교과과정 경로를 선호한다면, 보통 언어 모델링/NLP의 기초와 기본 머신러닝(예: AI 입문, ML 입문 수업) 정도가 배경지식입니다.</p>
-
-    <div class="course-entry" id="prerequisite-review">
-      <div>
-        <h3>LLM 사후 학습을 위한 ML 기초</h3>
-        <p class="meta">언어 모델링, KL, 교차 엔트로피 등 사후 학습에 필요한 ML 선수 지식을 복습해 강좌에 적응하기 위한 자료</p>
-      </div>
-      <div class="talk-actions">
-        <a href="https://www.youtube.com/watch?v=MMDNaeIFVy8&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=2" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-        <a href="/teach/course/lec0-prereq-review/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-        <a href="/teach/course/lec0-prereq-review/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-        <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec0-prereq-review.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
-      </div>
-    </div>
+    <p>정규 교과 과정에 맞춰 준비하려면 언어 모델링이나 자연어 처리 기초와 머신러닝 기초를 익혀 두세요. AI와 머신러닝 입문 강의가 출발점이 될 수 있습니다.</p>
 
     <p class="meta"><a href="#extra-resources" style="display: inline-flex; align-items: center; gap: 0.4em;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>추가 학습 자료</a></p>
-  </section>
-
-  <section class="slides-section" id="lectures">
-    <h2>주요 자료</h2>
 
     <div class="course-list">
-      <div class="course-entry" id="lecture-1-overview">
-        <div>
-          <h3>강의 1: 개요</h3>
-          <p class="meta">1–3장 &middot; RLHF와 사후 학습의 기초</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=o6l6tJQgUg4&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=2" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec1-chap1-3/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec1-chap1-3/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec1-chap1-3.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="prerequisite-review">
+        <h3>강의 0. LLM 사후 학습을 위한 머신러닝 기초</h3>
+        <div class="course-row-lower">
+          <p class="meta">언어 모델링, KL 발산, 교차 엔트로피 등 사후 학습에 쓰이는 기초 개념을 복습합니다.</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=MMDNaeIFVy8&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=2" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec0-prereq-review/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec0-prereq-review/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec0-prereq-review.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-2-ift-rm-rs">
-        <div>
-          <h3>강의 2: IFT, 보상 모델, 거부 샘플링</h3>
-          <p class="meta">4, 5, 9장 &middot; 핵심 최적화 방법 섹션의 시작</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=4gIwiSPmQkU&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=3" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec2-chap4-5-9/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec2-chap4-5-9/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec2-chap4-5-9.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-1-overview">
+        <h3>강의 1. 학습 개요</h3>
+        <div class="course-row-lower">
+          <p class="meta">1~3장 &middot; RLHF와 사후 학습의 기초</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=o6l6tJQgUg4&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=2" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec1-chap1-3/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec1-chap1-3/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec1-chap1-3.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-3-rl-theory">
-        <div>
-          <h3>강의 3: RL 동기와 수학</h3>
-          <p class="meta">6장 1부 &middot; 정책 그래디언트 수학, 직관, 이론</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=K_Sj_-1BUMM&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=4" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec3-chap6-p1/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec3-chap6-p1/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec3-chap6-p1.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-2-ift-rm-rs">
+        <h3>강의 2. 지시 미세조정, 보상 모델, 거부 샘플링</h3>
+        <div class="course-row-lower">
+          <p class="meta">4장, 5장, 9장 &middot; 핵심 최적화 방법 첫 강의</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=4gIwiSPmQkU&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=3" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec2-chap4-5-9/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec2-chap4-5-9/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec2-chap4-5-9.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-4-rl-implementation">
-        <div>
-          <h3>강의 4: RL 구현과 실무</h3>
-          <p class="meta">6장 2부 &middot; 코드, 손실 집계, 비동기 학습, 실용적 엔지니어링</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=i-AIMpZHgeg&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=5" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec4-chap6-p2/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec4-chap6-p2/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec4-chap6-p2.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-3-rl-theory">
+        <h3>강의 3. 강화학습의 동기와 수학</h3>
+        <div class="course-row-lower">
+          <p class="meta">6장 I &middot; 정책 그래디언트의 직관과 이론</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=K_Sj_-1BUMM&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=4" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec3-chap6-p1/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec3-chap6-p1/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec3-chap6-p1.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry qa-entry" id="qa-01">
-        <div>
-          <h3>Q&amp;A 1: 독자 질문, 1–4강</h3>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=x-MqKBzoxkI&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=6" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/qa-01/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/qa-01/" class="btn" target="_blank"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/qa-01.md?plain=1" class="btn btn-source" target="_blank"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-4-rl-implementation">
+        <h3>강의 4. 강화학습 구현과 실무</h3>
+        <div class="course-row-lower">
+          <p class="meta">6장 II &middot; 코드, 손실 집계, 비동기 학습과 구현</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=i-AIMpZHgeg&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=5" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec4-chap6-p2/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec4-chap6-p2/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec4-chap6-p2.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-5-reasoning">
-        <div>
-          <h3>강의 5: 추론 모델의 부상</h3>
-          <p class="meta">7장 &middot; RLVR, 추론 시간 스케일링, 2025년 추론 모델 흐름</p>
+      <div class="course-row qa-row" id="qa-01">
+        <div class="course-row-lower">
+          <h3>Q&amp;A 1. 독자 질문, 1~4강</h3>
+          <button type="button" class="qa-toggle" aria-expanded="false">질문 펼치기</button>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=6" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-01/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-01/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/qa-01.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=o4AB5xHIDdM&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=7" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec5-chap7/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec5-chap7/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec5-chap7.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+        <ul class="qa-questions" hidden>
+            <li><a href="teach/course/qa-01/#3" target="_blank" rel="noopener noreferrer">이 강좌를 듣기 전에 무엇을 공부하면 좋을까요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=38s" target="_blank" rel="noopener noreferrer">(0:38)</a></li>
+            <li><a href="teach/course/qa-01/#6" target="_blank" rel="noopener noreferrer">SFT용 합성 데이터를 만들 때 교사 모델 하나를 쓰는 편이 나을까요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=125s" target="_blank" rel="noopener noreferrer">(2:05)</a></li>
+            <li><a href="teach/course/qa-01/#11" target="_blank" rel="noopener noreferrer">쌍대 비교 보상 모델, ORM, PRM, 생성형 보상 모델을 함께 평가하는 벤치마크가 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=313s" target="_blank" rel="noopener noreferrer">(5:13)</a></li>
+            <li><a href="teach/course/qa-01/#13" target="_blank" rel="noopener noreferrer">어떤 경우에 시퀀스별 보상 대신 토큰별 보상을 쓰나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=384s" target="_blank" rel="noopener noreferrer">(6:24)</a></li>
+            <li><a href="teach/course/qa-01/#16" target="_blank" rel="noopener noreferrer">PPO의 이점은 GAE로만 계산할 수 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=479s" target="_blank" rel="noopener noreferrer">(7:59)</a></li>
+            <li><a href="teach/course/qa-01/#18" target="_blank" rel="noopener noreferrer">중요도 비율 &rho;의 텐서 형태는 어떻게 되나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=555s" target="_blank" rel="noopener noreferrer">(9:15)</a></li>
+            <li><a href="teach/course/qa-01/#21" target="_blank" rel="noopener noreferrer">PPO는 왜 정책 손실과 가치 손실 모두에 <code>torch.max</code>를 쓰나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=680s" target="_blank" rel="noopener noreferrer">(11:20)</a></li>
+            <li><a href="teach/course/qa-01/#24" target="_blank" rel="noopener noreferrer">합성 데이터를 만들기 쉬워지면 데이터 주석 업체는 어떤 역할을 할 수 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=x-MqKBzoxkI&t=791s" target="_blank" rel="noopener noreferrer">(13:11)</a></li>
+        </ul>
+      </div>
+      <div class="course-row" id="lecture-5-reasoning">
+        <h3>강의 5. 추론 모델의 부상</h3>
+        <div class="course-row-lower">
+          <p class="meta">7장 &middot; RLVR, 추론 시간 스케일링, 2025년의 추론 모델</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=o4AB5xHIDdM&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=7" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec5-chap7/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec5-chap7/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec5-chap7.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-6-dpo">
-        <div>
-          <h3>강의 6: 직접 선호 최적화</h3>
-          <p class="meta">8장 &middot; DPO 단계별 도출, 변형 방법, 실무</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=6g6b4gvO-y0&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=8" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec6-chap8-dpo/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec6-chap8-dpo/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec6-chap8-dpo.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-6-dpo">
+        <h3>강의 6. 직접 선호 최적화</h3>
+        <div class="course-row-lower">
+          <p class="meta">8장 &middot; DPO 유도 과정, 변형 기법과 구현</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=6g6b4gvO-y0&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=8" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec6-chap8-dpo/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec6-chap8-dpo/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec6-chap8-dpo.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry qa-entry" id="conversation-01">
-        <div>
-          <h3>대화 1: 2026년 최전선 사후 학습 레시피 (Finbarr Timbers와 함께)</h3>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=sbXEPxIazqY&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=9" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/conversation-01/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/conversation-01/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/conversation-01.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row qa-row" id="conversation-01">
+        <div class="course-row-lower">
+          <h3>대화 1. 2026년 최전선 사후 학습 레시피 (Finbarr Timbers)</h3>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=sbXEPxIazqY&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=9" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/conversation-01/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/conversation-01/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/conversation-01.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-7-synthetic-data">
-        <div>
-          <h3>강의 7: 합성 데이터와 현대 사후 학습 방법</h3>
-          <p class="meta">12장 &middot; 온-정책 증류, AI 피드백, 헌법적 AI, 루브릭</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=6nyJ8y8ghsE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=10" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec7-chap12-synthetic-data/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec7-chap12-synthetic-data/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec7-chap12-synthetic-data.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-7-synthetic-data">
+        <h3>강의 7. 합성 데이터와 현대 사후 학습 방법</h3>
+        <div class="course-row-lower">
+          <p class="meta">12장 &middot; 온-정책 증류, AI 피드백, 헌법적 AI, 평가 기준표</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=6nyJ8y8ghsE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=10" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec7-chap12-synthetic-data/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec7-chap12-synthetic-data/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec7-chap12-synthetic-data.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry qa-entry" id="qa-02">
-        <div>
-          <h3>Q&amp;A 2: 독자 질문, 5–7강</h3>
+      <div class="course-row qa-row" id="qa-02">
+        <div class="course-row-lower">
+          <h3>Q&amp;A 2. 독자 질문, 5~7강</h3>
+          <button type="button" class="qa-toggle" aria-expanded="false">질문 펼치기</button>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=gB-bYUECpzE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=11" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-02/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-02/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/qa-02.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=gB-bYUECpzE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=11" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/qa-02/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/qa-02/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/qa-02.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+        <ul class="qa-questions" hidden>
+            <li><a href="teach/course/qa-02/#3" target="_blank" rel="noopener noreferrer">정정. 강화학습 이점으로 표현한 지식 증류 슬라이드(7강)</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=32s" target="_blank" rel="noopener noreferrer">(0:32)</a></li>
+            <li><a href="teach/course/qa-02/#6" target="_blank" rel="noopener noreferrer">정정. KL 발산과 거리의 차이(0강)</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=100s" target="_blank" rel="noopener noreferrer">(1:40)</a></li>
+            <li><a href="teach/course/qa-02/#9" target="_blank" rel="noopener noreferrer">정정. 브래들리–테리 손실의 유도 과정(2강, 5장)</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=267s" target="_blank" rel="noopener noreferrer">(4:27)</a></li>
+            <li><a href="teach/course/qa-02/#13" target="_blank" rel="noopener noreferrer">프로그래밍과 수학 과제를 제공할 수 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=374s" target="_blank" rel="noopener noreferrer">(6:14)</a></li>
+            <li><a href="teach/course/qa-02/#17" target="_blank" rel="noopener noreferrer">6장 표기에서 주의할 점. 보상의 인덱스, 스칼라 위치, 궤적의 기댓값</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=494s" target="_blank" rel="noopener noreferrer">(8:14)</a></li>
+            <li><a href="teach/course/qa-02/#21" target="_blank" rel="noopener noreferrer">알고리즘에 따라 &nabla;J(&theta;)와 J(&theta;)를 번갈아 쓰는 이유는 무엇인가요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=gB-bYUECpzE&t=720s" target="_blank" rel="noopener noreferrer">(12:00)</a></li>
+        </ul>
+      </div>
+      <div class="course-row" id="lecture-8-preferences">
+        <h3>강의 8. 선호도의 본질과 선호도 데이터</h3>
+        <div class="course-row-lower">
+          <p class="meta">10장, 11장 &middot; 선호도를 수치로 나타내는 발상의 기원과 불투명한 데이터 관행</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=Y2tv5vuaxFs&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=13" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec8-chap10-11-preferences/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec8-chap10-11-preferences/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec8-chap10-11-preferences.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-8-preferences">
-        <div>
-          <h3>강의 8: "선호도"와 선호도 데이터</h3>
-          <p class="meta">10, 11장 &middot; 선호도의 역사, 선호도 데이터 엔진, 답하기 어려운 질문들</p>
-        </div>
-        <div class="talk-actions">
-          <a href="https://www.youtube.com/watch?v=Y2tv5vuaxFs&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=13" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a>
-          <a href="/teach/course/lec8-chap10-11-preferences/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/course/lec8-chap10-11-preferences/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 슬라이드</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec8-chap10-11-preferences.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
+      <div class="course-row" id="lecture-9-overoptimization">
+        <h3>강의 9. 과최적화와 RLHF의 좋지 않은 평판</h3>
+        <div class="course-row-lower">
+          <p class="meta">14장, 부록 B &middot; 굿하트의 법칙, 보상 해킹, 아첨, 스타일</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=y04JhXpiI4s&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec9-chap14-appb-overoptimization/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec9-chap14-appb-overoptimization/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec9-chap14-appb-overoptimization.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
         </div>
       </div>
-      <div class="course-entry" id="lecture-9-overoptimization">
-        <div><h3>강의 9: 과최적화와 RLHF의 좋지 않은 평판</h3><p class="meta">14장, 부록 B &middot; 굿하트의 법칙, 보상 해킹, 아첨, 스타일</p></div>
-        <div class="talk-actions"><a href="https://www.youtube.com/watch?v=y04JhXpiI4s&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a><a href="/teach/course/lec9-chap14-appb-overoptimization/slides.pdf" class="btn" download>PDF</a><a href="/teach/course/lec9-chap14-appb-overoptimization/" class="btn" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+      <div class="course-row" id="lecture-10-regularization">
+        <h3>강의 10. 강화학습의 정규화와 일반화, SFT의 망각</h3>
+        <div class="course-row-lower">
+          <p class="meta">15장 &middot; KL 페널티, 암묵적 정규화, 강화학습에서 망각이 줄어드는 이유</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=IwpYxANrpUs&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=15" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec10-chap15-regularization/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec10-chap15-regularization/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec10-chap15-regularization.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
       </div>
-      <div class="course-entry" id="lecture-10-regularization">
-        <div><h3>강의 10: RL의 정규화와 일반화</h3><p class="meta">15장 &middot; KL 패널티, 암묵적 정규화, 망각</p></div>
-        <div class="talk-actions"><a href="https://www.youtube.com/watch?v=IwpYxANrpUs&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=15" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a><a href="/teach/course/lec10-chap15-regularization/slides.pdf" class="btn" download>PDF</a><a href="/teach/course/lec10-chap15-regularization/" class="btn" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+      <div class="course-row qa-row" id="conversation-02">
+        <h3>대화 2. 학술 연구에서 최전선 모델까지 (Scott Geng)</h3>
+        <div class="course-row-lower">
+          <p class="meta">학술 연구의 결과를 최전선에 가까운 모델에 적용하려면 무엇이 필요한지 이야기합니다. 저자와 Scott이 Olmo 3에 DPO를 적용한 경험을 바탕으로, 연구 아이디어를 더 복잡한 학습 시스템에 통합하는 과정을 살펴봅니다.</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=rhA7pLVt4E0&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=16" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/assets/from-research-to-practice.pdf" download>PDF</a></div>
+        </div>
       </div>
-      <div class="course-entry" id="lecture-11-tools">
-        <div><h3>강의 11: 도구 사용, 함수 호출, 그리고 에이전트</h3><p class="meta">13장 &middot; 도구 사용과 에이전트 시스템</p></div>
-        <div class="talk-actions"><a href="https://www.youtube.com/watch?v=GMry2DzC304&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=17" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a><a href="/teach/course/lec11-chap13-tools/slides.pdf" class="btn" download>PDF</a><a href="/teach/course/lec11-chap13-tools/" class="btn" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+      <div class="course-row" id="lecture-11-tools">
+        <h3>강의 11. 도구 사용, 함수 호출, 에이전트</h3>
+        <div class="course-row-lower">
+          <p class="meta">13장 &middot; 도구가 필요한 이유, MCP와 하네스, 도구 사용을 위한 강화학습</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=GMry2DzC304&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=17" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec11-chap13-tools/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec11-chap13-tools/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec11-chap13-tools.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
       </div>
-      <div class="course-entry" id="lecture-12-evaluation">
-        <div><h3>강의 12: 프런티어 모델 평가의 진화</h3><p class="meta">16장 &middot; 벤치마크, 에이전트 평가, 재현성</p></div>
-        <div class="talk-actions"><a href="https://www.youtube.com/watch?v=dFafQmClYq4&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=19" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a><a href="/teach/course/lec12-chap16-evals/slides.pdf" class="btn" download>PDF</a><a href="/teach/course/lec12-chap16-evals/" class="btn" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+      <div class="course-row qa-row" id="qa-03">
+        <div class="course-row-lower">
+          <h3>Q&amp;A 3. 독자 질문, 8~11강</h3>
+          <button type="button" class="qa-toggle" aria-expanded="false">질문 펼치기</button>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=18" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-03/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/qa-03/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/qa-03.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+        <ul class="qa-questions" hidden>
+          <li><a href="teach/course/qa-03/#2" target="_blank" rel="noopener noreferrer">질문 1. 역량을 따로 학습한 뒤 병합하는 편이 좋을까요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=13s" target="_blank" rel="noopener noreferrer">(0:13)</a></li>
+          <li><a href="teach/course/qa-03/#7" target="_blank" rel="noopener noreferrer">질문 2. RLVR에서 KL 페널티를 자주 생략하는 이유는 무엇인가요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=254s" target="_blank" rel="noopener noreferrer">(4:14)</a></li>
+          <li><a href="teach/course/qa-03/#9" target="_blank" rel="noopener noreferrer">질문 3. 모델 크기가 달라지면 약 100만 개의 SFT 프롬프트 예산도 달라지나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=358s" target="_blank" rel="noopener noreferrer">(5:58)</a></li>
+          <li><a href="teach/course/qa-03/#10" target="_blank" rel="noopener noreferrer">질문 4. 강화학습을 정규화한 SFT로 볼 수 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=491s" target="_blank" rel="noopener noreferrer">(8:11)</a></li>
+          <li><a href="teach/course/qa-03/#12" target="_blank" rel="noopener noreferrer">질문 5. 내부에서 수집한 추론 궤적은 언제 모델 가중치에 학습시키고, 언제 문맥 내 학습(ICL)에 쓰나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=661s" target="_blank" rel="noopener noreferrer">(11:01)</a></li>
+          <li><a href="teach/course/qa-03/#13" target="_blank" rel="noopener noreferrer">질문 6. 증류 데이터로만 사전 학습을 계속하면 모델 성능이 떨어질 수 있나요?</a> <a class="qa-time" href="https://www.youtube.com/watch?v=6StK9ttLNbQ&t=764s" target="_blank" rel="noopener noreferrer">(12:44)</a></li>
+        </ul>
       </div>
-      <div class="course-entry" id="lecture-13-character">
-        <div><h3>강의 13: 캐릭터 학습 입문</h3><p class="meta">17장 &middot; 모델 캐릭터와 제품 동작</p></div>
-        <div class="talk-actions"><a href="https://www.youtube.com/watch?v=xECWRYBxq1E&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=20" class="btn btn-watch" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-watch"/></svg> 보기</a><a href="/teach/course/lec13-chap17-character/slides.pdf" class="btn" download>PDF</a><a href="/teach/course/lec13-chap17-character/" class="btn" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+      <div class="course-row" id="lecture-12-evaluation">
+        <h3>강의 12. 최전선 모델 평가의 진화</h3>
+        <div class="course-row-lower">
+          <p class="meta">16장 &middot; 시대별 평가 방식, 에이전트 평가, 지표의 신뢰성</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=dFafQmClYq4&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=19" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec12-chap16-evals/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec12-chap16-evals/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec12-chap16-evals.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+      </div>
+      <div class="course-row" id="lecture-13-character">
+        <h3>강의 13. 캐릭터 학습 입문</h3>
+        <div class="course-row-lower">
+          <p class="meta">17장 &middot; 헌법, 모델 명세, 모델 성격, 미해결 문제</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=xECWRYBxq1E&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=20" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec13-chap17-character/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/course/lec13-chap17-character/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/course/lec13-chap17-character.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+      </div>
+      <div class="course-row qa-row" id="bonus-1-shoggoths">
+        <h3>보너스 강의 1. 쇼고스 밈은 무슨 뜻일까?</h3>
+        <div class="course-row-lower">
+          <p class="meta">사후 학습을 설명하는 밈을 다룬 보너스 강의</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=3xaaGxSjGN4&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=21" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="teach/extras/01-shoggoths/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/extras/01-shoggoths/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/extras/01-shoggoths.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
       </div>
     </div>
   </section>
+
+  <hr class="section-dots">
+
+  <section class="slides-section" id="other-lectures">
+    <h2>저자의 초청 강의</h2>
+
+    <p class="meta" style="margin-bottom: 1em;">책과 관련해 저자가 진행한 강의입니다. 최근 강의에는 정규 강좌에서 다루지 않은 내용도 나옵니다. 새 강의가 마련되면 이 목록에 추가할 예정입니다.</p>
+
+    <div class="course-list">
+      <div class="course-row" id="mit-67920-2026">
+        <h3>고전 강화학습에서 최전선 LLM까지. 강화학습 시스템, 점수 센터링, 최신 기법(개정판)</h3>
+        <div class="course-row-lower">
+          <p class="meta">2026년 12월 &middot; <a href="https://web.mit.edu/6.7920/www/schedule.html" target="_blank" rel="noopener noreferrer">MIT 6.7920</a> 초청 강의</p>
+          <div class="row-actions"><a class="action" href="teach/MIT-67920-2026/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/MIT-67920-2026/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/9bow/rlhf-book-ko/blob/main/teach/MIT-67920-2026/talk.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+      </div>
+      <div class="course-row" id="post-training-research-directions-2026">
+        <h3>최근 사후 학습의 주요 연구 방향</h3>
+        <div class="course-row-lower">
+          <p class="meta">2026년 11월 &middot; 온라인 연구 발표</p>
+          <div class="row-actions"><a class="action action-watch" href="https://www.youtube.com/watch?v=Ud4sQz-5TOk" target="_blank" rel="noopener noreferrer"><svg width="12" height="12"><use href="#icon-watch"/></svg> 보기</a><span class="sep">&middot;</span><a class="action" href="https://natolambert.com/slides/2026/cornell-post-training/talk.pdf" target="_blank" rel="noopener noreferrer">PDF</a><span class="sep">&middot;</span><a class="action" href="https://natolambert.com/slides/2026/cornell-post-training/talk.html" target="_blank" rel="noopener noreferrer">슬라이드</a></div>
+        </div>
+      </div>
+      <div class="course-row" id="cornell-cs4789-2026">
+        <h3>고전 강화학습에서 최전선 LLM까지. 강화학습 시스템, 점수 센터링, 최신 기법</h3>
+        <div class="course-row-lower">
+          <p class="meta">2026년 11월 &middot; <a href="https://sdean.website/cs4789.html" target="_blank" rel="noopener noreferrer">Cornell CS 4789</a> 초청 강의</p>
+          <div class="row-actions"><a class="action" href="teach/Cornell-CS4789-2026/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/Cornell-CS4789-2026/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/9bow/rlhf-book-ko/blob/main/teach/Cornell-CS4789-2026/talk.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+      </div>
+      <div class="course-row" id="sala-2026">
+        <h3>인간 피드백 기반 강화학습과 사후 학습 입문</h3>
+        <div class="course-row-lower">
+          <p class="meta">2026년 3월 &middot; <a href="https://lasala.ai/" target="_blank" rel="noopener noreferrer">SALA 2026</a> 초청 발표, 키토</p>
+          <div class="row-actions"><a class="action" href="teach/SALA-2026/slides.pdf" download>PDF</a><span class="sep">&middot;</span><a class="action" href="teach/SALA-2026/" target="_blank" rel="noopener noreferrer">슬라이드</a><span class="sep">&middot;</span><a class="action action-source" href="https://github.com/natolambert/rlhf-book/blob/main/teach/SALA-2026/talk.md?plain=1" target="_blank" rel="noopener noreferrer">소스</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-dots">
+
+  <section class="other-lectures-section" id="more-talks">
+    <h2>주제별 추가 발표</h2>
+    <p class="meta" style="margin-bottom: 0.8em;">저자가 이 책을 쓰는 동안 진행한 사후 학습 관련 발표를 장별로 정리했습니다. 정규 강의에서 배운 내용을 연구 사례와 연결해 볼 수 있습니다.</p>
+    <div class="talk-groups">
+      <div class="talk-col">
+        <div class="talk-group">
+          <h4>1장 &middot; 소개</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=AdLgPmcrXwQ" target="_blank" rel="noopener noreferrer">공개 언어 모델의 정렬(Stanford CS25)</a> <span class="when">2024년 4월</span></li>
+          </ul>
+        </div>
+        <div class="talk-group">
+          <h4>3장 &middot; 학습 개요</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=6yIMb0K-aS4" target="_blank" rel="noopener noreferrer">오늘날 언어 모델을 사후 학습하는 방법</a> <span class="when">2025년 1월</span></li>
+            <li><a href="https://www.youtube.com/watch?v=uaZ3yRdYg8A" target="_blank" rel="noopener noreferrer">추론 모델 Olmo 3를 만든 과정</a> <span class="when">2025년 12월</span></li>
+          </ul>
+        </div>
+        <div class="talk-group">
+          <h4>6장 &middot; 강화학습</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=amrJDwMUFNs" target="_blank" rel="noopener noreferrer">GRPO의 새 변형과 구현 세부 사항</a> <span class="when">2025년 3월</span></li>
+          </ul>
+        </div>
+        <div class="talk-group">
+          <h4>10장 &middot; 선호도의 본질</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=Mu_-FWIuhDA" target="_blank" rel="noopener noreferrer">15분으로 살펴보는 강화학습과 인간 피드백의 역사</a> <span class="when">2023년 12월</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="talk-col">
+        <div class="talk-group">
+          <h4>7장 &middot; 추론과 추론 시간 스케일링</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=YXTYbr3hiFU" target="_blank" rel="noopener noreferrer">뜻밖에 다시 주목받은 강화학습</a> <span class="when">2025년 2월</span></li>
+            <li><a href="https://www.youtube.com/watch?v=J1APR8Bo9dE" target="_blank" rel="noopener noreferrer">언어 모델 강화학습 시대의 시작</a> <span class="when">2025년 3월</span></li>
+            <li><a href="https://www.youtube.com/watch?v=zYeIqzULzr0" target="_blank" rel="noopener noreferrer">검증 가능한 보상을 활용한 강화학습(RLVR) 실험</a> <span class="when">2025년 4월</span></li>
+          </ul>
+        </div>
+        <div class="talk-group">
+          <h4>8장 &middot; 직접 정렬 알고리즘</h4>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=YJMCSVLRUNs" target="_blank" rel="noopener noreferrer">DPO 토론. RLHF에 강화학습이 필요한가?</a> <span class="when">2023년 12월</span></li>
+            <li><a href="https://www.youtube.com/watch?v=dnF463_Ar9I" target="_blank" rel="noopener noreferrer">DPO 이후(Stanford CS224N)</a> <span class="when">2024년 5월</span></li>
+            <li><a href="https://www.youtube.com/watch?v=rDF7eFPeVto" target="_blank" rel="noopener noreferrer">LLM 정렬을 위한 DPO와 PPO의 최근 비교</a> <span class="when">2024년 7월</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-dots">
 
   <section class="other-lectures-section" id="extra-resources">
     <h2>추가 자료</h2>
 
-    <p class="meta" style="margin-bottom: 1em;">강화학습과 언어 모델을 더 깊이 공부할 때 저자가 직접 활용한 외부 자료입니다. 특히 아래 도서들은 좋은 보완 자료입니다.</p>
+    <p class="meta" style="margin-bottom: 1em;">저자가 강화학습과 언어 모델을 더 깊이 공부할 때 참고한 외부 자료입니다. 아래 도서는 강좌와 함께 읽기 좋습니다.</p>
 
-    <h3>도서와 강좌</h3>
     <div class="resource-grid">
-      <a class="resource-card" href="https://amzn.to/4vfAM2E" target="_blank" rel="noopener noreferrer">
+      <a class="resource-card" href="https://link.amazon/B04P7GB2e" target="_blank" rel="noopener noreferrer">
         <span class="rc-kind">도서</span>
         <span class="rc-title">Reinforcement Learning: An Introduction</span>
-        <span class="rc-meta">Sutton &amp; Barto &middot; 강화학습의 표준 교과서</span>
+        <span class="rc-meta">Sutton &amp; Barto &middot; 강화학습의 기초 교과서</span>
       </a>
       <a class="resource-card" href="https://amzn.to/4ef1DWP" target="_blank" rel="noopener noreferrer">
         <span class="rc-kind">도서</span>
@@ -742,118 +878,56 @@
       </a>
       <a class="resource-card" href="https://www.youtube.com/watch?v=SupFHGbytvA&list=PL_iWQOsE6TfVYGEGiAOMaOzzv41Jfm_Ps&index=1" target="_blank" rel="noopener noreferrer">
         <span class="rc-kind course">강좌</span>
-        <span class="rc-title">CS285: Deep Reinforcement Learning (2023)</span>
+        <span class="rc-title">CS285. 심층 강화학습(2023)</span>
         <span class="rc-meta">UC Berkeley &middot; Sergey Levine</span>
       </a>
       <a class="resource-card" href="https://www.youtube.com/watch?v=2pWv7GOvuf0&list=PLzuuYNsE1EZAXYR4FJ75jcJseBmo4KQ9-" target="_blank" rel="noopener noreferrer">
         <span class="rc-kind course">강좌</span>
-        <span class="rc-title">Introduction to Reinforcement Learning (2015)</span>
+        <span class="rc-title">강화학습 입문(2015)</span>
         <span class="rc-meta">DeepMind / UCL &middot; David Silver</span>
       </a>
     </div>
 
-    <h3>Nathan의 추가 발표</h3>
-    <p class="meta" style="margin-bottom: 0.8em;">지난 몇 년간 사후 학습을 다루며 진행한 여러 발표를 관련 챕터별로 묶었습니다.</p>
-    <div class="talk-groups">
-      <div class="talk-col">
-        <div class="talk-group">
-          <h4>1장 &middot; 소개</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=AdLgPmcrXwQ" target="_blank" rel="noopener noreferrer">Aligning Open Language Models (Stanford CS25)</a> <span class="when">Apr 2024</span></li>
-          </ul>
-        </div>
-        <div class="talk-group">
-          <h4>3장 &middot; 학습 개요</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=6yIMb0K-aS4" target="_blank" rel="noopener noreferrer">How Language Model Post-Training Is Done Today</a> <span class="when">Jan 2025</span></li>
-            <li><a href="https://www.youtube.com/watch?v=uaZ3yRdYg8A" target="_blank" rel="noopener noreferrer">How We Built a Leading Reasoning Model (Olmo 3)</a> <span class="when">Dec 2025</span></li>
-          </ul>
-        </div>
-        <div class="talk-group">
-          <h4>6장 &middot; 강화학습</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=amrJDwMUFNs" target="_blank" rel="noopener noreferrer">GRPO's New Variants and Implementation Secrets</a> <span class="when">Mar 2025</span></li>
-          </ul>
-        </div>
-        <div class="talk-group">
-          <h4>10장 &middot; 선호도의 본질</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=Mu_-FWIuhDA" target="_blank" rel="noopener noreferrer">15 Minute History of Reinforcement Learning and Human Feedback</a> <span class="when">Dec 2023</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="talk-col">
-        <div class="talk-group">
-          <h4>7장 &middot; 추론과 추론 시간 스케일링</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=YXTYbr3hiFU" target="_blank" rel="noopener noreferrer">An Unexpected Reinforcement Learning Renaissance</a> <span class="when">Feb 2025</span></li>
-            <li><a href="https://www.youtube.com/watch?v=J1APR8Bo9dE" target="_blank" rel="noopener noreferrer">Early Stages of the Reinforcement Learning Era of Language Models</a> <span class="when">Mar 2025</span></li>
-            <li><a href="https://www.youtube.com/watch?v=zYeIqzULzr0" target="_blank" rel="noopener noreferrer">Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)</a> <span class="when">Apr 2025</span></li>
-          </ul>
-        </div>
-        <div class="talk-group">
-          <h4>8장 &middot; 직접 정렬 알고리즘</h4>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=YJMCSVLRUNs" target="_blank" rel="noopener noreferrer">DPO Debate: Is RL Needed for RLHF?</a> <span class="when">Dec 2023</span></li>
-            <li><a href="https://www.youtube.com/watch?v=dnF463_Ar9I" target="_blank" rel="noopener noreferrer">Life After DPO (Stanford CS224N)</a> <span class="when">May 2024</span></li>
-            <li><a href="https://www.youtube.com/watch?v=rDF7eFPeVto" target="_blank" rel="noopener noreferrer">An Update on DPO vs PPO for LLM Alignment</a> <span class="when">Jul 2024</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
   </section>
 
-  <section class="other-lectures-section" id="other-lectures">
-    <h2>기타 초청 강의와 발표</h2>
-
-    <h3>2026</h3>
-
-    <div class="talk-entry" id="sala-2026">
-      <div class="slide-viewer">
-        <iframe src="/teach/SALA-2026/" loading="lazy"></iframe>
-      </div>
-      <div class="talk-info">
-        <div class="talk-info-left">
-          <h3>An Introduction to Reinforcement Learning from Human Feedback and Post-training</h3>
-          <p class="meta">SALA 2026 &middot; Quito, Ecuador &middot; March 2026</p>
-        </div>
-        <div class="talk-actions">
-          <span class="tag">초청 발표</span>
-          <a href="/teach/SALA-2026/slides.pdf" class="btn" download><svg width="14" height="14"><use href="#icon-pdf"/></svg> PDF</a>
-          <a href="/teach/SALA-2026/" class="btn" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-slides"/></svg> 전체 화면</a>
-          <a href="https://github.com/natolambert/rlhf-book/blob/main/teach/SALA-2026/talk.md?plain=1" class="btn btn-source" target="_blank" rel="noopener noreferrer"><svg width="14" height="14"><use href="#icon-github"/></svg> 소스</a>
-        </div>
-      </div>
-    </div>
-  </section>
   </div><!-- /data-pagefind-body -->
 
   <section id="citation" style="padding: 0 20px;">
     <h4 style="text-align: left; font-weight: normal;">인용</h4>
-    <p>이 자료가 연구에 유용했다면 인용해 주세요!</p>
-    <pre style="text-align: left; font-size: small; color: #888;">@book{rlhf2026lambert,
-  author = {Nathan Lambert},
+    <p>이 자료가 연구에 도움이 되었다면 인용해 주세요.</p>
+    <p>웹 및 arXiv 판본</p>
+    <pre style="text-align: left; font-size: small; color: #888;">@misc{lambert2025reinforcementlearninghumanfeedback,
   title = {Reinforcement Learning from Human Feedback},
+  author = {Nathan Lambert},
+  year = {2025},
+  eprint = {2504.12501},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  url = {https://arxiv.org/abs/2504.12501}
+}</pre>
+    <p>Manning 출판본</p>
+    <pre style="text-align: left; font-size: small; color: #888;">@book{lambert2026reinforcement,
+  author = {Nathan Lambert},
+  title = {Reinforcement Learning from Human Feedback: Alignment and post-training of {LLMs}},
   year = {2026},
-  publisher = {Online},
-  url = {https://rlhfbook.com}
+  publisher = {Manning Publications},
+  isbn = {9781633434301},
+  url = {https://www.manning.com/books/reinforcement-learning-from-human-feedback}
 }</pre>
   </section>
   <!-- include: footer.html -->
 
   <script>
-    // Scale iframes to fit their containers
-    function scaleViewers() {
-      document.querySelectorAll('.slide-viewer').forEach(container => {
-        const iframe = container.querySelector('iframe');
-        if (!iframe) return;
-        const scale = container.offsetWidth / 1280;
-        iframe.style.transform = 'scale(' + scale + ')';
+    // Q&A question-list toggles
+    document.querySelectorAll('.qa-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = btn.closest('.course-row').querySelector('.qa-questions');
+        const open = list.hidden;
+        list.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? '질문 접기' : '질문 펼치기';
       });
-    }
-    window.addEventListener('load', scaleViewers);
-    window.addEventListener('resize', scaleViewers);
-
+    });
   </script>
 </body>
 </html>

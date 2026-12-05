@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "book/**"
+      - "teach/**"
       - "Makefile"
       - "pyproject.toml"
       - "uv.lock"
@@ -42,16 +43,19 @@ jobs:
           path: /usr/local/texlive
           key: texlive-macos-${{ hashFiles('.github/workflows/pages.yml') }}
 
-      - name: Install brew dependencies
+      - name: Install book build dependencies
         run: |
-          brew install make
-          brew install pandoc-crossref
-          brew install poppler
+          brew install make poppler
+          mkdir -p "$RUNNER_TEMP/crossref"
+          curl -fsSL --retry 3 "https://github.com/lierdakil/pandoc-crossref/releases/download/v0.3.20/pandoc-crossref-macOS-${{ runner.arch }}.tar.xz" \
+            | tar -xJ -C "$RUNNER_TEMP/crossref" pandoc-crossref
+          echo "$RUNNER_TEMP/crossref" >> "$GITHUB_PATH"
           if [ "${{ steps.cache-texlive.outputs.cache-hit }}" != "true" ]; then
             brew install --cask basictex
             eval "$(/usr/libexec/path_helper)"
-            sudo tlmgr update --self
-            sudo tlmgr install collection-fontsrecommended collection-latexextra standalone xetex collection-xetex
+            repository=https://ctan.math.illinois.edu/systems/texlive/tlnet
+            sudo tlmgr --repository "$repository" update --self
+            sudo tlmgr --repository "$repository" install collection-fontsrecommended collection-latexextra standalone xetex collection-xetex
           fi
 
       - name: Set up LaTeX PATH
@@ -66,17 +70,43 @@ jobs:
       - name: Clean build directory
         run: rm -rf build && mkdir -p build/html
 
-      - name: Build book (HTML and PDF)
-        run: make html && make pdf && make epub && make kindle && make files
+      - name: Install teaching dependencies
+        run: uv sync --extra teach
+
+      - name: Cache Kindle math renders
+        uses: actions/cache@v4
+        with:
+          path: build/kindle-math-cache
+          key: kindle-math-v1-${{ hashFiles('book/chapters/**', 'book/scripts/kindle-math.lua') }}
+          restore-keys: kindle-math-v1-
+
+      - name: Cache teaching slide builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/html/teach
+            build/.teach-stamps
+          key: teach-v1-${{ hashFiles('teach/**', 'pyproject.toml', 'Makefile') }}
+          restore-keys: teach-v1-
+
+      - name: Build book and teaching slides
+        env:
+          UV_NO_SYNC: "1"
+        run: |
+          make -j4 web-book
+          make files
+          make -j2 teach
 
       - name: Build Pagefind search index
-        run: npx --yes pagefind --site build/html --glob "c/**/*.html"
+        run: npx --yes pagefind --site build/html --glob "{c/**/*.html,course.html}"
 
       - name: Fix absolute paths for GitHub Pages subpath
         run: |
           find build/html -name "*.html" -exec sed -i '' \
             -e 's|href="/pagefind/|href="/rlhf-book-ko/pagefind/|g' \
             -e 's|src="/pagefind/|src="/rlhf-book-ko/pagefind/|g' \
+            -e 's|src="/assets/|src="/rlhf-book-ko/assets/|g' \
+            -e 's|href="/favicon.ico"|href="/rlhf-book-ko/favicon.ico"|g' \
             {} +
 
       - name: Configure GitHub Pages

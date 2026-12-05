@@ -596,8 +596,8 @@ GRPO 및 그 변형들은 주어진 프롬프트에 대한 여러 완성이 매�
 GRPO의 이점 계산은 편향에 트레이드오프가 있다.
 표준 편차로 정규화하는 것은 배치에서 답변 정확도 변동이 낮은 질문에 보상을 준다.
 거의 모두 정답이거나 모두 오답인 질문의 경우, 표준 편차가 낮아지고 이점이 높아진다.
-Liu et al. 2025 [@liu2025understanding]는 이 편향을 고려하여 표준 편차 항 제거를 제안하지만, 이는 오답이 거의 없고 정답이 몇 개 있는 질문에 대한 가중치를 낮추는 대가를 치르게 된다. 이는 모델에게 가치 있는 학습 신호가 될 수 있다.
-그러한 고분산 프롬프트들은 정확히 가장 어려운 경우일 수 있으며, 샘플링된 완성 중 일부만이 정답을 찾아 강한 훈련 신호를 제공한다.
+Liu et al. 2025 [@liu2025understanding]는 이 편향을 고려하여 표준 편차 항 제거를 제안하지만, 이는 대부분 오답이고 정답이 몇 개뿐인 질문에 대한 가중치를 낮추는 대가를 치르게 된다. 이는 모델에게 가치 있는 학습 신호가 될 수 있다.
+이런 저분산 프롬프트가 오히려 가장 어려운 문제일 수 있다. 샘플링한 응답 중 소수만 정답을 내고, 그 정답이 강한 학습 신호를 제공하기 때문이다.
 
 @eq:GRPO_ADV 는 결과 감독(표준 보상 모델 또는 단일 검증 가능한 보상)으로 작업할 때 GRPO를 구현하는 방식이며, 과정 감독에는 다른 구현이 필요하다.
 이 경우 GRPO는 다음 추론 단계에 대한 정규화된 보상의 합으로 이점을 계산한다.
@@ -639,7 +639,7 @@ $$ {#eq:IS_identity}
 정책 그래디언트 방법에서 $p = \pi_\theta$는 최적화하고자 하는 현재 정책이고, $q = \pi_{\theta_{\text{old}}}$는 훈련 데이터를 생성한 정책입니다.
 이를 통해 $\pi_{\theta_{\text{old}}}$ 하에서 수집된 샘플을 재가중치하여 $\pi_\theta$에 대한 그래디언트를 추정할 수 있으며, 롤아웃 배치당 여러 번의 그래디언트 스텝이 가능해집니다.
 
-이러한 분포 불일치는 두 가지 일반적인 시나리오에서 발생합니다: (1) 단일 배치에서 여러 번의 그래디언트 스텝을 수행하는 경우로, 각 업데이트 후 $\pi_\theta$가 $\pi_{\theta_{\text{old}}}$로부터 멀어지는 경우, 그리고 (2) 추론 백엔드(예: vLLM)와 훈련 백엔드(예: FSDP)가 동기화 지연으로 인해 서로 다른 모델 가중치를 가질 수 있는 비동기 훈련 시스템의 경우(이 장 후반의 비동기성 절에서 다루며, 검증 가능한 보상을 위한 RL에 대한 관심과 함께 특히 부각되었으나, RLHF 설정에서도 사용됩니다).
+이러한 분포 불일치는 두 가지 일반적인 시나리오에서 발생합니다: (1) 단일 배치에서 여러 번의 그래디언트 스텝을 수행하는 경우로, 각 업데이트 후 $\pi_\theta$가 $\pi_{\theta_{\text{old}}}$로부터 멀어지는 경우, 그리고 (2) 추론 백엔드(예: vLLM)와 훈련 백엔드(예: FSDP)가 동기화 지연으로 인해 서로 다른 모델 가중치를 가질 수 있는 비동기 훈련 시스템의 경우(이 장 후반의 비동기 RL 시스템 절에서 다루며, 검증 가능한 보상을 위한 RL에 대한 관심과 함께 특히 부각되었으나, RLHF 설정에서도 사용됩니다).
 
 PPO와 GRPO는 토큰 수준에서 중요도 샘플링을 적용하고 *대리 목적함수*를 클리핑하여 학습을 안정화합니다.
 그러나 이 방식에는 미묘한 실패 모드가 있습니다: 어떤 토큰의 중요도 비율이 클리핑 범위 $[1-\varepsilon, 1+\varepsilon]$ 밖으로 벗어나면 해당 토큰은 그래디언트를 전혀 받지 못합니다.
@@ -731,12 +731,12 @@ PPO 및 GRPO와 같은 고급 알고리즘을 준비하기 위해 이점 함수�
 ```python
 pg_loss = -advantages * ratio
 ```
-여기서 ratio는 참조 모델의 확률 대비 새 정책 모델 확률의 (토큰별) 확률 비율입니다(보통 로그 확률 차이로 계산됩니다).
+여기서 ratio는 각 토큰에 대해 새 정책의 확률을 이전 정책의 확률로 나눈 값입니다. 보통 두 로그 확률의 차이에 지수 함수를 적용해 계산합니다.
 
 이 수식을 이해하기 위해 업데이트 배치 내에서 발생할 수 있는 다양한 경우를 살펴보는 것이 좋습니다.
 손실이 모델이 작업을 잘 수행할수록 *감소*해야 함을 기억하십시오.
 
-경우 1: 양의 이점 함수 값, 즉 행동이 상태의 기댓값보다 더 좋았습니다. 이를 강화하고 싶습니다. 이 경우 모델은 음의 부호로 인해 이것을 더 발생하기 쉽게 만듭니다. 이를 위해 로그 비율을 증가시킵니다. 양의 로그 비율, 즉 토큰들의 로그 확률 합은 모델이 해당 토큰들을 생성할 가능성이 더 높다는 것을 의미합니다.
+경우 1: 이점이 양수이면 그 행동의 결과가 해당 상태에서 기대한 것보다 좋습니다. 손실 앞의 음수 부호 때문에 그 행동의 확률을 높이면 손실이 줄어듭니다. 새 정책의 로그 확률에서 이전 정책의 로그 확률을 뺀 값이 양수라면 새 정책이 해당 토큰을 생성할 가능성이 더 높다는 뜻입니다.
 
 경우 2: 음의 이점 함수 값, 즉 행동이 상태의 기댓값보다 더 나빴습니다. 이는 매우 유사하게 따릅니다. 여기서 새 모델이 더 높은 확률을 부여했다면 손실이 양수가 될 것이므로, 모델은 정책 매개변수가 이 완성을 덜 발생하기 쉽게 만들려 할 것입니다.
 
@@ -850,7 +850,7 @@ masks = torch.tensor([
 max_gen_len = 7
 
 masked_mean_result = masked_mean(ratio * advs, masks, axis=1)
-masked_mean_token_level = masked_mean(ratio, masks, axis=None)
+masked_mean_token_level = masked_mean(ratio * advs, masks, axis=None)
 masked_sum_result = masked_sum(ratio * advs, masks, axis=1, constant_normalizer=max_gen_len)
 
 print("masked_mean", masked_mean_result)
@@ -859,7 +859,7 @@ print("masked_mean_token_level", masked_mean_token_level)
 
 # masked_mean tensor([2., 2.], grad_fn=<DivBackward0>)
 # masked_sum tensor([1.1429, 2.0000], grad_fn=<DivBackward0>)
-# masked_mean_token_level tensor(1., grad_fn=<DivBackward0>)
+# masked_mean_token_level tensor(2., grad_fn=<DivBackward0>)
 
 masked_mean_result.mean().backward()
 print("ratio.grad", ratio.grad)
@@ -875,13 +875,13 @@ ratio.grad.zero_()
 
 masked_mean_token_level.mean().backward()
 print("ratio.grad", ratio.grad)
-# ratio.grad tensor([[0.0909, 0.0909, 0.0909, 0.0909, 0.0000, 0.0000, 0.0000],
-# [0.0909, 0.0909, 0.0909, 0.0909, 0.0909, 0.0909, 0.0909]])
+# ratio.grad tensor([[0.1818, 0.1818, 0.1818, 0.1818, 0.0000, 0.0000, 0.0000],
+# [0.1818, 0.1818, 0.1818, 0.1818, 0.1818, 0.1818, 0.1818]])
 ```
 
 출력 결과는 전략 1(`masked_mean`)을 사용했을 때 짧은 시퀀스의 토큰별 그래디언트(0.25)가 긴 시퀀스(0.14)보다 더 크다는 것을 보여줍니다.
 전략 2와 3은 시퀀스에 걸쳐 토큰별 그래디언트를 균등화합니다.
-그래디언트 누적이 사용될 경우 이러한 결과는 상당히 달라질 수 있음에 주의하십시오—역전파 스텝을 수행하기 전에 여러 미니배치에 걸쳐 그래디언트가 합산되는 경우, 더 짧은 시퀀스와 더 긴 시퀀스 사이의 균형이 뒤집힐 수 있습니다.
+그래디언트 누적이 사용될 경우 이러한 결과는 상당히 달라질 수 있음에 주의하십시오—옵티마이저 스텝을 수행하기 전에 여러 미니배치에 걸쳐 그래디언트가 합산되는 경우, 더 짧은 시퀀스와 더 긴 시퀀스 사이의 균형이 뒤집힐 수 있습니다.
 
 실제로 최선의 전략은 특정 훈련 설정에 따라 다릅니다.
 RLHF에서는 수치적 안정성이 가장 좋거나 손실의 분산이 가장 적은 방법이 선호되는 경우가 많습니다.
@@ -961,7 +961,7 @@ advantages = gae(per_token_rewards, values, done_mask, gamma=1.0, lam=0.95)
 중요도 샘플링은 한 분포에서 추출된 샘플을 재가중하여 다른 분포에 대한 기댓값을 추정하는 보정 방법입니다(@eq:IS_identity에서 소개됨).
 절단된 중요도 샘플링 [@ionides2008truncated]은 어떤 상수 $C$에 대해 $\min(\rho, C)$로 이 가중치에 상한선을 두어, 정책 그래디언트의 유계된 분산을 위해 약간의 편향을 트레이드합니다.
 
-이는 정책 그래디언트에 적용되는 중요도 샘플링 보정이지만, 비율을 1 근처로 제한하는 PPO와 CISPO의 양방향 클리핑과 달리, TIS는 비율이 1 아래로 자유롭게 떨어질 수 있는 단방향 상한선을 사용하되 극단적인 과대 가중치를 방지하기 위해 $C$에서 상한을 둡니다.
+이는 정책 그래디언트에 적용되는 중요도 샘플링 보정이지만, 비율을 1 근처로 제한하는 PPO의 양방향 클리핑과 달리, TIS는 비율이 1 아래로 자유롭게 떨어질 수 있는 단방향 상한선을 사용하되 극단적인 과대 가중치를 방지하기 위해 $C$에서 상한을 둡니다.
 PPO, GRPO, CISPO(및 관련 알고리즘) 모두에서, 비율 $\rho_t^{\text{policy}} = \pi_\theta(a_t \mid s) / \pi_{\theta_{\text{old}}}(a_t \mid s)$는 하나의 RL 배치 내 여러 그래디언트 스텝에 걸친 정책 드리프트를 보정합니다.
 이전 소절의 비동기성 아이디어를 중심으로 한 실제 RL 프레임워크로 전환할 때, 더 큰 수치적 차이 원인이 있을 수 있습니다(이 역시 중요도 샘플링의 수치 보정이 필요합니다).
 샘플러와 학습자가 동일한 매개변수 $\theta$를 공유하더라도, 추론 엔진(예: vLLM)과 훈련 프레임워크(예: FSDP)가 서로 다른 커널, 정밀도, 병렬화 전략을 사용하기 때문에 유효 토큰 분포가 다를 수 있습니다 [@yao2025offpolicy].
@@ -975,20 +975,20 @@ $$ {#eq:tis_backend}
 어떻게 결합되는지는 알고리즘에 따라 다릅니다:
 
 **TIS를 사용하는 REINFORCE**(단일 그래디언트 스텝): 정책 드리프트가 없으므로($\pi_\theta = \pi_{\theta_\text{old}}$) 유일한 불일치는 학습자와 샘플러 사이에 있습니다.
-여기서 $\pi_{\theta_\text{old}} = \pi_\text{gen}$이며, TIS가 직접 학습자-샘플러 간격을 보정합니다:
+여기서 $\pi_{\theta_\text{old}} = \pi_\theta^{\text{sampler}}$이며, TIS가 직접 학습자-샘플러 간격을 보정합니다:
 
 $$
 \nabla_\theta J \approx \mathbb{E}_{a \sim \pi_\theta^{\text{sampler}}} \left[ \tilde{\rho}_t^{\text{learner}} \cdot A_t \cdot \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right].
 $$ {#eq:reinforce_tis}
 
 **TIS를 사용하는 PPO/GRPO**(여러 그래디언트 스텝): 이제 두 비율이 모두 활성화됩니다.
-신중한 구현에서, 정책 비율의 "이전 로그 확률"은 학습자에서 재계산되므로(GSPO 논문에서 이를 논의), 정책 비율 $\rho_t^{\text{policy}} = \pi_\theta^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{learner}}$는 순수한 정책 드리프트를 포착하고, $\tilde{\rho}_t^{\text{learner}} = \min(\pi_{\theta_\text{old}}^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{sampler}},\; C)$는 생성 체크포인트에서 백엔드 불일치를 별도로 보정합니다:
+신중한 구현에서, 정책 비율의 "이전 로그 확률"은 학습자에서 재계산되므로(GSPO 논문 [@zheng2025gspo] 참조), 정책 비율 $\rho_t^{\text{policy}} = \pi_\theta^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{learner}}$는 순수한 정책 드리프트를 포착하고, $\tilde{\rho}_t^{\text{learner}} = \min(\pi_{\theta_\text{old}}^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{sampler}},\; C)$는 생성 체크포인트에서 백엔드 불일치를 별도로 보정합니다:
 
 $$
 J_{\text{PPO+TIS}}(\theta) = \mathbb{E}\left[ \min\!\left( \rho_t^{\text{policy}}\, A_t,\; \text{clip}\!\left(\rho_t^{\text{policy}}, 1-\varepsilon, 1+\varepsilon\right) A_t \right) \cdot \tilde{\rho}_t^{\text{learner}} \right].
 $$ {#eq:ppo_tis}
 
-여기서 $\pi_{\theta_\text{old}} \neq \pi_\text{gen}$입니다: 이전 로그 확률은 샘플러가 아닌 학습자에서 옵니다.
+여기서 $\pi_{\theta_\text{old}} \neq \pi_{\theta_\text{old}}^{\text{sampler}}$입니다: 이전 로그 확률은 샘플러가 아닌 학습자에서 옵니다.
 프레임워크가 이 재계산을 건너뛰고 샘플러 로그 확률을 $\pi_{\theta_\text{old}}$로 직접 사용하면, 정책 비율이 이미 백엔드 불일치를 포착하여 별도의 TIS 보정이 필요하지 않지만—그러나 클리핑이 어떠한 그래디언트 스텝 이전에도 이미 1.0에서 벗어난 더 노이즈가 많은 비율에서 작동하게 됩니다.
 이것이 Yao et al. [-@yao2025offpolicy]의 "여러분의 프레임워크는 몰래 오프-정책 RL을 제공합니다" 관찰입니다.
 
@@ -1010,6 +1010,165 @@ $[-10, 10]$ 클램프는 지수 계산 전 수치 안정성을 위한 것입니�
 실제로, 이러한 로그 확률 주변의 처리—생성 시 샘플러 로그 확률 저장, 이전 체크포인트에서 학습자 로그 확률 재계산, 그래디언트 스텝 중 현재 로그 확률 추적—는 분산 RL 프레임워크의 스캐폴딩에서 상당한 부분을 차지합니다.
 GSPO와 달리, 이 보정은 시퀀스 수준의 보상 단위가 아닌 토큰 수준의 수치 불일치를 다루기 때문에 토큰 수준입니다.
 학습자-샘플러 비율에 대한 TIS는 주요 오픈 소스 RL 프레임워크들(VeRL, TRL, OpenRLHF, SkyRL, OAT, 그리고 $C = 2$를 사용하는 Open Instruct)에 채택되었으며, 답당 수천 개의 생성 토큰에 걸쳐 작은 토큰별 차이가 누적되는 긴 추론 트레이스(7장)에서 점점 더 중요해집니다.
+
+
+### 점수 센터링 (Score Centering) {#score-centering}
+
+중요도 샘플링과 마찬가지로 점수 센터링은 에이전트 작업을 위한 분산 강화학습에서 학습과 추론의 불일치를 줄이는 방법입니다. 정책 그래디언트의 추정값에 지속적인 편향이 생기며, 특히 오프-정책 학습에서 두드러진다는 관찰에서 출발합니다 [@marek2026score]. TIS 같은 중요도 샘플링 보정과 함께 적용할 수 있습니다. 여기서는 편향이 생기는 과정을 유도하고 논문에서 제안한 보정 방법을 살펴봅니다.
+
+먼저 시퀀스별 이점 $A$를 사용하는 정책 그래디언트를 떠올려 봅시다.
+
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{a \sim \pi_\theta^{\text{learner}}(\cdot \mid s)} \left[ \sum_{t=1}^{|a|} A \, \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right]
+$$  {#eq:sc_policy_gradient}
+
+실제로는 추론 라이브러리가 생성한 토큰으로 업데이트를 계산해 이 그래디언트를 근사합니다. 이 과정에서 학습과 추론의 불일치가 생깁니다.
+
+$$
+\hat{g} = \mathbb{E}_{a \sim \pi_\theta^{\text{sampler}}(\cdot \mid s)} \left[ \sum_{t=1}^{|a|} A \, \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right]
+$$ {#eq:sc_policy_gradient_approx}
+
+기댓값의 선형성에 따라 토큰에 대한 합을 기댓값 밖으로 옮길 수 있습니다. 시퀀스는 한 번에 토큰 하나씩 생성하므로, 각 위치 $t$에서 기댓값을 접두 문맥 $a_{<t}$에 대한 바깥쪽 기댓값과 토큰 $a_t$부터 시퀀스 끝까지에 대한 안쪽 기댓값으로 나눕니다.
+
+$$
+\hat{g} = \sum_{t} \mathbb{E}_{a_{<t} \sim \pi_\theta^{\text{sampler}}(\cdot \mid s)} \left[ \mathbb{E}_{a_{\geq t} \sim \pi_\theta^{\text{sampler}}(\cdot \mid s, a_{<t})} \left[ A \, \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right] \right]
+$$ {#eq:sc_per_token}
+
+토큰 위치 $t$에 대한 합은 두 기댓값 바깥에 있습니다. 이제 접두 문맥을 고정하고, 위치 $t$의 행동이 그래디언트에 얼마나 기여하는지 나타내는 안쪽 기댓값을 살펴봅니다. 이 토큰별 기댓값에 편향이 생기는 과정을 볼 수 있습니다.
+
+어휘 집합 $\mathcal{V}$의 토큰 $v$에 대해, 각 정책이 부여하는 확률을 $\pi^{\text{learner}}_v = \pi_\theta^{\text{learner}}(v \mid s, a_{<t})$와 $\pi^{\text{sampler}}_v = \pi_\theta^{\text{sampler}}(v \mid s, a_{<t})$로 줄여 씁니다.
+토큰 $v$의 학습자 점수는 로그 확률의 그래디언트인 $\boldsymbol{\xi}_v = \nabla_\theta \log \pi^{\text{learner}}_v$입니다. 그러면 @eq:sc_per_token 의 안쪽 기댓값을 다음과 같이 쓸 수 있습니다.
+
+$$
+\mathbb{E}_{\text{sampler}} \left[ A \, \boldsymbol{\xi}_{a_t} \right] = \mathbb{E}_{a_{\geq t} \sim \pi_\theta^{\text{sampler}}(\cdot \mid s, a_{<t})} \left[ A \, \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right]
+$$ {#eq:sc_score}
+
+학습자 정책에서 직접 행동을 뽑는 온-정책 학습에서는 점수의 기댓값이 0이므로 이 편향이 나타나지 않습니다. 먼저 정책 그래디언트에서 흔히 쓰는 로그 미분 식을 역으로 적용합니다. 그런 다음 그래디언트를 합 밖으로 옮기면, 어휘 전체의 확률 합이 1이므로 그래디언트는 0입니다.
+
+$$
+\begin{aligned}
+\mathbb{E}_{\text{learner}} \left[ \boldsymbol{\xi}_{a_t} \right] &= \sum_{v \in \mathcal{V}} \pi^{\text{learner}}_v \, \nabla_\theta \log \pi^{\text{learner}}_v = \sum_{v \in \mathcal{V}} \nabla_\theta \pi^{\text{learner}}_v \\
+&= \nabla_\theta \sum_{v \in \mathcal{V}} \pi^{\text{learner}}_v = \nabla_\theta 1 = \mathbf{0}
+\end{aligned}
+$$ {#eq:sc_expected_score_learner}
+
+별도의 추론 모델에서 샘플을 뽑을 때의 점수 기댓값은 $\bar{\boldsymbol{\xi}}$로 정의합니다.
+
+$$
+\begin{aligned}
+\bar{\boldsymbol{\xi}} = \mathbb{E}_{\text{sampler}} \left[ \boldsymbol{\xi}_{a_t} \right] &= \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \nabla_\theta \log \pi^{\text{learner}}_v
+\end{aligned}
+$$ {#eq:sc_expected_score}
+
+지금까지 구한 값은 점수 $\boldsymbol{\xi}_{a_t}$ 하나의 기댓값입니다. 토큰별 그래디언트에 해당하는 양은 이점과 점수의 곱 $\mathbb{E}[A\,\boldsymbol{\xi}_{a_t}]$입니다. 공분산 항등식 $\mathbb{E}[AB] = \mathbb{E}[A]\mathbb{E}[B] + \text{Cov}(A,B)$를 두 샘플링 분포에 각각 적용하면 다음과 같습니다.
+
+$$
+\begin{aligned}
+\mathbb{E}_{\text{learner}} \left[ A \, \boldsymbol{\xi}_{a_t} \right] &= \mathbb{E}_{\text{learner}}[A] \cdot \mathbf{0} + \text{Cov}_{\text{learner}}(A, \boldsymbol{\xi}_{a_t}) \\
+\mathbb{E}_{\text{sampler}} \left[ A \, \boldsymbol{\xi}_{a_t} \right] &= \mathbb{E}_{\text{sampler}}[A] \, \bar{\boldsymbol{\xi}} + \text{Cov}_{\text{sampler}}(A, \boldsymbol{\xi}_{a_t})
+\end{aligned}
+$$ {#eq:sc_drift}
+
+온-정책 학습에서는 공분산이 학습 신호입니다. 추론 시스템에서 샘플을 뽑으면 이점의 평균과 점수의 평균을 곱한 항이 추가로 생깁니다. 논문은 이를 학습과 추론의 불일치로 인한 그래디언트의 ‘드리프트’라고 부릅니다. 비동기 학습에서 이 항을 제거한 뒤에도 공분산은 샘플러 분포에서 계산합니다.
+
+드리프트를 없애려면 토큰별 점수에서 샘플러 분포에 따른 점수의 기댓값을 뺍니다. 이렇게 보정한 점수는 샘플러 분포에서 평균이 0입니다.
+
+$$
+\tilde{\boldsymbol{\xi}}_{a_t} = \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}
+$$ {#eq:sc_correction}
+
+보정한 점수를 대입하면, 학습과 추론이 불일치할 때도 드리프트 항이 상쇄됩니다.
+
+$$
+\begin{aligned}
+\mathbb{E}_{\text{sampler}} \left[ A \, \tilde{\boldsymbol{\xi}}_{a_t} \right] &= \mathbb{E}_{\text{sampler}}[A] \, \mathbb{E}_{\text{sampler}} \left[ \tilde{\boldsymbol{\xi}}_{a_t} \right] + \text{Cov}_{\text{sampler}}(A, \tilde{\boldsymbol{\xi}}_{a_t}) \\
+&= \mathbb{E}_{\text{sampler}}[A] \, \mathbb{E}_{\text{sampler}} \left[ \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}} \right] + \text{Cov}_{\text{sampler}}(A, \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}) \\
+&= \mathbb{E}_{\text{sampler}}[A] \left( \mathbb{E}_{\text{sampler}} \left[ \boldsymbol{\xi}_{a_t} \right] - \bar{\boldsymbol{\xi}} \right) + \text{Cov}_{\text{sampler}}(A, \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}) \\
+&= \mathbb{E}_{\text{sampler}}[A] \left( \bar{\boldsymbol{\xi}} - \bar{\boldsymbol{\xi}} \right) + \text{Cov}_{\text{sampler}}(A, \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}) \\
+&= \text{Cov}_{\text{sampler}}(A, \boldsymbol{\xi}_{a_t})
+\end{aligned}
+$$ {#eq:sc_centered}
+
+$\mathbb{E}_{\text{sampler}}[\boldsymbol{\xi}_{a_t}]$가 정의상 $\bar{\boldsymbol{\xi}}$이므로 첫째 항은 0입니다. 접두 문맥을 고정하면 $\bar{\boldsymbol{\xi}}$는 어휘 전체에 대해 합산한 상수입니다. 따라서 둘째 항의 공분산은 이 상수를 빼기 전과 같습니다.
+
+남은 공분산 $\text{Cov}_{\text{sampler}}(A,\boldsymbol{\xi}_{a_t})$는 롤아웃의 보상으로 계산한 이점과 정책 그래디언트가 함께 어떻게 변하는지 나타냅니다. 제거한 드리프트 항은 이점의 평균에만 의존합니다. 이 항은 어떤 토큰을 뽑아도 같은 방향으로 학습자 가중치를 바꾸며, 학습자를 오래된 가중치나 양자화된 가중치를 쓰는 샘플러 쪽으로 끌어당겨 불안정성을 키울 수 있습니다.
+
+최전선에서 RL을 연구하는 여러 팀도 이 방법을 사용한다고 비공개로 밝힌 바 있습니다. 구현하려면 역전파 한 번으로 보정된 업데이트 $A(\boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}})$를 얻는 스칼라 손실을 정의합니다. 전개하면 일반적인 정책 그래디언트 항 $A\boldsymbol{\xi}_{a_t}$와 보정 항 $-A\bar{\boldsymbol{\xi}}$가 나옵니다.
+샘플러의 확률은 생성 시 기록한 값입니다. 학습자로 이어지는 그래디언트 경로가 없으므로 그래디언트 차단($\text{sg}$)으로 상수로 취급하고, $\bar{\boldsymbol{\xi}}$에서 그래디언트를 합 밖으로 옮길 수 있습니다.
+
+$$
+\bar{\boldsymbol{\xi}} = \nabla_\theta \sum_{v \in \mathcal{V}} \text{sg}\left( \pi^{\text{sampler}}_v \right) \log \pi^{\text{learner}}_v
+$$ {#eq:sc_xibar_grad}
+
+두 항을 결합한 뒤, 상수로 취급하는 $-A$를 곱해 손실을 구합니다.
+
+$$
+\begin{aligned}
+\ell_t &= -A \left( \log \pi^{\text{learner}}_{a_t} - \sum_{v \in \mathcal{V}} \text{sg}\left( \pi^{\text{sampler}}_v \right) \log \pi^{\text{learner}}_v \right) \\
+-\nabla_\theta \ell_t &= A \left( \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}} \right) = A \, \tilde{\boldsymbol{\xi}}_{a_t}
+\end{aligned}
+$$ {#eq:sc_loss}
+
+이대로 계산하면 시퀀스의 모든 위치에서 어휘 집합 $\mathcal{V}$ 전체에 대한 샘플러의 다음 토큰 분포를 저장해야 하므로 비용이 큽니다.
+
+이를 줄이기 위해 위치마다 샘플러 확률이 가장 높은 $k$개 토큰의 집합을 상위 집합 $\mathcal{H} \subset \mathcal{V}$로 두고, 생성 시 이 토큰들의 로그 확률만 기록합니다. 나머지 토큰은 꼬리 집합입니다. 샘플러의 꼬리 확률은 직접 저장할 대신 학습자의 꼬리 분포를 조정해 근사합니다. 두 꼬리의 총 확률 질량 비율 $\kappa$를 곱해 샘플러에서 빠진 확률 질량을 채웁니다.
+
+$$
+\hat{\pi}^{\text{sampler}}_v =
+\begin{cases}
+\pi^{\text{sampler}}_v & v \in \mathcal{H} \\
+\kappa \, \pi^{\text{learner}}_v & v \notin \mathcal{H}
+\end{cases}
+\qquad
+\kappa = \frac{1 - \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v}{1 - \sum_{v \in \mathcal{H}} \pi^{\text{learner}}_v}
+$$ {#eq:sc_topk_tail}
+
+이 분포를 사용해 점수 센터링 항을 근사합니다.
+
+$$
+\bar{\boldsymbol{\xi}} \approx \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v \, \boldsymbol{\xi}_v + \kappa \sum_{v \notin \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v = \sum_{v \in \mathcal{H}} \left( \pi^{\text{sampler}}_v - \kappa \, \pi^{\text{learner}}_v \right) \boldsymbol{\xi}_v
+$$ {#eq:sc_topk}
+
+이 근사를 기존 정책 그래디언트 구현에 다음과 같이 적용할 수 있습니다.
+
+```python
+# 텐서 형태: learner_vocab_logprobs (B*G, L, V); tokens (B*G, L)
+# sampler_topk_logprobs, sampler_topk_ids (B*G, L, k) 값은 생성 시 기록합니다.
+learner_logprobs = learner_vocab_logprobs.gather(-1, tokens[..., None])[..., 0]  # (B*G, L)
+head_logprobs = learner_vocab_logprobs.gather(-1, sampler_topk_ids)               # (B*G, L, k)
+learner_head_probs = head_logprobs.exp()
+sampler_head_probs = sampler_topk_logprobs.exp()
+
+# 상위 k개 토큰 밖에서는 학습자의 꼬리 확률을 샘플러의 질량에 맞춥니다.
+# 코드의 kappa는 논문의 rho에 해당합니다.
+sampler_tail = (1 - sampler_head_probs.sum(-1)).clamp_min(1e-6)
+learner_tail = (1 - learner_head_probs.sum(-1)).clamp_min(1e-6)
+kappa = sampler_tail / learner_tail                                                # 꼬리 확률 질량의 비율
+# centering의 그래디언트는 샘플러의 평균 점수 xi-bar(논문의 s-bar)입니다.
+# E_learner[xi] = 0이므로 상위 k개 토큰만 필요합니다.
+coef = (sampler_head_probs - kappa[..., None] * learner_head_probs).detach()
+centering = (coef * head_logprobs).sum(-1)                                         # (B*G, L)
+
+# 손실 그래디언트의 음수는 A에 센터링한 점수를 곱한 값입니다.
+per_token_pg_loss = -advantages * (learner_logprobs - centering)
+```
+
+추론 모델이 등장하고 GRPO가 널리 쓰이기 시작한 뒤로, 산업계와 학계에서는 대규모 MoE 모델이 에이전트 작업에서 긴 추론 궤적을 생성할 때 발생하는 학습과 추론의 불일치를 줄이는 데 주력해 왔습니다. 점수 센터링 논문의 부록 [@marek2026score]은 최근 방법들을 구현 단계에서 어떤 선택을 하는지에 따라 정리합니다. 한동안 쓰여 온 하이퍼파라미터를 조금씩 조정하는 경우도 있지만, 이런 변화도 RL을 더 큰 규모로 적용하는 데 기여합니다.
+
+::: {.table-wrap}
+| 방법 | 단위 | 통계량 | 하한 | 상한 | 범위 밖 처리 | 부호 | 구현 참고 사항 |
+| :------------------- | :------: | :-----: | :------: | :------: | :---------: | :-----: | :----------------------------- |
+| 기본 IS [@williams1992simple] | `token` | `ratio` | 0 | $\infty$ | --- | `both` | --- |
+| TIS^V^ [@yao2025offpolicy], CISPO [@minimax2025minimax_m1] | `token` | `ratio` | 0 | 2.0 | `clip` | `both` | CISPO의 동적 샘플링과 길이 페널티는 생략. |
+| MIS (IcePop)^P^ [@ringteam2025everystepevolves] | `token` | `ratio` | 0.5 | 5.0 | `drop` | `both` | 정책 버전 간 별도의 PPO 대리 목적함수는 생략. |
+| PPO^P,V^ [@schulman2017proximal] | `token` | `ratio` | 0.8 | 1.2 | `drop` | `ppo` | 이중 클리핑 임계값 3(verl 기본값 [@sheng2024hybridflow]). |
+| DAPO^P,V^ [@yu2025dapo] | `token` | `ratio` | 0.8 | 1.28 | `drop` | `ppo` | 이중 클리핑 임계값 3. 동적 샘플링과 초과 길이 보상 페널티는 생략. |
+| GSPO^P,V^ [@zheng2025gspo] | `seq` | `ratio` | 0.9997 | 1.0004 | `drop` | `ppo` | 응답 내 토큰 그래디언트를 합산. 이중 클리핑 임계값 3을 추가. |
+| TOPR^P^ [@leroux2025topr] | `seq` | `ratio` | 0 | 1.0 | `clip` | `neg` | --- |
+| DPPO^P^ [@qi2026dppo] | `token` | `tv` | 0 | 0.2 | `drop` | `ppo` | 중요도 비율 클리핑 없음. |
+
+Table: 중요도 샘플링 기반 보정 방법. Marek과 Ryabinin [@marek2026score]을 바탕으로 정리했습니다. 위 첨자 ^P^는 해당 방법을 제안한 논문의 기본값, ^V^는 verl의 기본값을 나타냅니다 [@sheng2024hybridflow]. {#tbl:is_methods}
+:::
 
 
 ### 예시: 근위 정책 최적화
@@ -1088,7 +1247,7 @@ pg_loss_max = torch.max(pg_losses1, pg_losses2)  # Shape: (B*G, L)
 
 핵심 아이디어는 두 손실 값에 `torch.max`를 취하는 것입니다. *음수* 손실을 최소화하고 있으므로(이점 앞의 음수 부호를 기억하세요), 최대값을 선택하면 더 비관적인 그래디언트, 즉 더 작은 정책 업데이트를 만들어내는 쪽이 선택됩니다. 이점이 양수인 경우(좋은 행동), 클리핑은 정책이 해당 행동의 확률을 너무 공격적으로 높이지 못하게 막습니다. 이점이 음수인 경우(나쁜 행동), 클리핑은 반대 방향으로의 과잉 수정을 방지합니다.
 
-로그 확률 비율을 클램핑함으로써, PPO는 정책이 훈련 데이터를 생성한 버전에서 얼마나 벗어날 수 있는지를 제한하여, 명시적인 신뢰 영역 계산 없이도 학습을 안정화합니다.
+확률 비율을 클리핑함으로써, PPO는 정책이 훈련 데이터를 생성한 버전에서 얼마나 벗어날 수 있는지를 제한하여, 명시적인 신뢰 영역 계산 없이도 학습을 안정화합니다.
 
 위의 코드는 또한 PPO가 정책과 함께 가치 함수를 학습하는 것을 보여주는데, 이는 구현 복잡성을 높이지만 클리핑된 목적함수가 핵심 메커니즘입니다.
 
@@ -1296,7 +1455,7 @@ RLHF가 현대 사후 학습의 중심에 자리 잡으면서, 훈련 과정을 
 - 오프-정책 정책 그래디언트 알고리즘은 **대조 정책 그래디언트 (CoPG)** [@flet2024contrastive](직접 정렬 알고리즘 IPO와 바닐라 정책 그래디언트의 일반화)와 같이 추가적인 비동기 훈련을 가능하게 할 수 있으며, Cohere가 Command A 모델에 사용했습니다 [@cohere2025command].
 - **ReMax** [@li2023remax]와 같이 언어 모델을 위해 설계된 REINFORCE 알고리즘의 다른 구현들이 있는데, 이는 보상 모델 추론으로부터의 불확실성 원인을 수용하도록 특별히 설계된 기준선 정규화를 구현합니다.
 - Apple Intelligence Foundation Models [@gunter2024apple]나 Kimi k1.5 추론 모델 [@team2025kimi]과 같은 일부 파운데이션 모델들은 **미러 디센트 정책 최적화 (MDPO)** [@tomar2020mirror]의 변형을 사용했습니다. 이 분야의 연구는 여전히 기초를 발전시키고 있지만 [@zhang2025improving], 미러 디센트는 정책 그래디언트 알고리즘이 직접적으로 아닌 최적화 방법입니다. 중요한 점은 기존 RL 인프라와 매우 유사하게 대체된다는 것입니다.
-- **분리된 클립 및 동적 샘플링 정책 최적화 (DAPO)**는 긴 추론 궤적이 필요하고 새롭고 덜 활용된 토큰의 확률을 높여야 하는 추론 언어 모델에 더 적합하도록 GRPO에 네 가지 수정을 제안합니다 [@yu2025dapo]. 변경 사항은 다음과 같습니다. 1) 서로 다른 두 클립 하이퍼파라미터 $\varepsilon_\text{low}$와 $\varepsilon_\text{high}$를 사용해 탐색을 늘릴 때 로그 비율의 양수 방향으로 더 큰 단계를 허용한다. 2) 배치에서 보상이 모두 0이거나 모두 1인 샘플을 제거해 학습 신호가 없는 그룹을 제외한다. 3) 앞서 GRPO 구현에서 논의한 것처럼 토큰별 손실을 사용한다. 4) 잘린 답변에서 학습하지 않도록 너무 긴 샘플에 소프트 패널티를 적용한다.
+- **분리된 클립 및 동적 샘플링 정책 최적화 (DAPO)**는 긴 추론 궤적이 필요하고 새롭고 덜 활용된 토큰의 확률을 높여야 하는 추론 언어 모델에 더 적합하도록 GRPO에 네 가지 수정을 제안합니다 [@yu2025dapo]. 변경 사항은 다음과 같습니다. 1) 서로 다른 두 클립 하이퍼파라미터 $\varepsilon_\text{low}$와 $\varepsilon_\text{high}$를 사용해 탐색을 늘릴 때 로그 비율의 양수 방향으로 더 큰 단계를 허용한다. 2) 동적 샘플링으로, 샘플링한 모든 응답의 보상이 0이거나 모두 1인 프롬프트를 제외한다. 이런 그룹에서는 학습 신호를 얻을 수 없다. 3) 앞서 GRPO 구현에서 논의한 것처럼 토큰별 손실을 사용한다. 4) 잘린 답변에서 학습하지 않도록 너무 긴 샘플에 소프트 패널티를 적용한다.
 - **가치 기반 증강 근위 정책 최적화 (VAPO)** [@yuan2025vapo]는 DAPO의 최적화(clip-higher, 토큰 수준 정책 그래디언트, 다른 길이 정규화 포함)와 Value-Calibrated PPO [@yuan2025s]의 통찰을 결합한다. 가치 함수를 사전 학습하고 길이 적응형 GAE를 사용함으로써, GRPO와 비교해 가치 기반 방법이 여전히 유망할 수 있음을 보여준다.
 
 ## 제안 실험
