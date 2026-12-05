@@ -34,7 +34,7 @@ jobs:
           version: 3.7.0.2
 
       - name: Prepare TeX Live cache directory
-        run: sudo mkdir -p /usr/local/texlive && sudo chown -R $(whoami) /usr/local/texlive
+        run: sudo mkdir -p /usr/local/texlive && sudo chown -R "$(whoami)" /usr/local/texlive
 
       - name: Cache TeX Live
         uses: actions/cache@v4
@@ -61,8 +61,7 @@ jobs:
       - name: Set up LaTeX PATH
         run: |
           TEXLIVE_BIN=$(find /usr/local/texlive -type d -name "bin" -exec find {} -type d -name "*-darwin" \; 2>/dev/null | head -1)
-          echo "$TEXLIVE_BIN" >> $GITHUB_PATH
-          echo "/Library/TeX/texbin" >> $GITHUB_PATH
+          printf '%s\n' "$TEXLIVE_BIN" /Library/TeX/texbin >> "$GITHUB_PATH"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v4
