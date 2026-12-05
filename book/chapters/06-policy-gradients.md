@@ -138,11 +138,11 @@ $$
 \nabla_\theta J(\theta) = \int_\tau \nabla_\theta p_\theta (\tau) R(\tau) d\tau
 $$ {#eq:policy_gradient_integral}
 
-[로그-도함수 트릭](https://andrewcharlesjones.github.io/journal/log-derivative.html)을 사용하면 적분의 그래디언트를 기댓값으로 다시 쓸 수 있다:
+[로그-도함수 트릭](https://andrewcharlesjones.github.io/journal/log-derivative.html)을 사용하면 적분의 그래디언트를 기댓값으로 다시 쓸 수 있다. 첫 줄에 연쇄 법칙을 적용하고, 두 번째 줄에서 항을 재배열한다.
 $$
 \begin{aligned}
-\nabla_\theta \log p_\theta(\tau) &= \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} &\text{(연쇄 법칙에서)} \\
-\implies \nabla_\theta p_\theta(\tau) &= p_\theta(\tau) \nabla_\theta \log p_\theta(\tau) &\text{(재정렬)}
+\nabla_\theta \log p_\theta(\tau) &= \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} \\
+\implies \nabla_\theta p_\theta(\tau) &= p_\theta(\tau) \nabla_\theta \log p_\theta(\tau)
 \end{aligned}
 $$ {#eq:log_chain_rule}
 
