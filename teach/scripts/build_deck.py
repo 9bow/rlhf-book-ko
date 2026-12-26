@@ -100,6 +100,13 @@ def main(argv: list[str] | None = None) -> int:
     metadata, _ = parse_frontmatter(src.read_text(encoding="utf-8"))
     if metadata.get("lang") == "ko":
         html = html.replace('<html lang="en">', '<html lang="ko">', 1)
+        if src.parent.name in {"course", "extras", "SALA-2026"}:
+            html = html.replace('<html lang="ko">', '<html lang="ko" class="course-deck">', 1)
+        for role, label in (("User", "사용자"), ("Assistant", "어시스턴트"), ("System", "시스템")):
+            html = html.replace(f'class="colloquium-message-role-name">{role}<', f'class="colloquium-message-role-name">{label}<')
+        css = Path(__file__).with_name("korean.css").read_text(encoding="utf-8")
+        html = html.replace("</head>", f"<style>\n{css}</style>\n</head>", 1)
+        html = html.replace("<h2>References</h2>", "<h2>참고문헌</h2>")
         html = html.replace("<h2>References (", "<h2>참고문헌 (")
         html = html.replace('class="colloquium-ref-url">[link]', 'class="colloquium-ref-url">[원문]')
     if generate_share_png:

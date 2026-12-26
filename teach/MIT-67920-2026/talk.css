@@ -189,7 +189,7 @@
 .project-timeline .htl .tl-date { display: block; font-size: 16px; }
 .project-timeline .htl strong { display: block; font-size: 22px; }
 .project-timeline .htl .tl-cite { display: block; font-size: 15px; }
-.project-timeline .htl .htl-row { display: block; }
+.project-timeline .htl .htl-row { display: block; line-height: 1.5; }
 .project-timeline .htl .htl-row strong,
 .project-timeline .htl .htl-row .tl-cite { display: inline; }
 

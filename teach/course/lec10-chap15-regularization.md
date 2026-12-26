@@ -1,14 +1,15 @@
 ---
-title: "Lecture 10: Regularization in RL, Why RL Generalizes, and Why SFT Forgets"
+lang: ko
+title: "강의 10. 강화학습의 정규화와 일반화, SFT의 망각"
 author: "Nathan Lambert"
 fonts:
-  heading: "Rubik"
-  body: "Poppins"
+  heading: "Noto Sans KR"
+  body: "Noto Sans KR"
 bibliography: refs.bib
 figure_captions: true
 footer:
   left: "rlhfbook.com/course"
-  center: "Lecture 10"
+  center: "강의 10"
   right: "Lambert {n}/{N}"
 custom_css: |
   .slide--section-break { background: #F28482; }
@@ -30,7 +31,7 @@ custom_css: |
 <!-- layout: title-sidebar -->
 <!-- valign: bottom -->
 
-# Lecture 10: Regularization in RL, Why RL Generalizes, and Why SFT Forgets
+# 강의 10. 강화학습의 정규화와 일반화, SFT의 망각
 
 <div class="colloquium-title-eyebrow">rlhfbook.com</div>
 
@@ -38,206 +39,206 @@ custom_css: |
 <p class="colloquium-title-name">Nathan Lambert</p>
 </div>
 
-<p class="colloquium-title-note">Post-training course. Chapter 15.</p>
+<p class="colloquium-title-note">사후 학습 강의(15장)</p>
 
 ---
 
 <!-- layout: section-break -->
 <!-- align: center -->
 
-## How do these optimizers change the distributions of the models? How do we control it?
+## 이 최적화 기법들이 모델의 분포에 어떤 영향을 미치는가? 이를 어떻게 제어하는가?
 
 ---
 
 <!-- columns: 45/55 -->
-## Recall: The RLHF process
+## 복습: RLHF의 절차
 
-The RL step maximizes reward from the reward model **minus a penalty for drifting from the reference model**.
+강화학습 단계에서는 보상 모델의 점수에서 **참조 모델과의 차이에 따른 페널티를 뺀 값**을 최대화합니다.
 
-This lecture is about that penalty -- and what happens with and without it.
+이번 강의에서는 이 페널티의 역할과 페널티를 적용할 때와 생략할 때의 차이를 살펴봅니다.
 
 |||
 
-![The RLHF training pipeline -- the RL step optimizes the policy against the reward model, held close to the reference model by a KL penalty.](assets/rlhf-overview.png)
+![RLHF 학습 과정. 강화학습 단계에서는 보상 모델의 점수를 높이도록 정책을 최적화하고, KL 페널티로 정책이 참조 모델에서 크게 벗어나지 않게 합니다.](assets/rlhf-overview.png)
 
 ---
 
 <!-- columns: 50/50 -->
-## RLVR has regularization too, but different best practices
+## RLVR에도 정규화를 쓰지만 최적화 방식은 다르다
 
-Same RL loop, different reward source: a verification function instead of a reward model.
+강화학습 루프는 같지만 보상 모델 대신 검증 함수로 보상을 계산합니다.
 
-Reasoning models (before tool use) often dropped the KL penalty to enhance learning.
+도구 사용이 보편화되기 전에는 추론 모델의 학습 효과를 높이려고 KL 페널티를 빼는 경우가 많았습니다.
 
-With the emergence of large-scale tool-use, regularization is coming back into vogue -- but aimed at drift from the *sampling distribution*, not a KL penalty to a reference model (more on this at the end of the lecture).
+도구 사용이 늘면서 정규화가 다시 주목받고 있습니다. 이제 관심사는 참조 모델에 대한 KL 페널티보다 *샘플링 분포*에서 얼마나 벗어나는가입니다. 강의 마지막에 더 자세히 다룹니다.
 
 |||
 
-![RLVR uses a verification function instead of a reward model, but the RL loop -- and the regularization question -- is the same.](assets/rlvr-system.png)
+![RLVR은 보상 모델 대신 검증 함수를 쓰지만 강화학습 루프와 정규화 문제는 같습니다.](assets/rlvr-system.png)
 
 ---
 
 <!-- columns: 40/60 -->
-## This lecture
+## 이 강의
 
-How we control optimization pressures on models explicitly.
+모델에 가하는 최적화 압력을 명시적으로 조절하는 방법
 
-How the math of the optimizers we use changes the shapes of the models.
+최적화 알고리즘의 수학적 특성이 모델 분포에 미치는 영향
 
 |||
 
 ```box
-title: The plan
+title: "강의 순서"
 tone: accent
 content: |
-  1. The **KL penalty** that controls RL
-  2. **The two directions of KL divergences**
-  3. **Why RL generalizes better than SFT**
-  4. **Other related work**
+  1. **KL 페널티**가 강화학습을 제어함
+  2. **KL 발산의 두 방향**
+  3. **강화학습이 SFT보다 일반화에 유리한 이유**
+  4. **다른 관련 연구**
 ```
 
 ---
 
 <!-- columns: 50/50 -->
 
-## Aside: Watch lecture 9 first
+## 참고: 강의 9를 먼저 보세요
 
 ```iframe
-src: https://rlhfbook.com/teach/course/lec9-chap14-appb-overoptimization/
-title: Lecture 9 slides
+src: https://9bow.github.io/rlhf-book-ko/teach/course/lec9-chap14-appb-overoptimization/
+title: "9강 슬라이드"
 height: 300
 style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 ```
 
-[Slides](https://rlhfbook.com/teach/course/lec9-chap14-appb-overoptimization/) -- yes, these are the real slides, in a slide.
+[슬라이드](https://9bow.github.io/rlhf-book-ko/teach/course/lec9-chap14-appb-overoptimization/) 열기. 이 화면 안에서도 강의 9 슬라이드를 넘겨 볼 수 있습니다.
 
 |||
 
 ```iframe
 src: https://www.youtube.com/embed/y04JhXpiI4s?list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y
-title: Lecture 9 video
+title: "강의 9 영상"
 height: 300
 style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 ```
 
-[Watch on YouTube](https://www.youtube.com/watch?v=y04JhXpiI4s&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y)
+[유튜브에서 강의 9 보기](https://www.youtube.com/watch?v=y04JhXpiI4s&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y)
 
 ---
 
 <!-- layout: section-break -->
 <!-- align: center -->
 
-## Part 1: The explicit KL penalty
+## 1부: 명시적 KL 페널티
 
 ---
 
 <!-- animate: bullets -->
-## A KL penalty to the reference model controls reward
+## 참조 모델과의 KL 발산에 페널티를 부과해 보상 조절하기
 
-The canonical LLM reward function:
+표준 LLM 보상 함수:
 
 $$ r = r_\theta - \lambda_{\text{KL}} \, D_{\mathrm{KL}}\!\left( \pi_{\text{RL}}(y \mid x) \,\|\, \pi_{\text{ref}}(y \mid x) \right) $$
 
-- KL control for RL predates LLMs: dialogue agents [@jaques2017sequence], then fine-tuning pretrained models [@jaques2020human].
-- This penalty is a **reverse KL** -- estimated by sampling from the *policy* and scoring against the reference. It punishes the policy for putting mass where the reference would not.
-- "KL distance" is the *optimization distance* spent (colloquially -- KL is not a true metric).
-- In practice, the above $\lambda$ is often written as $\beta$.
+- RL에서 KL 제어는 LLM 전기보다 더 일찍 도입됨: 대화 에이전트 [@jaques2017sequence], 이후 사전 학습 모델의 미세조정 [@jaques2020human].
+- 이 제약은 **역방향 KL** 이다 -- 정책에서 샘플링하여 참조와 비교해 추정되며, 정책이 참조가 없는 영역에 확률을 배치할 경우 벌어짐
+- "KL 거리"는 최적화 과정에서 소비된 거리(비공식적 표현이며, KL은 진짜 메트릭이 아님)
+- 실제 적용에서 위 $\lambda$은 종종 $\beta$로 표현됨
 
 ---
 
 <!-- columns: 45/55 -->
-## Measuring KL in practice
+## 실제 학습에서 KL 발산 측정하기
 
-Sampling from $P$ turns the definition into an expectation:
+$P$에서 샘플링하면 정의는 기댓값으로 변함:
 
 $$ D_{\mathrm{KL}}(P \,\|\, Q) = \mathbb{E}_{x \sim P}\left[ \log P(x) - \log Q(x) \right] $$
 
-- Practitioners watch the KL curve during training -- a very large KL usually means a bug or a broken model.
-- Lower-variance estimators ($k_1, k_2, k_3$) came up in [Q&A 2](https://www.youtube.com/watch?v=gB-bYUECpzE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=11) [@schulman2020klapprox].
+- 실무 전문가들은 학습 중 KL 곡선을 관찰합니다 -- 큰 KL 값은 버그나 고장난 모델을 의미합니다.
+- 낮은 분산 추정기($k_1, k_2, k_3$)는 [Q&A 2](https://www.youtube.com/watch?v=gB-bYUECpzE&list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y&index=11)에서 제안됨 [@schulman2020klapprox].
 
 |||
 
 ```python
-# sample from the policy
+# 정책에서 샘플링
 tokens = model.generate(inputs)
 
-# score sampled tokens under both models
+# 두 모델에서 샘플링된 토큰의 점수 계산
 logprobs     = log_softmax(model.forward(tokens).logits)
 ref_logprobs = log_softmax(ref_model.forward(tokens).logits)
 
-# log-probs of the tokens actually generated
+# 실제로 생성된 토큰의 로그 확률
 token_lp     = gather(logprobs, tokens)
 ref_token_lp = gather(ref_logprobs, tokens)
 
-# sequence-level difference approximates KL
+# 시퀀스 수준의 차이를 통해 KL을 근사함
 kl_approx = token_lp.sum(-1) - ref_token_lp.sum(-1)
 ```
 
 ---
 
-## What the curves look like in a real run
+## 실제 학습에서 나타나는 곡선
 
 ![](assets/olmo2-grpo-zero-reward-kl.png)
 
-An OLMo-2-7B GRPO run, RL directly on the *base* model (R1-Zero-style, no SFT), from open-instruct ([public W&B logs](https://wandb.ai/ai2-llm/open_instruct_public/reports/OLMo-2-7B-GRPO-Fast-Zero--VmlldzoxMjA0MjU4MQ)): over ~1M episodes the verifiable reward climbs while the logged KL to the reference rises and then wanders. This run has **β = 0**.
-This is a healthy shape.
+Open Instruct([공개 W&B 로그 기록](https://wandb.ai/ai2-llm/open_instruct_public/reports/OLMo-2-7B-GRPO-Fast-Zero--VmlldzoxMjA0MjU4MQ))에서 OLMo-2-7B *기본 모델*에 SFT 없이 바로 GRPO를 적용한 실험입니다(R1-Zero 방식). 약 100만 에피소드 동안 검증 가능한 보상은 계속 상승했고, 참조 모델과의 KL 발산은 상승한 뒤 등락을 반복했습니다. 이 실험에서는 **β = 0**입니다.
+이 형태는 건강하다.
 
 ---
 
 <!-- cite-right: ziegler2019fine -->
 <!-- animate: bullets -->
 
-## Static or dynamic KL penalties? β began as a feedback controller
+## KL 페널티를 고정할까, 조절할까? 피드백 제어에 쓰인 β
 
-The first RLHF-on-LMs paper did not fix β. It picked a **target KL** and let a controller chase it:
+첫 번째 RLHF-기반 LLM 논문은 β를 고정하지 않았다. 특정 **목표 KL** 값을 설정하고 제어기의 타겟을 그에 따라 추격하게 했다.
 
 $$ e_t = \operatorname{clip}\!\left( \frac{\mathrm{KL}(\pi_t, \pi_{\text{ref}}) - \mathrm{KL}_{\text{target}}}{\mathrm{KL}_{\text{target}}},\, -0.2,\, 0.2 \right), \qquad \beta_{t+1} = \beta_t \left(1 + K_\beta\, e_t\right) $$
 
-- A "log-space proportional controller" (their words), with $K_\beta = 0.1$: KL too high → β grows and pulls the policy back; too low → β shrinks and frees it up. Runs with different seeds land on the *same* KL budget, making experiments comparable.
-- The idea is older than RLHF: PPO's original **adaptive KL penalty** variant doubled or halved β around a target [@schulman2017proximal], and constrained RL later made the controls framing explicit with full **PID controllers** on the penalty multiplier [@stooke2020responsive].
-- Modern practice swung back to a small **static** β -- or, in many RLVR reasoning recipes, no KL term at all.
+- 논문에서는 $K_\beta = 0.1$을 이용한 "로그 공간의 비례 제어기"라고 부릅니다. KL이 너무 크면 β가 커져 정책 변화를 억제하고, 너무 작으면 β가 작아져 제약이 풀립니다. 난수 시드가 달라도 *같은* KL 예산에 도달하므로 실험을 비교할 수 있습니다.
+- 이 아이디어는 RLHF보다 더 오래전에 존재: PPO의 원래 **자기 조정 KL 페널티** 변형은 타겟 [@schulman2017proximal] 근처에서 β를 두 배 또는 반으로 조절했고, 제약된 RL은 제어 프레임워크를 명확히 하며 제재 계수에 대한 완전한 **PID 제어기**를 도입했다. [@stooke2020responsive].
+- 최근에는 작은 **고정값**을 β로 쓰는 방식으로 돌아왔습니다. RLVR로 추론 모델을 학습할 때는 KL 항을 아예 빼기도 합니다.
 
 ---
 
 <!-- cite-right: ziegler2019fine -->
 
-## Static or dynamic KL penalties? β began as a feedback controller
+## KL 페널티를 고정할까, 조절할까? 피드백 제어에 쓰인 β
 
-The first RLHF-on-LMs paper did not fix β. It picked a **target KL** and let a controller chase it:
+첫 번째 RLHF-기반 LLM 논문은 β를 고정하지 않았다. 특정 **목표 KL** 값을 설정하고 제어기의 타겟을 그에 따라 추격하게 했다.
 
 $$ e_t = \operatorname{clip}\!\left( \frac{\mathrm{KL}(\pi_t, \pi_{\text{ref}}) - \mathrm{KL}_{\text{target}}}{\mathrm{KL}_{\text{target}}},\, -0.2,\, 0.2 \right), \qquad \beta_{t+1} = \beta_t \left(1 + K_\beta\, e_t\right) $$
 
-Read the code: [the original controller](https://github.com/openai/lm-human-preferences/blob/cbfd210bb8b08f6bc5c26878c10984b90f516c66/lm_human_preferences/train_policy.py#L115-L124) (lm-human-preferences, 2019) · [TRL's `AdaptiveKLController`](https://github.com/huggingface/trl/blob/v0.11.4/trl/trainer/utils.py#L54-L69) (v0.11.4 -- deleted in the modern rewrite) · [open-instruct today](https://github.com/allenai/open-instruct/blob/5b2ebfa12381925bb431845d588dbc9ebead20a7/open_instruct/grpo_utils.py#L104-L105): a static `beta = 0.05`, [applied directly in the loss](https://github.com/allenai/open-instruct/blob/5b2ebfa12381925bb431845d588dbc9ebead20a7/open_instruct/grpo_fast.py#L718).
+코드를 읽어보세요: [기존 제어기](https://github.com/openai/lm-human-preferences/blob/cbfd210bb8b08f6bc5c26878c10984b90f516c66/lm_human_preferences/train_policy.py#L115-L124) (lm-human-preferences, 2019) · [TRL의 `AdaptiveKLController`](https://github.com/huggingface/trl/blob/v0.11.4/trl/trainer/utils.py#L54-L69) (v0.11.4 -- 현대적 리라이트에서 삭제됨) · [현재의 Open Instruct](https://github.com/allenai/open-instruct/blob/5b2ebfa12381925bb431845d588dbc9ebead20a7/open_instruct/grpo_utils.py#L104-L105): 정적 `beta = 0.05`, [손실에 직접 적용](https://github.com/allenai/open-instruct/blob/5b2ebfa12381925bb431845d588dbc9ebead20a7/open_instruct/grpo_fast.py#L718).
 
 ---
 
 <!-- layout: section-break -->
 <!-- align: center -->
 
-## Part 2: RL optimization is a reverse KL minimization
+## 2부: 강화학습 최적화와 역방향 KL 최소화
 
 ---
 
-## The reward penalty and the optimization shape are two different things
+## 보상에 부과하는 페널티와 최적화 방식의 차이
 
-We started with a **penalty** on the RL setup: a term added to the reward, with a coefficient you tune (or control).
+강화학습의 보상에 **페널티** 항을 더하고 그 계수를 직접 설정하거나 자동으로 조절하는 방법부터 살펴봤습니다.
 
-This next part is about the **shape of RL optimization** and how it relates to KL as well.
-It comes down to "which direction of KL" -- that is set by *where the samples come from*:
+이 다음 부분은 **RL 최적화의 형태**와 그가 KL과의 관계에 대해 설명한다.
+핵심은 "KL의 방향" — 샘플이 어디에서 온지에 따라 결정된다:
 
 <!-- step -->
 
-- **SFT** samples from *data (or a separate teacher model)* → minimizing its loss is exactly minimizing a **forward** KL.
-- **RL** samples from *itself* → *with* the penalty on, maximizing the objective is exactly a **reverse-KL minimization** toward a reward-tilted reference. This is only true with the KL penalty in the optimization (does not apply to all RLVR results)... but on-policy sampling still *biases* RL toward KL-minimal solutions. More on that later.
+- **SFT**는 데이터나 별도의 교사 모델에서 표본을 뽑습니다. SFT 손실을 최소화하는 것은 **순방향 KL**을 최소화하는 것과 같습니다.
+- **RL**은 자신에서 샘플을 추출하여, 벌리에 대한 벌리가 포함된 경우 최적화는 보상이 기울어진 참고점에 대한 **역KL 최소화**로 정확히 정의된다. 이는 최적화 과정에 KL 제약이 포함되어야만 성립하며(모든 RLVR 결과에 적용되지 않음)… 그러나 온-정책 샘플링은 **RL**이 KL 최소해를 향해 편향을 줄 수 있다. 이후 더 자세히 설명한다.
 
 ---
 
 <!-- valign: top -->
 <!-- title: center -->
 <!-- cite-right: chen2025retainingdoingroleonpolicy -->
-## RL is reverse KL
+## 역방향 KL을 최소화하는 강화학습
 
-Start from the KL-regularized objective (the one our RL trainers optimize):
+강화학습에서 최적화하는 KL 정규화 목적 함수부터 살펴봅니다.
 
 $$
 \max_\pi\; \mathcal{J}_{\text{RL}}(\theta) = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi(\cdot \mid x)}\left[ r(x, y) \right] - \beta\, D_{\mathrm{KL}}\!\left(\pi(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x)\right)
@@ -245,13 +246,13 @@ $$
 
 <!-- step -->
 
-Dividing by $-\beta$ and normalizing turns the objective into a single KL -- minimized exactly when $\pi$ equals the optimal policy $\pi_\star$. Lecture 6 walked this same path (the starting point of DPO):
+$-\beta$로 나누고 정규화함으로써 목적 함수는 단일 KL 발산으로 변하며, 이는 $\pi$이 최적 정책 $\pi_\star$와 일치할 때 정확히 최소화됨. 강의 6은 동일한 경로를 따라갔다( DPO의 시작점).
 
 $$ \pi_\star(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\!\left(\tfrac{1}{\beta}\, r(x,y)\right) $$
 
 <!-- step -->
 
-Read $\pi_\star$ as the **reward-tilted reference** (AI suggested name, I couldn't come up with something better): take $\pi_{\text{ref}}$ and multiply each completion's probability by $\exp(r/\beta)$, then renormalize (that is all $Z(x)$ does). The "tilt" shifts probability mass toward high-reward completions while staying inside the reference's support -- large $\beta$ tilts barely at all, small $\beta$ concentrates on the highest-reward completions.
+$\pi_\star$를 **보상-기울린 참조**로 간주한다 (AI가 제안한 이름, 더 나은 이름을 생각하지 못함): $\pi_{\text{ref}}$을 취하고 각 응답의 확률을 $\exp(r/\beta)$로 곱한 후, 다시 정규화한다 (그것이 $Z(x)$의 전부다). "그래디언트"는 고보상 응답들에 확률 질량을 이동시키면서 참조의 지원 범위 내에서만 이동한다 — 큰 $\beta$는 거의 아무 변화도 없고, 작은 $\beta$는 가장 고보상 응답들에 집중한다.
 
 ---
 
@@ -259,41 +260,41 @@ Read $\pi_\star$ as the **reward-tilted reference** (AI suggested name, I couldn
 <!-- title: center -->
 <!-- class: math-steps -->
 <!-- cite-right: chen2025retainingdoingroleonpolicy -->
-## RL is reverse KL
+## 역방향 KL을 최소화하는 강화학습
 
-Now expand the reverse KL to $\pi_\star$, substituting $\log \pi_\star = \log \pi_{\text{ref}} - \log Z(x) + \tfrac{1}{\beta} r(x,y)$:
+이제 역방향 KL을 $\pi_\star$으로 확장하여 $\log \pi_\star = \log \pi_{\text{ref}} - \log Z(x) + \tfrac{1}{\beta} r(x,y)$을 대입한다:
 
-$$ D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star) = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta}\left[ \log \pi_\theta(y \mid x) - \log \pi_\star(y \mid x) \right] \qquad \text{definition; samples from } \pi_\theta $$
-
-<!-- step -->
-
-$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta}\left[ \log \pi_\theta - \log \pi_{\text{ref}} + \log Z(x) - \tfrac{1}{\beta}\, r(x,y) \right] \qquad \text{substitute } \log \pi_\star $$
+$$ D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star) = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta}\left[ \log \pi_\theta(y \mid x) - \log \pi_\star(y \mid x) \right] \qquad \text{정의에 따른 표본 분포: } \pi_\theta $$
 
 <!-- step -->
 
-$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} = -\tfrac{1}{\beta}\,\mathbb{E}\left[r(x,y)\right] + D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\text{ref}}\right) + \underbrace{\log Z(x)}_{\text{constant}} \qquad \text{regroup the terms} $$
+$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta}\left[ \log \pi_\theta - \log \pi_{\text{ref}} + \log Z(x) - \tfrac{1}{\beta}\, r(x,y) \right] \qquad \text{대입: } \log \pi_\star $$
 
 <!-- step -->
 
-$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} \propto -\tfrac{1}{\beta}\, \mathcal{J}_{\text{RL}}(\theta) \qquad \text{drop the constant} $$
+$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} = -\tfrac{1}{\beta}\,\mathbb{E}\left[r(x,y)\right] + D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\text{ref}}\right) + \underbrace{\log Z(x)}_{\text{상수}} \qquad \text{항 다시 묶기} $$
+
+<!-- step -->
+
+$$ \phantom{D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)} \propto -\tfrac{1}{\beta}\, \mathcal{J}_{\text{RL}}(\theta) \qquad \text{상수항 생략} $$
 
 <!-- step -->
 
 $$ \boxed{\ \max_\theta\, \mathcal{J}_{\text{RL}}(\theta) \iff \min_\theta\, D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star)\ } $$
 
-With the penalty included, RL doesn't just *use* a reverse KL -- the whole objective **is** one, pointed at the reward-tilted reference policy.
+페널티를 포함하면 강화학습의 **목적 함수 전체**가 보상에 따라 조정한 참조 정책과의 역방향 KL 발산이 됩니다.
 
 ---
 
 <!-- valign: top -->
 <!-- title: center -->
-## SFT is forward KL
+## 순방향 KL을 최소화하는 SFT
 
-Now the comparison point. SFT trains on a fixed dataset -- the samples come from the *data distribution*, call it $\pi_{\mathcal{D}}$, which makes it the other KL direction:
+이제 비교 기준이다. SFT는 고정 데이터셋에 학습되며, 샘플들은 *데이터 분포*에서 나온다. 이를 $\pi_{\mathcal{D}}$이라고 하며, 이는 다른 KL 방향을 정의한다.
 
 $$
 \begin{aligned}
-D_{\mathrm{KL}}(\pi_{\mathcal{D}} \,\|\, \pi_\theta) &= \mathbb{E}_{(x,y) \sim \mathcal{D}} \left[ \log \pi_{\mathcal{D}}(y \mid x) - \log \pi_\theta(y \mid x) \right] && \text{definition; samples are the data}
+D_{\mathrm{KL}}(\pi_{\mathcal{D}} \,\|\, \pi_\theta) &= \mathbb{E}_{(x,y) \sim \mathcal{D}} \left[ \log \pi_{\mathcal{D}}(y \mid x) - \log \pi_\theta(y \mid x) \right] && \text{정의에 따라 데이터에서 표본 추출}
 \end{aligned}
 $$
 
@@ -301,7 +302,7 @@ $$
 
 $$
 \begin{aligned}
-&= \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}}\left[ \log \pi_{\mathcal{D}}(y \mid x) \right]}_{-H(\pi_{\mathcal{D}}),\ \text{constant in } \theta} \; - \; \mathbb{E}_{(x,y) \sim \mathcal{D}}\left[ \log \pi_\theta(y \mid x) \right] && \text{split the expectation}
+&= \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}}\left[ \log \pi_{\mathcal{D}}(y \mid x) \right]}_{-H(\pi_{\mathcal{D}}),\ \text{다음 변수에 대한 상수: } \theta} \; - \; \mathbb{E}_{(x,y) \sim \mathcal{D}}\left[ \log \pi_\theta(y \mid x) \right] && \text{기댓값 분리}
 \end{aligned}
 $$
 
@@ -309,106 +310,106 @@ $$
 
 $$
 \begin{aligned}
-&= -H(\pi_{\mathcal{D}}) + \mathcal{L}_{\text{SFT}}(\theta) \;\propto\; \boxed{\ \mathcal{L}_{\text{SFT}}(\theta)\ } && \text{the NLL term is the SFT loss}
+&= -H(\pi_{\mathcal{D}}) + \mathcal{L}_{\text{SFT}}(\theta) \;\propto\; \boxed{\ \mathcal{L}_{\text{SFT}}(\theta)\ } && \text{NLL 항이 SFT 손실}
 \end{aligned}
 $$
 
-Same gradients, same minimum: minimizing the SFT loss *is* minimizing forward KL to the data distribution.
+같은 그래디언트, 같은 최솟값: SFT 손실을 최소화하는 것은 데이터 분포로 향하는 순방향 KL을 최소화하는 것과 같다.
 
 ---
 
 <!-- rows: 18/82 -->
-## SFT and RL are the two directions of KL
+## KL 발산의 두 방향으로 보는 SFT와 강화학습
 
-This is very reminiscent of Lecture 7 (on-policy distillation), with both directions of KL at play. Post-training math repeats itself:
+이것은 강의 7(온-정책 증류)과 매우 유사하며, 양 방향의 KL이 모두 작용합니다. 사후 학습 수식은 다시 반복됩니다:
 
 ===
 
 <!-- row-columns: 50/50 -->
-**Forward KL** -- supervised fine-tuning (aka standard KL):
+**순방향 KL** -- 초상 학습(즉, 표준 KL):
 
 $$ D_{\mathrm{KL}}(\pi_{\mathcal{D}} \,\|\, \pi_\theta) = \mathbb{E}_{y \sim \pi_{\mathcal{D}}}\!\left[\log \tfrac{\pi_{\mathcal{D}}(y)}{\pi_\theta(y)}\right] $$
 
-Samples come from the **target** (a fixed dataset).
+샘플은 **타겟** (고정된 데이터셋)에서 나옵니다.
 
-*Mass-covering*: wherever the target has mass and $\pi_\theta \to 0$, the loss blows up -- the model must spread to cover everything.
+*분포 전체를 포괄하는 성질*: 목표 분포가 확률을 부여한 곳에서 $\pi_\theta \to 0$이면 손실이 발산하므로 모델은 그 모든 경우에 확률을 부여해야 합니다.
 
 |||
 
 <!-- step -->
 
-**Reverse KL** -- reinforcement learning:
+**역방향 KL** -- 강화학습:
 
 $$ D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_\star) = \mathbb{E}_{y \sim \pi_\theta}\!\left[\log \tfrac{\pi_\theta(y)}{\pi_\star(y)}\right] $$
 
-Samples come from the **policy itself**.
+샘플은 **정책 자체**에서 나옵니다.
 
-*Mode-seeking*: only penalized where it places mass, so it concentrates on high-reward modes.
+*최빈값을 찾는 성질*: 모델이 확률을 부여한 곳에만 페널티가 적용되므로 보상이 높은 최빈값에 집중합니다.
 
 ---
 
 <!-- rows: 18/82 -->
-## Recall, Lecture 7: The same two directions in distillation
+## 강의 7 복습: 지식 증류에서도 쓰이는 KL의 두 방향
 
-The distillation version, verbatim from Lecture 7 -- teacher $\pi_T$ in place of the target. Sampling completions from the student is what puts $\pi_\theta$ on the **left** of the KL:
+강의 7의 증류 수식에서 목표 분포 자리에 교사 모델 $\pi_T$을 넣었습니다. 학생 모델에서 응답을 샘플링하므로 KL 발산의 **왼쪽**에 $\pi_\theta$이 옵니다.
 
 ===
 
 <!-- row-columns: 50/50 -->
-**Offline KD / SFT** (forward KL) -- the expectation is over the *teacher*, $z \sim \pi_T$ (**off-policy**: a fixed teacher dataset):
+**오프라인 지식 증류와 SFT**(순방향 KL): *교사 모델*의 분포 $z \sim \pi_T$에 대해 기댓값을 계산합니다(**오프-정책**: 고정된 교사 데이터셋 사용).
 
 $$ D_{\mathrm{KL}}(\pi_T \,\|\, \pi_\theta) = \mathbb{E}_{z \sim \pi_T}\!\left[\log\frac{\pi_T(z)}{\pi_\theta(z)}\right] $$
 
-*Mass-covering* -- weighted by **teacher** mass: wherever the teacher has mass and $\pi_\theta \to 0$, the log-ratio blows up, so the student must cover *everything* the teacher might say.
+*분포 전체를 포괄하는 성질*: **교사 모델**의 확률로 가중합니다. 교사가 확률을 부여한 곳에서 $\pi_\theta \to 0$이면 로그 비율이 발산하므로 학생은 교사가 생성할 수 있는 모든 응답을 포괄해야 합니다.
 
 |||
 
 <!-- step -->
 
-**On-policy distillation** (reverse KL) -- the expectation is over the *student*, $z \sim \pi_\theta$ (**on-policy**: you sample the model you're training):
+**온-정책 증류**(역방향 KL): *학생 모델*의 분포 $z \sim \pi_\theta$에 대해 기댓값을 계산합니다(**온-정책**: 학습 중인 모델에서 표본 추출).
 
 $$ D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_T) = \mathbb{E}_{z \sim \pi_\theta}\!\left[\log\frac{\pi_\theta(z)}{\pi_T(z)}\right] $$
 
-*Mode-seeking* -- weighted by the **student's** own mass: penalized only where *it* puts probability the teacher dislikes, so it collapses onto the teacher's modes. Lecture 7 deferred *why reverse KL is better* to this lecture.
+*최빈값을 찾는 성질*: **학생 모델**의 확률로 가중합니다. 학생이 교사가 선호하지 않는 응답에 확률을 부여할 때만 페널티를 받으므로 교사 분포의 최빈값에 집중합니다. 강의 7에서 미뤄 둔 *역방향 KL의 장점*을 여기서 살펴봅니다.
 
 ---
 
 <!-- layout: section-break -->
 <!-- align: center -->
 
-## Part 3: Why RL generalizes more
+## 3부: 강화학습이 일반화에 더 유리한 이유
 
 ---
 
 <!-- cite-right: chu2025sft -->
-## "SFT memorizes, RL generalizes"
+## "SFT를 통해 기억하고, RL을 통해 일반화한다"
 
-Controlled study: post-train on one task, evaluate under a rule shift (i.e., small modifications of the problem to test out-of-distribution) [@chu2025sft].
+제어된 연구: 하나의 작업에 사후 학습을 수행하고, 규칙 이동(즉, 문제에 작은 수정을 가해 이상 분포를 테스트) 하여 평가한다. [@chu2025sft].
 
-- **GeneralPoints**: reach 24 by combining four cards with $+,-,\times,\div$; test with shift to the face-card rule (train: J/Q/K = 10; test: 11/12/13).
-- **V-IRL**: visual navigation; test with shift from absolute (north/east) to relative (left/right) directions.
+- **일반 포인트**: $+,-,\times,\div$과 네 장의 카드를 결합해 24를 만들기; 얼굴 카드 규칙 이동을 테스트(학습: J/Q/K = 10; 평가: 11/12/13).
+- **V-IRL**: 시각 탐색; 절대 방향(북/동)에서 상대 방향(왼쪽/오른쪽)으로의 이동을 테스트한다.
 
-On V-IRL, RL improves out-of-distribution accuracy **80.8% → 91.8%**. SFT collapses it **80.8% → 1.3%** -- destroying spatial reasoning the base model already had.
+V-IRL에서 분포 외 정확도는 강화학습을 거치면 **80.8%에서 91.8%로 상승**합니다. SFT를 거치면 **80.8%에서 1.3%로 하락**해 기본 모델이 갖고 있던 공간 추론 능력을 잃습니다.
 
-RL-based post-training carries *implicit* regularization from its on-policy structure alone. SFT is more brittle.
+강화학습 기반 사후 학습은 온-정책 구조만으로도 *암묵적* 정규화를 제공한다. SFT는 더 취약하다.
 
-Paper: [arxiv.org/abs/2501.17161](https://arxiv.org/abs/2501.17161)
+논문: [arxiv.org/abs/2501.17161](https://arxiv.org/abs/2501.17161)
 
 ---
 
-## Which direction should forget less?
+## 어느 방향으로 학습해야 덜 잊을까?
 
-The naive read: forward KL is *mass-covering*, so SFT should preserve every mode -- while mode-seeking RL should collapse onto one and forget the rest.
+단순하게 생각하면 순방향 KL은 *분포 전체를 포괄*하므로 SFT가 모든 최빈값을 보존하고, 강화학습은 최빈값 하나에 집중해 나머지는 잊어야 합니다.
 
-Is this correct?
+이 직관은 맞는가?
 
 ---
 
 <!-- img-fill -->
 <!-- cite-right: chen2025retainingdoingroleonpolicy -->
-## Which direction should forget less?
+## 어느 방향으로 학습해야 덜 잊을까?
 
-That intuition assumes a unimodal policy -- LLMs are multimodal. Paper: [arxiv.org/abs/2510.18874](https://arxiv.org/abs/2510.18874)
+이 직관은 단일 모드 정책을 가정하고 있다 -- LLM은 다모드다. 논문: [arxiv.org/abs/2510.18874](https://arxiv.org/abs/2510.18874)
 
 ![](assets/retaining_by_doing_mode_intuition.png)
 
@@ -416,111 +417,111 @@ That intuition assumes a unimodal policy -- LLMs are multimodal. Paper: [arxiv.o
 
 <!-- rows: 50/50 -->
 <!-- cite-right: shenfeld2026rls -->
-## RL's razor: Lower KL drift for equivalent performance
+## 같은 성능에서 KL 발산이 더 작은 강화학습
 
-> *"Among the many high-reward solutions for a new task, on-policy methods such as RL are inherently biased toward solutions that remain closer to the original policy in KL divergence."*
+> *새로운 작업에 대한 많은 고보상 솔루션 중, 온-정책 방법(예: 강화학습)은 KL 발산에서 원래 정책에 가까운 솔루션을 더 선호한다.*
 
-- Forgetting tracks KL drift: $\text{Forgetting} \approx f\!\left(\mathbb{E}_{x \sim \tau}\!\left[D_{\mathrm{KL}}\!\left(\pi_0 \,\|\, \pi\right)\right]\right)$ with $R^2 = 0.96$ -- measured on the **new task's data**. A cheap forgetting predictor.
-- The ablation: **on-policy data fully accounts for the difference** -- negative gradients have no discernible effect. Paper: [arxiv.org/abs/2509.04259](https://arxiv.org/abs/2509.04259)
+- 망각 정도는 KL 발산의 변화와 밀접하게 연결됩니다. **새 과제의 데이터**로 $\text{망각} \approx f\!\left(\mathbb{E}_{x \sim \tau}\!\left[D_{\mathrm{KL}}\!\left(\pi_0 \,\|\, \pi\right)\right]\right)$과 $R^2 = 0.96$을 측정하면 적은 비용으로 망각을 예측할 수 있습니다.
+- 요소별 제거 실험 결과, **온-정책 데이터만으로 차이가 모두 설명됐습니다**. 음의 그래디언트는 뚜렷한 영향을 주지 않았습니다. 논문: [arxiv.org/abs/2509.04259](https://arxiv.org/abs/2509.04259)
 
 ===
 
-![Among policies that solve the new task, RL converges to those closest in KL to the base model -- yielding higher prior-task retention at matched new-task performance. Shenfeld et al., 2026 (CC-BY).](assets/rl_razor_motivation.png)
+![새 과제를 해결하는 정책 중 강화학습은 기본 모델과의 KL 발산이 가장 작은 정책으로 수렴합니다. 새 과제의 성능이 같을 때 기존 과제의 성능을 더 잘 유지합니다. Shenfeld 등(2026, CC-BY)](assets/rl_razor_motivation.png)
 
 ---
 
 <!-- layout: section-break -->
 <!-- align: center -->
 
-## Part 4: Other tools to control optimization
+## 4부: 최적화를 제어하는 다른 방법
 
 ---
 
 <!-- animate: bullets -->
-## Other regularization in the wild
+## 실제로 사용되는 다른 정규화 기법
 
-Most of these are scaffolding: added to stabilize one setup, simplified away in the next model generation.
+이들은 대부분 구조적 요소에 해당한다: 한 설정에서 안정성을 위해 추가되었고, 다음 모델 생성 과정에서 간단히 제거되었다.
 
-- **Pretraining next-token pred. gradients** (InstructGPT): add $\gamma\, \mathbb{E}_{x \sim \mathcal{D}_{\text{pretrain}}}\left[\log \pi_{\text{RL}}(x)\right]$ to the objective, "to fix the performance regressions on public NLP datasets" [@ouyang2022training].
-- **NLL alongside DPO**: $\mathcal{L}_{\text{DPO+NLL}} = \mathcal{L}_{\text{DPO}} + \alpha\, \mathcal{L}_{\text{NLL}}$ keeps the chosen text high-likelihood in absolute terms, not just relatively better [@pang2024iterative].
-- **Margin loss** for reward models (Llama 2): $-\log \sigma\!\left(r_{\theta}(y_c) - r_{\theta}(y_r) - m(y_c, y_r)\right)$, where the margin $m$ comes from annotator rating deltas -- the Likert scales from Lecture 8 [@touvron2023llama].
+- **사전 학습 다음 토큰 예측 그래디언트** (InstructGPT): 목적에 $\gamma\, \mathbb{E}_{x \sim \mathcal{D}_{\text{pretrain}}}\left[\log \pi_{\text{RL}}(x)\right]$을 추가하여 "공개 NLP 데이터셋에서의 성능 하락을 해결"한다. [@ouyang2022training].
+- **DPO에 NLL 추가**: $\mathcal{L}_{\text{DPO+NLL}} = \mathcal{L}_{\text{DPO}} + \alpha\, \mathcal{L}_{\text{NLL}}$을 쓰면 선호 응답의 상대적 우위뿐 아니라 절대적인 가능도도 높게 유지할 수 있습니다. [@pang2024iterative].
+- **마진 손실** (Llama 2 보상 모델): $-\log \sigma\!\left(r_{\theta}(y_c) - r_{\theta}(y_r) - m(y_c, y_r)\right)$에서 마진 $m$은 애너터의 평가 차이에서 유래하며, 강의 8에서 언급된 리커트 척도에서 유래한다. [@touvron2023llama].
 
 
 
 ---
 
 <!-- animate: bullets -->
-## 2026: The trust region / KL pen. is moving on
+## 2026년: 신뢰 영역과 KL 제약의 변화
 
-Tool use is changing what regularization has to do. In agentic recipes, the KL-to-reference penalty is disappearing:
+도구를 사용하면서 정규화의 역할이 달라지고 있습니다. 에이전트 학습에서는 참조 모델과의 KL 발산에 부과하던 페널티가 사라지는 추세입니다.
 
-- GLM-5 removes it outright -- "to accelerate RL improvement" [@glm5team2026glm5]. Kimi does not use one either: the K2 → K3 recipes ship with no KL penalty and no reference policy at all [@moonshot2026kimik3].
-- In our TMax terminal-agent recipe we measured the trade-off: a small KL reduced the severity of collapse but lowered reward, so the final recipe is $\beta = 0$ [@ivison2026tmax].
-- TMax paper summarizes the change in numerical issues we are battling: 20+ turn trajectories, async/partial rollouts, and train-vs-inference engine mismatch make drift from the *sampler* the binding failure, not drift from init. (In TMax, instabilities increase past 10 assistant turns and were absent below 5 [@ivison2026tmax].)
+- GLM-5는 "강화학습으로 성능을 더 빠르게 높이기 위해" 이 항을 없앴습니다 [@glm5team2026glm5]. Kimi도 K2부터 K3까지 KL 페널티와 참조 정책을 모두 쓰지 않습니다. [@moonshot2026kimik3].
+- 우리의 TMax 종단 에이전트 레시피에서는 이 균형을 평가했다. 작은 KL 값은 붕괴의 심각성을 줄였으나 보상은 감소했기 때문에 최종 레시피는 $\beta = 0$ [@ivison2026tmax].
+- TMax 논문에 따르면 20턴 이상 이어지는 궤적, 비동기 및 부분 롤아웃, 학습과 추론 엔진의 차이 때문에 초기 모델보다 *샘플러*와의 차이가 더 큰 문제가 됩니다. 어시스턴트 응답이 5회 미만일 때는 불안정성이 없었고 10회를 넘자 커졌습니다 [@ivison2026tmax].
 
 ---
 
 <!-- rows: 22/78 -->
 <!-- cite-right: qi2026dppo -->
-## A trust region on the sampling distribution
+## 샘플링 분포 위의 신뢰 영역
 
-**DPPO** (Divergence Proximal Policy Optimization) masks tokens by a *directly estimated* divergence between the rollout and training policies (binary Total Variation), instead of PPO's per-token ratio clip [@qi2026dppo].
+**DPPO** (Divergence Proximal Policy Optimization)는 롤아웃과 학습 정책 간의 *직접 추정*된 발산(이진 전체 변이)을 사용하여 토큰을 마스킹하고, PPO의 토큰별 비율 클립 대신 한다. [@qi2026dppo].
 
 ===
 
 <!-- row-columns: 55/45 -->
-The per-token ratio is a noisy one-sample estimate of that divergence. GLM's IcePop [@glm5team2026glm5] and Kimi's log-ratio interval [@moonshot2026kimik3] do the same job: gradients masked, not clipped.
+토큰별 비율은 그 발산의 노이즈를 가진 하나의 샘플 추정치이다. GLM의 IcePop [@glm5team2026glm5]과 Kimi의 로그 비율 구간 [@moonshot2026kimik3]은 동일한 작업을 수행: 그래디언트 마스킹, 클립 없음.
 
-This is where the eye of regularization is today -- algorithmic updates rather than KL penalties.
+오늘날 정규화의 눈은 여기에 있다 — KL 제약보다는 알고리즘 기반 업데이트.
 
 |||
 
-![The motivation, from the DPPO paper: for the same rollout tokens, per-token probability ratios (left) explode at low probabilities while the directly-estimated TV divergence (right) stays stable. Qi et al., 2026.](assets/dppo-ratio-vs-tv.png)
+![DPPO 논문에서의 동기: 같은 롤아웃 토큰에 대해, 각 토큰 확률 비율(왼쪽)은 낮은 확률에서는 폭발하지만, 직접 추정한 TV 발산(오른쪽)은 안정됨. Qi et al., 2026.](assets/dppo-ratio-vs-tv.png)
 
 ---
 
-## Takeaways
+## 요약
 
-- The KL penalty is the explicit control: a **reverse KL**, estimated on the policy's own samples.
-- The KL-regularized RL objective is a reverse KL minimization -- mode-seeking toward a reward-tilted reference policy -- while SFT is the forward direction, mass-covering toward the data.
-- Even with no penalty, on-policy RL is implicitly regularized -- SFT memorizes, RL generalizes.
+- KL 제약은 명시적인 제어임: **역방향 KL** 은 정책의 자체 샘플을 기반으로 추정됨.
+- KL 정규화된 강화학습 목적함수는 역방향 KL 최소화를 의미하며, 보상 그래디언트 조정된 참조 정책 방향으로 모드를 탐색함. 반면 SFT는 데이터 방향으로 질량을 포괄하는 방향임.
+- 패널티 없이도 온-정책 강화학습은 암묵적으로 정규화된다 -- SFT는 기억하며, RL은 일반화한다.
 
-Verifiable rewards are much less prone to overoptimization than reward models! Hence, regularization is changing and the KL penalty is playing a smaller role.
+검증 가능한 보상은 보상 모델보다 훨씬 과최적화를 피하기 쉽다! 따라서 정규화 방식이 변화하고 KL 패널티는 더 작은 역할을 한다.
 
 ---
 
 <!-- columns: 50/50 -->
-## The course so far
+## 지금까지 배운 내용
 
-0. Prerequisites review
-1. Overview *(ch. 1-3)*
-2. IFT, reward models & rejection sampling *(ch. 4, 5, 9)*
-3. RL: Motivation & math *(ch. 6)*
-4. RL: Implementation & practice *(ch. 6)*
-5. The rise of reasoning models *(ch. 7)*
-6. Direct preference optimization *(ch. 8)*
+0. 사전 지식 복기
+1. 학습 개요 *(1~3장)*
+2. 지시 미세조정, 보상 모델, 거부 샘플링 *(4장, 5장, 9장)*
+3. 강화학습의 동기와 수학 *(6장)*
+4. 강화학습 구현과 실무 *(6장)*
+5. 추론 모델의 부상 *(7장)*
+6. 직접 선호 최적화 *(8장)*
 
 |||
 
-7. Synthetic data & modern post-training *(ch. 12)*
-8. Preferences & preference data *(ch. 10-11)*
-9. Over-optimization & RLHF's bad reputation *(ch. 14, app. B)*
-10. **Regularization** *(ch. 15)* -- *today*
-11. **Evaluation** *(ch. 16)* -- *next (tentative)*
-12. **Basics of tool-use** *(ch. 13)* -- hopefully?
+7. 합성 데이터와 현대 사후 학습 방법 *(12장)*
+8. 선호도와 선호도 데이터 *(10~11장)*
+9. 과최적화와 RLHF의 좋지 않은 평판 *(14장, 부록 B)*
+10. **정규화** *(15장, 이번 강의)*
+11. **평가** *(16장, 다음 강의 예정)*
+12. **도구 사용 기초** *(13장, 잠정)*
 
 ---
 
 <!-- rows: 85/15 -->
-## Thank you
+## 감사합니다
 
-Questions / discussion are encouraged!
+질문과 토론을 환영합니다!
 
-If you have a second to subscribe and/or share my content with a friend, it helps massively on getting the word out.
+강좌를 구독하거나 주변에 공유해 주시면 더 많은 분에게 알리는 데 큰 도움이 됩니다.
 
-Contact: nathan@natolambert.com
+연락처: nathan@natolambert.com
 
-Newsletter: [interconnects.ai](https://www.interconnects.ai/)
+뉴스레터: [interconnects.ai](https://www.interconnects.ai/)
 
 **rlhfbook.com**
 

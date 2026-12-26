@@ -1,14 +1,15 @@
 ---
-title: "The ML Foundations of LLM Post-Training"
+lang: ko
+title: "강의 0. LLM 사후 학습을 위한 머신러닝 기초"
 author: "Nathan Lambert"
 fonts:
-  heading: "Rubik"
-  body: "Poppins"
+  heading: "Noto Sans KR"
+  body: "Noto Sans KR"
 bibliography: refs.bib
 figure_captions: true
 footer:
   left: "rlhfbook.com/course"
-  center: "ML Foundations of LLM Post-Training"
+  center: "강의 0"
   right: "Lambert {n}/{N}"
 custom_css: |
   .slide--section-break { background: #84A98C; }
@@ -24,7 +25,7 @@ custom_css: |
 <!-- layout: title-sidebar -->
 <!-- valign: bottom -->
 
-# Course Prereqs: The ML Foundations of LLM Post-Training
+# 강의 0. LLM 사후 학습을 위한 머신러닝 기초
 
 <div class="colloquium-title-eyebrow">rlhfbook.com</div>
 
@@ -32,373 +33,373 @@ custom_css: |
 <p class="colloquium-title-name">Nathan Lambert</p>
 </div>
 
-<p class="colloquium-title-note">From cross-entropy to preferences and reinforcement learning — a short, optional refresher before Lecture 1.</p>
+<p class="colloquium-title-note">교차 엔트로피부터 선호도와 강화학습까지, 강의 1 전에 선택해서 들을 수 있는 짧은 복습 강의입니다.</p>
 
-<p class="colloquium-title-note" style="font-size: 0.6em; opacity: 0.7;">This deck was drafted with assistance from GLM 5.2.</p>
+<p class="colloquium-title-note" style="font-size: 0.6em; opacity: 0.7;">이 자료의 초안은 GLM 5.2의 도움을 받아 작성했습니다.</p>
 
 ---
 
-## What this review covers
+## 이번에 복습할 내용
 
-**No prior reinforcement learning is assumed.** We assume intro-ML comfort with losses, gradients, and probability, plus basic PyTorch tensor fluency. This deck is a refresher on autoregressive language models and the handful of ideas the course uses:
+**강화학습을 처음 배워도 괜찮습니다.** 손실, 그래디언트, 확률에 대한 기초 지식과 PyTorch 텐서를 다루는 기본기를 전제로 합니다. 자기회귀 언어 모델과 강좌에 필요한 핵심 개념을 복습합니다.
 
-- **Language models** — autoregressive factorization of log-probs, the LM head, softmax, cross-entropy, and the tensor-shape anatomy
-- **Optimization** — gradient descent, the training loop, pretraining → SFT
-- **Probability** — KL divergence (with entropy), sigmoid and pairwise likelihood
-- **Reinforcement learning framing** — the MDP setup and the goal of RL
+- **언어 모델**: 로그 확률의 자기회귀 분해, LM 헤드, 소프트맥스, 교차 엔트로피, 텐서의 차원과 크기
+- **최적화**: 경사 하강법, 학습 루프, 사전 학습에서 SFT까지
+- **확률**: KL 발산과 엔트로피, 시그모이드와 쌍별 가능도
+- **강화학습**: 마르코프 결정 과정(MDP)의 구성과 강화학습의 목표
 
 ---
 
 <!-- layout: section-break -->
 
-## Language models
+## 언어 모델
 
 ---
 
 <!-- columns: 45/55 -->
-## What a language model is
+## 언어 모델이란 무엇인가?
 
-A language model learns the joint probability of a sequence of **tokens** (words / subwords) in an **autoregressive** manner — each prediction depends on the tokens before it.
+언어 모델은 **토큰**(단어나 하위 단어) 시퀀스의 결합 확률을 **자기회귀** 방식으로 학습합니다. 각 토큰을 예측할 때 앞선 토큰들을 조건으로 사용합니다.
 
-Given $x = (x_1, \ldots, x_T)$, the model factorizes the sequence probability:
+$x = (x_1, \ldots, x_T)$이 주어지면 시퀀스의 확률을 다음과 같이 분해합니다.
 
 $$P_\theta(x) = \prod_{t=1}^{T} P_\theta(x_t \mid x_1, \ldots, x_{t-1}).$$
 
-Modern LMs (ChatGPT, Claude, Gemini) are **decoder-only Transformers** built on **self-attention** — each position attends only to itself and the positions before it.
+ChatGPT, Claude, Gemini 등 오늘날의 언어 모델은 **자기 어텐션**을 쓰는 **디코더 전용 트랜스포머**입니다. 각 위치에서는 자기 자신과 앞선 위치만 참조합니다.
 
 |||
 
-![Next-token prediction: a decoder-only language model predicts one token at a time from the prefix before it.](assets/pretraining_next_token_tikz.png)
+![다음 토큰 예측: 디코더 전용 언어 모델은 앞선 문맥을 보고 토큰을 하나씩 예측합니다.](assets/pretraining_next_token_tikz.png)
 <!-- cite-right: Vaswani2017AttentionIA -->
 
 ---
 
-## The LM head
+## LM 헤드
 
-The transformer backbone outputs a **hidden state** vector per token. The **LM head** is a final linear projection from the hidden dimension back to the **vocabulary** (tokenizer space).
+트랜스포머 본체는 토큰마다 **은닉 상태** 벡터를 출력합니다. **LM 헤드**는 이 벡터를 **어휘** 공간(토크나이저의 토큰 집합)으로 선형 변환하는 마지막 층입니다.
 
-- Hidden state $\xrightarrow{\text{LM head}}$ **logits** (one score per vocab token)
-- **softmax** over logits $\rightarrow$ a probability distribution over the next token
-- Sampling / argmax from that distribution $\rightarrow$ the generated token
+- 은닉 상태 $\xrightarrow{\text{LM head}}$ **로짓**(어휘에 포함된 각 토큰의 점수)
+- 로그 프로바블리티 $\rightarrow$에 대해 **소프트맥스**를 적용하여 다음 토큰에 대한 확률 분포를 얻습니다.
+- 그 확률 분포 $\rightarrow$에서 샘플링 또는 argmax를 통해 생성된 토큰을 결정합니다.
 
-The same backbone can carry **different heads** for different jobs. In this course the first example is a **reward-model head** (Chapter 5) — same transformer, new head, new objective.
+같은 본체에 작업별로 **서로 다른 헤드**를 붙일 수 있습니다. 첫 예시는 **보상 모델 헤드**(5장)입니다. 트랜스포머는 같지만 헤드와 학습 목표가 달라집니다.
 
 ---
 
-## Softmax & log-probabilities
+## 소프트맥스 및 로그 확률
 
-**Softmax** turns the logits $z^{(t)}$ at step $t$ into the next-token distribution — producing each per-token probability:
+소프트맥스는 $t$단계의 로짓 $z^{(t)}$을 다음 토큰 분포로 변환하여 각 토큰당 확률을 생성한다.
 
 $$P_\theta(x_t \mid x_{<t}) = \mathrm{softmax}(z^{(t)})_{x_t} = \frac{e^{z^{(t)}_{x_t}}}{\sum_j e^{z^{(t)}_j}}.$$
 
-A whole sequence is the **product** of these terms (chain rule), and in **log-space** the product becomes a sum:
+전체 시퀀스는 이러한 항들의 곱(연쇄 법칙)으로 표현되며, 로그 공간에서는 곱이 더해진다.
 
 $$\log P_\theta(x) = \log \prod_{t=1}^{T} P_\theta(x_t \mid x_{<t}) = \sum_{t=1}^{T} \log P_\theta(x_t \mid x_{<t}).$$
 
-So every term in the sum is a `log_softmax` of the logits read off at the true token — which is exactly the (negative) cross-entropy loss at that position.
+합의 각 항은 진짜 토큰에서 읽어낸 로짓의 `log_softmax`이다 — 이는 정확히 그 위치의 (음의) 교차 엔트로피 손실이다.
 
-Why log-probs? **Numerical stability** (products of many small probabilities underflow), and sums are easier to differentiate than products.
+왜 로그 확률인가? **수치 안정성**(매우 작은 확률의 곱이 underflow 발생), 그리고 합은 곱보다 더 쉽게 미분 가능하다.
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
-Lectures discuss shifting logits, gathering target log-probs, and masking. Here is the whole path once, at the level of tensor shapes:
+강의에서는 로짓 이동, 타겟 로그 확률 수집, 마스킹에 대해 다룬다. 아래는 텐서 형태의 전체 흐름을 한 번에 요약한 것이다.
 
 ```text
-input_ids  ∈ ℕ^{B × L}          # INPUT TO MODEL -- token IDs, batch B, length L
-   → model(input_ids).logits ∈ ℝ^{B × L × V}     # one vector per position, V = vocab
-   → log_softmax + gather    ∈ ℝ^{B × (L-1)}     # log-prob of each observed token
-   → (× completion_mask).sum ∈ ℝ^{B}             # one completion log-prob per sequence
+input_ids  ∈ ℕ^{B × L}          # 입력 토큰 ID, 배치 크기 B, 길이 L
+   → model(input_ids).logits ∈ ℝ^{B × L × V}     # 위치당 벡터 하나, V = 어휘 크기
+   → log_softmax + gather    ∈ ℝ^{B × (L-1)}     # 관측된 각 토큰의 로그 확률
+   → (× completion_mask).sum ∈ ℝ^{B}             # 시퀀스별 응답 로그 확률
 ```
 
-Next: the same path in PyTorch, one line at a time.
+다음은 같은 과정을 PyTorch로 한 줄씩 구현한 코드입니다.
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
-labels = input_ids[:, 1:]                   # the target at each position is just the actual next token (the shift)
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
+labels = input_ids[:, 1:]                   # 한 칸 이동해 실제 다음 토큰을 정답으로 설정
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
-labels = input_ids[:, 1:]                   # the target at each position is just the actual next token (the shift)
-completion_mask = completion_mask[:, 1:]    # shift the mask the same way so it lines up with labels (1 = completion)
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
+labels = input_ids[:, 1:]                   # 한 칸 이동해 실제 다음 토큰을 정답으로 설정
+completion_mask = completion_mask[:, 1:]    # 레이블과 맞춰 마스크 이동(1 = 응답)
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
-labels = input_ids[:, 1:]                   # the target at each position is just the actual next token (the shift)
-completion_mask = completion_mask[:, 1:]    # shift the mask the same way so it lines up with labels (1 = completion)
-log_probs = logits.log_softmax(dim=-1)      # normalize logits into log-probabilities over the vocab -> (B, L-1, V)
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
+labels = input_ids[:, 1:]                   # 한 칸 이동해 실제 다음 토큰을 정답으로 설정
+completion_mask = completion_mask[:, 1:]    # 레이블과 맞춰 마스크 이동(1 = 응답)
+log_probs = logits.log_softmax(dim=-1)      # 로짓을 어휘별 로그 확률로 정규화 -> (B, L-1, V)
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
-labels = input_ids[:, 1:]                   # the target at each position is just the actual next token (the shift)
-completion_mask = completion_mask[:, 1:]    # shift the mask the same way so it lines up with labels (1 = completion)
-log_probs = logits.log_softmax(dim=-1)      # normalize logits into log-probabilities over the vocab -> (B, L-1, V)
-token_log_probs = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)  # read off the log-prob of each TRUE next token -> (B, L-1)
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
+labels = input_ids[:, 1:]                   # 한 칸 이동해 실제 다음 토큰을 정답으로 설정
+completion_mask = completion_mask[:, 1:]    # 레이블과 맞춰 마스크 이동(1 = 응답)
+log_probs = logits.log_softmax(dim=-1)      # 로짓을 어휘별 로그 확률로 정규화 -> (B, L-1, V)
+token_log_probs = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)  # 실제 다음 토큰의 로그 확률 추출 -> (B, L-1)
 ```
 
 ---
 
-## Anatomy of one LM training example
+## 언어 모델 학습 예제의 구성
 
 ```python
-logits = model(input_ids).logits            # (B, L, V): a score for every vocab token, at every position
-logits = logits[:, :-1, :]                  # drop the last position — its prediction has no next token to score
-labels = input_ids[:, 1:]                   # the target at each position is just the actual next token (the shift)
-completion_mask = completion_mask[:, 1:]    # shift the mask the same way so it lines up with labels (1 = completion)
-log_probs = logits.log_softmax(dim=-1)      # normalize logits into log-probabilities over the vocab -> (B, L-1, V)
-token_log_probs = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)  # read off the log-prob of each TRUE next token -> (B, L-1)
-seq_log_probs = (token_log_probs * completion_mask).sum(dim=-1)           # zero out prompt/pad, then sum per sequence -> (B,)
+logits = model(input_ids).logits            # (B, L, V): 위치별 전체 어휘의 토큰 점수
+logits = logits[:, :-1, :]                  # 다음 토큰이 없는 마지막 위치 제외
+labels = input_ids[:, 1:]                   # 한 칸 이동해 실제 다음 토큰을 정답으로 설정
+completion_mask = completion_mask[:, 1:]    # 레이블과 맞춰 마스크 이동(1 = 응답)
+log_probs = logits.log_softmax(dim=-1)      # 로짓을 어휘별 로그 확률로 정규화 -> (B, L-1, V)
+token_log_probs = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)  # 실제 다음 토큰의 로그 확률 추출 -> (B, L-1)
+seq_log_probs = (token_log_probs * completion_mask).sum(dim=-1)           # 프롬프트와 패딩을 0으로 바꾸고 시퀀스별 합산 -> (B,)
 ```
 
-The **one-token shift** is the autoregressive step made literal: position $t$'s logits predict token $t+1$. Sum the per-token log-probs and `loss.backward()` — autodiff turns that sum into the corresponding sum of per-token gradients.
+**한 토큰 이동**은 자기회귀 단계를 구체화한 것: 위치 $t$의 로짓이 토큰 $t+1$을 예측한다. 각 토큰의 로그 확률을 더하고 `loss.backward()` — 자동 미분이 그 합을 각 토큰의 그래디언트 합으로 변환한다.
 
 ---
 
-## Three masks commonly come up in post-training code
+## 사후 학습 코드에서 자주 등장하는 세 가지 마스크
 
-Masking is where silent bugs live in LLM code. Three different masks do three different jobs:
+마스킹은 LLM 코드에서 조용한 버그가 숨어 있는 곳이다. 세 가지 다른 마스킹이 세 가지 다른 역할을 한다.
 
-- **Causal mask** (built into decoder attention) — position $t$ cannot attend to positions $> t$. This is what makes the model autoregressive; you never touch it in training code.
-- **Attention / padding mask** — tells attention to ignore padding tokens (variable-length sequences batched together). Shape `(B, L)`.
-- **Completion / loss mask** — `1` only on completion tokens; the loss is multiplied by it before summing. **Prompt tokens condition the prediction but contribute no loss.**
+- **인과 마스킹**(디코더 어텐션에 내장) — 위치 $t$은 위치 $> t$에 대해 주목할 수 없다. 이 것이 모델이 자기회귀가 되게 만든다. 학습 코드에서 이 마스킹을 직접 조작하지 않는다.
+- **Attention / padding mask** — 주의를 패딩 토큰에 무시하도록 알려줌(변형 길이의 시퀀스가 함께 배치됨). 형태 `(B, L)`.
+- **응답 마스크(손실 마스크)**: 응답 토큰에만 `1`을 지정하고, 손실에 이 마스크를 곱한 뒤 합산합니다. **프롬프트 토큰은 예측의 조건으로만 쓰며 손실에는 포함하지 않습니다.**
 
-> Get the completion mask wrong and you either train on the prompt (wastes gradient on tokens you can't change) or on padding (trains on noise).
-
----
-
-## A small decoding review
-
-Generation **samples/searches over** $\pi_\theta$ — same weights, many ways to pick each token:
-
-- **Greedy** — take $\arg\max_v P_\theta(v \mid x_{<t})$ each step. Deterministic but myopic: a locally best token can doom the sequence.
-- **Beam search** — keep the top-$b$ partial sequences by cumulative log-prob, expand and prune to $b$. Great for low-entropy tasks (translation), bland for open-ended text.
-- **Temperature sampling** — $y_t \sim \mathrm{softmax}(z_t / T)$. Higher $T$ → more diverse, lower $T$ → sharper toward greedy.
-- **Truncated sampling** — sample only from the top-$k$ tokens, or the smallest set with cumulative mass $\ge p$ (top-$p$ / nucleus).
-- **Lookahead search (MCTS & friends)** — score simulated future continuations (often with a value/reward model) before committing — decode-time cousin of inference-time reasoning.
-
-Key split: **the distribution** $\pi_\theta$ vs **the procedure** that samples it.
+> 응답 마스크를 잘못 지정하면 프롬프트 토큰에 그래디언트를 낭비하거나 패딩 토큰의 잡음까지 학습합니다.
 
 ---
 
-## Training an LM: Cross-entropy
+## 디코딩 핵심 복습
 
-At each position, cross-entropy compares the model's predicted distribution to the **true** next-token label $q_t$. That label is a *one-hot* at the actual token $x_t$, so the sum over the vocabulary collapses to a single term:
+$\pi_\theta$을 기반으로 샘플링/검색 — 동일한 가중치를 유지하면서 각 토큰을 선택하는 다양한 방법:
+
+- **Greedy** — 각 단계에서 $\arg\max_v P_\theta(v \mid x_{<t})$을 선택한다. 결정적이지만 극단적: 지역적으로 최적의 토큰은 전체 시퀀스를 망치는 경우가 있다.
+- **Beam search** — 누적 로그 확률 기준으로 최상 $b$개의 부분 시퀀스를 유지하고, 확장 및 제거하여 $b$으로 유지한다. 낮은 엔트로피 작업(번역)에 유리하지만, 개방형 텍스트에는 흥미를 떨어뜨린다.
+- **Temperature sampling** — $y_t \sim \mathrm{softmax}(z_t / T)$. $T$이 높을수록 다양성이 증가하고, $T$이 낮을수록 그리디 방식에 가까워진다.
+- **트리큐팅 샘플링** — 최대 $k$ 토큰 내에서만 샘플하거나, 누적 확률 질량 $\ge p$을 가진 최소 집합(트리큐팅-$p$/네쿠스)에서 샘플.
+- **리크워드 검색(MCTS 및 동반자)** — 실제 해를 선택하기 전에 시뮬레이션된 미래 연속성을 점수화(보통 가치/보상 모델을 사용) — 추론 시간 추론의 디코딩 시간 형제.
+
+핵심 구분: **확률 분포** $\pi_\theta$ vs **그 분포를 샘플하는 절차**.
+
+---
+
+## 언어 모델 학습: 교차 엔트로피
+
+교차 엔트로피는 각 위치에서 모델의 예측 분포와 **실제** 다음 토큰의 레이블 $q_t$을 비교합니다. 실제 토큰 $x_t$에 해당하는 값만 1인 *원핫* 레이블이므로 전체 어휘에 대한 합에서 항 하나만 남습니다.
 
 $$H(q_t,\, P_\theta) = -\sum_{v \in \mathcal{V}} q_t(v)\,\log P_\theta(v \mid x_{<t}) = -\log P_\theta(x_t \mid x_{<t}).$$
 
-So the "comparison to the true token" is just the one-hot picking out one log-prob. Summing over positions and averaging over data gives the LM loss — equivalently, the **negative log-likelihood (NLL)**:
+실제 토큰과 비교한다는 것은 원핫 레이블로 로그 확률 하나를 고르는 일입니다. 각 위치의 음의 로그 확률을 더하고 데이터 전체에서 평균을 구하면 언어 모델의 손실인 **음의 로그 가능도**(NLL)가 됩니다.
 
 $$\mathcal{L}_{\text{LM}}(\theta) = -\,\mathbb{E}_{x \sim \mathcal{D}}\left[\sum_{t=1}^{T} \log P_\theta(x_t \mid x_{<t})\right].$$
 
-"Predict the next token" **is** supervised learning — the label is just the next token in the sequence.
+"다음 토큰을 예측" **는** 초과 학습 — 라벨은 단순히 시퀀스 내 다음 토큰이다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Optimization & fine-tuning
+## 최적화 및 미세조정
 
 ---
 
-## Gradient descent & the training loop
+## 경사 하강법과 학습 루프
 
-Training repeats one step:
+학습은 한 단계를 반복한다:
 
 $$\theta \leftarrow \theta - \eta \,\nabla_\theta \mathcal{L}(\theta).$$
 
-- $\theta$ — model parameters, $\eta$ — learning rate, $\nabla_\theta \mathcal{L}$ — gradient of the loss
-- **AdamW** and related adaptive optimizers are standard for LM training (adaptive, momentum-based) rather than plain SGD
-- Training is measured in optimizer **steps / tokens**; **epochs** are a useful unit for finite fine-tuning datasets. The learning-rate schedule matters as much as the rate itself
+- $\theta$ — 모델 파라미터, $\eta$ — 학습률, $\nabla_\theta \mathcal{L}$ — 손실의 그래디언트
+- **AdamW** 및 관련 적응형 최적화 알고리즘은 LM 학습에서 표준이며(적응형, 모멘텀 기반) 단순한 SGD보다 더 일반적이다
+- 학습은 최적화기 **스텝/토큰** 단위로 측정되며, **에포크**는 유한한 미세조정 데이터셋에 유용한 단위이다. 학습률 스케줄도 학습률 자체만큼 중요하다.
 
-The basic backprop loop is shared across pretraining, mid-training, and fine-tuning — what differs is **masking, sampling, batching, data construction, and systems**, not the optimizer.
+사전 학습, 중간 학습, 미세조정 단계에서 기본 백프로포그 루프는 공유되며, 달라지는 것은 마스킹, 샘플링, 배치, 데이터 구조, 시스템뿐이다. 최적화 알고리즘은 달라지지 않는다.
 
 ---
 
-## Pretraining → mid-training → SFT
+## 사전 학습 → 중간 학습 → SFT
 
-The boundary at the *end* of pretraining is fuzzy and very important to post-training:
+사전 학습의 끝단계는 모호하고 후속 학습에 매우 중요하다.
 
-- **Pretraining** — next-token cross-entropy on massive raw web/code data; **every** token contributes to the loss.
-- **Mid-training** — the annealing / high-quality-data phase at the very end of pretraining, before any instruction data. Quality ramps up here. Could be considered part of post-training, but often isn't discussed.
-- **SFT (supervised fine-tuning)** — still cross-entropy, but now on **instruction–response** pairs with a **completion mask**: only the response tokens contribute to the loss, the prompt merely conditions. The model learns to *respond*, not just continue text.
+- **사전 학습** — 대규모 원시 웹/코드 데이터에서 다음 토큰 교차 엔트로피; **모든** 토큰이 손실에 기여한다.
+- **Mid-training** — 사전 학습의 매우 끝단계에서 고질량 데이터를 통한 앤네일링 단계, 지시 데이터가 들어오기 전에. 여기서 품질이 점진적으로 향상된다. 사후 학습의 일부로 볼 수 있으나 일반적으로 논의되지 않는다.
+- **SFT (supervised fine-tuning)** — 여전히 교차 엔트로피를 사용하지만, 이제 **지시–응답** 쌍에 대해 **응답 마스크**를 적용한다. 손실에 기여하는 것은 응답 토큰뿐이며, 프롬프트는 단지 조건을 제공한다. 모델은 이제 텍스트를 **응답**하는 방식으로 학습한다.
 
-Modern post-training pipelines start from a **mid-trained** checkpoint, so this is where the course's story effectively begins.
+현대 사후 학습 파이프라인은 중간 학습 체크포인트에서 시작되므로, 이는 본 강의의 이야기가 실제로 시작되는 지점이다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Probability essentials
+## 확률 기초
 
 ---
 
-## KL divergence (and entropy)
+## KL 발산(및 엔트로피)
 
-The **Kullback–Leibler divergence** measures how one distribution differs from another:
+**쿠르백-레이블러 발산**(Kullback–Leibler divergence)은 하나의 분포가 다른 분포와 얼마나 다른지를 측정한다.
 
 $$\mathcal{D}_{\text{KL}}(p \,\|\, q) = \sum_i p_i \log \frac{p_i}{q_i}.$$
 
-Three things to remember:
+기억해야 할 세 가지 점:
 
-- **Asymmetric** — $\mathcal{D}_{\text{KL}}(p\|q) \neq \mathcal{D}_{\text{KL}}(q\|p)$; direction matters
-- **Non-negative**, and $0$ only when $p = q$
-- **The** central object of alignment: the RLHF KL penalty (Lectures 3–4) keeps the policy close to its SFT start, and the DPO loss (Lecture 6) is derived from a **KL-regularized reward-maximization** objective
+- **비대칭성** — $\mathcal{D}_{\text{KL}}(p\|q) \neq \mathcal{D}_{\text{KL}}(q\|p)$; 방향이 중요하다
+- **비음수**이며, $0$에만 $p = q$일 때만 성립한다
+- 정렬의 **핵심 개념**입니다. RLHF의 KL 페널티(강의 3~4)는 정책이 SFT 직후의 상태와 가깝게 유지되도록 합니다. DPO 손실(강의 6)은 **KL 정규화를 적용해 보상을 최대화하는** 목적 함수에서 유도합니다.
 
-Related: **Entropy** $H(p) = -\sum_i p_i \log p_i$ is the uncertainty of a distribution (uniform = high, peaked = low). It shows up in definitions, derivations, and understanding of these systems. Very similar computation.
+관련: **엔트로피** $H(p) = -\sum_i p_i \log p_i$은 분포의 불확실성(균일 = 높음, 뾰족 = 낮음)을 나타낸다. 이는 이 시스템의 정의, 도출 및 이해 과정에서 자주 등장한다. 계산 방식이 매우 유사하다
 
-You will see KL in essentially every alignment lecture.
+정렬 강의에서 거의 모든 곳에 KL이 등장한다
 
 ---
 
-## KL divergence (and entropy)
+## KL 발산(및 엔트로피)
 
-Three quantities, one information-theoretic picture (measured in *nats* with $\ln$, *bits* with $\log_2$):
+세 개의 양, 하나의 정보 이론적 그림(네트에서 측정, $\ln$에 대해 *nats*, $\log_2$에 대해 *bits*로):
 
-- **Entropy** $H(p) = -\sum_i p_i \log p_i$ — the average surprise of samples from $p$; the irreducible cost to encode them. Uniform = high, peaked = low.
-- **Cross-entropy** $H(p, q) = -\sum_i p_i \log q_i$ — the cost of encoding samples from $p$ using a code built for the *wrong* distribution $q$.
-- **KL divergence** $\mathcal{D}_{\text{KL}}(p \,\|\, q) = \sum_i p_i \log \frac{p_i}{q_i}$ — precisely that *extra* cost of using $q$ instead of $p$.
+- **엔트로피** $H(p) = -\sum_i p_i \log p_i$: $p$에서 뽑은 표본의 평균 정보량입니다. 부호화에 필요한 최소 비용으로, 균등 분포에서는 높고 한곳에 집중된 분포에서는 낮습니다.
+- **교차 엔트로피** $H(p, q) = -\sum_i p_i \log q_i$ — $p$에서 추출된 샘플들을 잘못된 분포 $q$에 맞는 코드로 인코딩하는 데 드는 비용.
+- **KL 발산** $\mathcal{D}_{\text{KL}}(p \,\|\, q) = \sum_i p_i \log \frac{p_i}{q_i}$ — 정확히 $q$ 대신 $p$을 사용할 때 추가되는 비용.
 
-They are one identity:
+세 개념 사이에는 다음 항등식이 성립합니다.
 
 $$H(p, q) = H(p) + \mathcal{D}_{\text{KL}}(p \,\|\, q).$$
 
-So minimizing cross-entropy **is** minimizing KL to the truth — $H(p)$ is fixed by the data. In LM training the label $p$ is one-hot, so $H(p)=0$ and **cross-entropy = KL = NLL**. In RLHF the KL term is instead added *on purpose*, to keep the policy near its reference.
+교차 엔트로피를 최소화하는 것은 진실에 대한 KL 발산을 최소화하는 것과 동일하다 — $H(p)$은 데이터에 의해 고정된다. LM 학습에서는 라벨 $p$이 원-핫 형식이므로 $H(p)=0$와 **교차 엔트로피 = KL = NLL**이다. RLHF에서는 KL 항이 의도적으로 추가되어 정책이 참조에 가까이 유지되도록 한다.
 
 ---
 
-## KL divergence (and entropy)
+## KL 발산(및 엔트로피)
 
-Over sequences the sum behind KL is intractable — but KL is an **expectation**, so estimate it by **Monte Carlo**: average the log-ratio over samples drawn from the policy.
+시퀀스에 걸쳐 KL의 합은 계산이 불가능하다 — 그러나 KL은 기대치이므로 몰리카로 샘플링을 통해 추정할 수 있다: 정책에서 추출한 샘플에 대한 로그 비율의 평균을 계산한다.
 
 $$\mathcal{D}_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}}) = \mathbb{E}_{x \sim \pi_\theta}\!\left[\log \frac{\pi_\theta(x)}{\pi_{\text{ref}}(x)}\right] \approx \frac{1}{N}\sum_{i=1}^{N} \log \frac{\pi_\theta(x_i)}{\pi_{\text{ref}}(x_i)}.$$
 
-- The integrand is just the **log-probability ratio** on each rollout you already generate.
-- The naive average ($\hat k_1 = \log\frac{\pi_\theta}{\pi_{\text{ref}}}$) is unbiased but high-variance and can go negative on a finite sample.
-- RLHF uses the low-variance, always-$\ge 0$ **$k_3$ estimator** $\hat k_3 = r - 1 - \log r$, with $r = \tfrac{\pi_{\text{ref}}}{\pi_\theta}$ [@schulman2020klapprox].
+- 통합 함수는 이미 생성한 각 롤아웃에서의 **로그 확률 비율**이다.
+- 직관적인 평균($\hat k_1 = \log\frac{\pi_\theta}{\pi_{\text{ref}}}$)은 편향이 없지만 분산이 크며 유한한 샘플에서 음수로 나올 수 있다.
+- RLHF는 낮은 분산이고 항상 $\ge 0$인 **$k_3$ 추정기** $\hat k_3 = r - 1 - \log r$를 사용하며 $r = \tfrac{\pi_{\text{ref}}}{\pi_\theta}$ [@schulman2020klapprox].
 
-This is the practical face of the information theory: **approximate a target distribution from samples**, paying for the estimate in variance rather than an intractable sum.
+이것은 정보 이론의 실질적인 모습이다: **샘플로부터 타겟 분포를 근사화**, 추정의 정확도를 분산으로 대신 지불한다.
 
 ---
 
-## Sigmoid & pairwise likelihood
+## 시그모이드와 쌍별 가능도
 
-A preference ("response $y_w$ is better than $y_l$") is a **binary** outcome, so a score difference is squeezed through a **sigmoid** into a probability:
+선호도("응답 $y_w$이 $y_l$보다 낫다")는 이진 결과이므로 점수 차이에 **시그모이드** 함수를 적용해 확률로 바꿉니다.
 
 $$\sigma(z) = \frac{1}{1+e^{-z}}, \qquad P(y_w \succ y_l \mid x) = \sigma\!\left(r(x,y_w) - r(x,y_l)\right).$$
 
-Three things to recognize:
+세 가지를 인지해야 한다:
 
-- sigmoid converts a **score difference** into a binary probability
-- only **relative** reward differences matter — shifting both rewards by a constant changes nothing
-- $-\log \sigma(\cdot)$ is just **binary negative log-likelihood**
+- 시그모이드는 점수 차이를 이진 확률로 변환한다
+- **상대적** 보상 차이만 중요하다 — 두 보상의 상수 이동은 아무런 영향을 미치지 않는다
+- $-\log \sigma(\cdot)$은 **이진 분류의 음의 로그 가능도**입니다.
 
-**Lecture 2 derives this Bradley–Terry model in full** to train a reward model; **Lecture 6 reuses the exact same $\sigma(\Delta r)$ shape** inside DPO.
+**강의 2에서는 브래들리-테리 모델을 직접 유도**해 보상 모델 학습에 쓰고, **강의 6에서는 같은 $\sigma(\Delta r)$ 형태를 DPO에 사용**합니다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Reinforcement learning framing
+## 강화학습 프레임워크
 
 ---
 
-## Language models as an MDP
+## 언어 모델을 MDP로 이해하기
 
-Reinforcement learning studies an agent acting in a **Markov decision process** $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$:
+강화학습은 에이전트가 **마르코프 결정 과정**(Markov decision process) 내에서 행동하는 것을 연구함 $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$:
 
-| MDP concept | Language model |
+| MDP 개념 | 언어 모델 |
 |-------------|---------------|
-| State $s_t$ | Prompt + tokens so far: $(x, y_{<t})$ |
-| Action $a_t$ | Next token $y_t$ |
-| Transition $P$ | Deterministic: append the token |
-| Policy $\pi_\theta(a_t \mid s_t)$ | LM next-token distribution |
-| Reward $r$ | Usually **terminal**: RM score or verifier output |
-| Discount $\gamma$ | Typically $1.0$ (no discounting) |
+| 상태 $s_t$ | 프롬프트 + 현재까지의 토큰: $(x, y_{<t})$ |
+| 행동 $a_t$ | 다음 토큰 $y_t$ |
+| 전이 $P$ | 결정론적: 토큰을 추가한다 |
+| 정책 $\pi_\theta(a_t \mid s_t)$ | LM 다음 토큰 분포 |
+| 보상 $r$ | 보통 **종료**: RM 점수나 검증기 출력 |
+| 할인 $\gamma$ | 보통 $1.0$ (할인 없음) |
 
-The policy is the LM, factorized over tokens:
+정책은 LM을 토큰별로 인수화한 형태입니다:
 
 $$\pi_\theta(y \mid x) = \prod_t \pi_\theta(y_t \mid x, y_{<t}).$$
 
 ---
 
-## The goal of RL, and why for language models
+## 강화학습의 목표와 언어 모델에 적용하는 이유
 
-The goal of RL is to choose policy parameters $\theta$ that maximize **expected reward** under the policy itself:
+강화학습의 목표는 정책 파라미터 $\theta$를 선택하여 정책 자체에서 **기대 보상**을 최대화하는 것입니다:
 
 $$J(\theta) = \mathbb{E}_{y \sim \pi_\theta}[R(x, y)].$$
 
-A human preference (or a verifier) is a single scalar at the *end* of a response:
+인간의 선호도(또는 검증자)는 응답의 *끝*에서 하나의 스칼라입니다:
 
-- **Sparse** — one label per whole response, not per token
-- **Delayed** — the quality of a token depends on the whole completion
-- **No token-level target** — and ordinary gradients can't pass back through the discrete sampled token
+- **희소** — 하나의 레이블이 전체 응답에 대해 배정되며 토큰별로는 아님
+- **지연** — 토큰의 품질은 전체 응답에 따라 결정됨
+- **토큰 수준 타겟 없음** — 이산적으로 샘플링된 토큰에 대한 일반적인 그래디언트는 역전파를 통과할 수 없다
 
-So there is no cross-entropy target for "preferred." Policy gradients optimize the expected evaluator score anyway — first by *learning* that signal as a reward model, then by *optimizing* it. That is the whole motivation for RLHF.
-
----
-
-## These tools become post-training
-
-Everything in this deck is the basic machinery — **probabilities, losses, gradients, and sampling**. Post-training is what you get when you point that machinery at a pretrained model with richer feedback than raw next-token prediction:
-
-- **Demonstrations** ("produce this response") → supervised fine-tuning
-- **Preferences** ("make this response more likely than that one") → reward modeling or preference optimization (DPO)
-- **Rewards** ("sample responses that score highly") → reinforcement learning (PPO, GRPO, RLVR)
-- **Constraints** ("don't drift too far from where you started") → regularization, especially the KL penalty
-
-Different data and different objectives; the same underlying goal:
-
-> **Change the model's distribution over responses toward behavior we want.**
-
-That is what the rest of this course is about.
+따라서 "선호되는" 토큰에 대한 교차 엔트로피 타겟이 존재하지 않는다. 정책 그래디언트는 평가자 점수의 기댓값을 최적화한다. 이를 위해 먼저 그 신호를 보상 모델로 학습하고, 그 후 그 신호를 최적화한다. 이는 RLHF의 핵심 동기다
 
 ---
 
-## If any felt rusty:
+## 이 개념들은 사후 학습에서 어떻게 쓰일까?
 
-- **RL** — Sutton & Barto, *Reinforcement Learning: An Introduction*; David Silver's UCL course; UC Berkeley CS285
-- **Language models from scratch** — Sebastian Raschka, *Build a Large Language Model (From Scratch)*
-- **The book's own reference** — Appendix A (Definitions) covers the language-modeling overview, KL, and RL vocabulary used throughout
+이 드래그의 모든 내용은 기본적인 기계를 의미합니다 — **확률, 손실, 그래디언트, 샘플링**. 사후 학습은 사전 학습 모델에 더 풍부한 피드백(순수한 다음 토큰 예측보다)을 제공하여 그 기계를 적용할 때 얻는 것입니다:
 
-Go down rabbit holes, skip around, and chase what excites you — the course is built for that.
+- **시범**(예: "이 응답을 생성하라") → 초과 미세조정(지도 학습)
+- **선호도**(예: "이 응답이 그 응답보다 더 가능하게 만들어라") → 보상 모델링 또는 선호도 최적화(DPO)
+- **보상** ("높은 점수를 받는 샘플 응답 생성") → 강화학습 (PPO, GRPO, RLVR)
+- **제약 조건** ("시작 지점에서 너무 멀리 떨어지지 말라") → 정규화, 특히 KL 페널티
+
+다른 데이터와 다른 목표; 그러나 동일한 근본적인 목적:
+
+> **모델의 응답 분포를 원하는 행동 방향으로 변화시킨다.**
+
+이것이 이 강의의 나머지 내용이다.
+
+---
+
+## 기초를 더 복습하려면
+
+- **RL** — 슈턴 & 바르토, *강화학습: 소개*; 데이비드 사이버의 UCL 강의; UC 버클리 CS285
+- **언어 모델을 처음부터 만드는 것** — 세바스탄 라스카, *크게 된 언어 모델 (처음부터)*
+- **서적 자체의 참고 자료** — 부록 A (정의)는 언어 모델링 개요, KL 발산, 강화학습 용어를 포함한다
+
+호랑이 구멍에 빠지기, 뒤죽박죽 돌아다니기, 자신이 흥미로워하는 것을 추구하라 — 이 강의는 그런 방식을 위해 설계되었다

@@ -1,10 +1,11 @@
 ---
-title: "An introduction to reinforcement learning from human feedback and post-training"
+lang: ko
+title: "인간 피드백 기반 강화학습과 사후 학습 입문"
 author: "Nathan Lambert"
-date: "March 2026"
+date: "2026년 3월"
 fonts:
-  heading: "Rubik"
-  body: "Poppins"
+  heading: "Noto Sans KR"
+  body: "Noto Sans KR"
 bibliography: refs.bib
 figure_captions: true
 footer:
@@ -24,111 +25,111 @@ custom_css: |
 <!-- layout: title-sidebar -->
 <!-- valign: bottom -->
 
-# An introduction to reinforcement learning from human feedback and post-training
+# 인간 피드백 기반 강화학습과 사후 학습 입문
 
 <div class="colloquium-title-eyebrow">SALA 2026</div>
 
 <div class="colloquium-title-meta">
 <p class="colloquium-title-name">Nathan Lambert</p>
-<p>Quito, Ecuador<br>11 March 2026</p>
+<p>에콰도르 키토<br>2026년 3월 11일</p>
 </div>
 
-<p class="colloquium-title-note">A cursory overview of RLHF, RLVR, and modern post-training recipes for language models.</p>
+<p class="colloquium-title-note">언어 모델에 대한 RLHF, RLVR, 그리고 현대적인 사후 학습 기법에 대한 간략한 개요.</p>
 
 ---
 
 <!-- columns: 45/55 -->
-## What is a language model?
+## 언어 모델이란 무엇인가?
 
-Core properties:
-- A language model assigns probabilities to text.
-- Chunks of words are broken down as **tokens**, which are the internal representation of the model.
-- Given previous tokens, it predicts the next token. Repeating this produces a completion one step at a time (this is called **autoregressive**).
+핵심 특성:
+- 언어 모델은 텍스트에 확률을 할당한다.
+- 단어들의 조각들은 **토큰**으로 나뉘며, 이는 모델의 내부 표현이다.
+- 이전 토큰들을 기반으로 다음 토큰을 예측한다. 이를 반복하면 단계별로 응답을 생성한다(이것을 **자기회귀**이라고 한다).
 
 |||
 
-![The original model architecture diagram for the Transformer. 2017.](assets/transformer.webp)
+![트랜스포머의 원본 모델 아키텍처 다이어그램. 2017년.](assets/transformer.webp)
 <!-- cite-right: Vaswani2017AttentionIA -->
 
 ---
 
 <!-- columns: 45/55 -->
-## What is a (modern) language model?
+## 오늘날의 언어 모델이란?
 
-Modern language models:
-- Have billions to trillions of parameters.
-- Largely downstream of the Transformer architecture, which popularized the use of the **self-attention** mechanism along with fully-dense layers.
-- Predict and work over much more than text: Gemini and ChatGPT work with images, audio, and video.
+현대 언어 모델:
+- 수백억에서 수천억의 파라미터를 가진다.
+- Transformer 아키텍처의 주요 후계자로서, **self-attention** 메커니즘과 완전한 밀집 레이어를 통합한 방식을 제안함.
+- 텍스트를 넘어서 예측 및 작업: Gemini와 ChatGPT는 이미지, 오디오, 비디오 등 다양한 모달리티와 함께 작동함.
 
 |||
 
-![The original model architecture diagram for the Transformer. 2017.](assets/transformer.webp)
+![트랜스포머의 원본 모델 아키텍처 다이어그램. 2017년.](assets/transformer.webp)
 <!-- cite-right: Vaswani2017AttentionIA -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2017: The Transformer is born
+## 2017년: 트랜스포머의 등장
 
-- **2017:** the Transformer is born
+- **2017년:** Transformer가 탄생함
 
 |||
 
-![The original model architecture diagram for the Transformer. 2017.](assets/transformer.webp)
+![트랜스포머의 원본 모델 아키텍처 다이어그램. 2017년.](assets/transformer.webp)
 <!-- cite-right: Vaswani2017AttentionIA -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2018: GPT-1, ELMo, and BERT
+## 2018년: GPT-1, ELMo, BERT의 등장
 
-- 2017: the Transformer is born
-- **2018:** GPT-1, ELMo, and BERT released
+- 2017년: Transformer가 탄생함
+- **2018년:** GPT-1, ELMo, BERT가 발표됨
 
 |||
 
-![The language model architecture for GPT-1. 2018.](assets/gpt-1.png)
+![GPT-1의 언어 모델 아키텍처. 2018년.](assets/gpt-1.png)
 <!-- cite-left: radford2018gpt, peters2018elmo, devlin2018bert -->
 
 ---
 
 <!-- rows: 30/70 -->
-## 2019: GPT-2 and scaling laws
+## 2019: GPT-2와 스케일링 법칙
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- **2019:** GPT-2 and scaling laws
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- **2019:** GPT-2와 스케일링 법칙
 
 ===
 
-![The famous scaling laws plots. 2020.](assets/scaling-laws.png)
+![유명한 스케일링 법칙 플로트. 2020년.](assets/scaling-laws.png)
 <!-- cite-right: radford2019gpt2, kaplan2020scaling -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2020: GPT-3's surprising capabilities
+## 2020: GPT-3의 놀라운 능력
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- **2020:** GPT-3's surprising capabilities
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- **2020:** GPT-3의 놀라운 능력
 
 |||
 
-![GPT-3 was known for expanding the idea of in-context learning and few-shot prompting. Screenshot from the paper.](assets/few-shot.png)
+![GPT-3는 컨텍스트 내 학습과 소수 샘플 프롬프팅 개념을 확장하는 데 유명했습니다. 논문 스크린샷.](assets/few-shot.png)
 <!-- cite-left: brown2020gpt3 -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2021: Stochastic Parrots
+## 2021년: 확률적 앵무새
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- 2020: GPT-3's surprising capabilities
-- **2021:** Stochastic Parrots
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- 2020: GPT-3의 놀라운 능력
+- **2021:** 확률적 파리트
 
 |||
 
@@ -140,11 +141,11 @@ Modern language models:
 <!-- columns: 45/55 -->
 ## 2022: ChatGPT
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- 2020: GPT-3's surprising capabilities
-- 2021: Stochastic Parrots
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- 2020: GPT-3의 놀라운 능력
+- 2021년: 확률적 앵무새
 - **2022:** ChatGPT
 
 |||
@@ -155,54 +156,54 @@ Modern language models:
 ---
 
 <!-- columns: 45/55 -->
-## 2023: GPT-4 and frontier-scale
+## 2023년: GPT-4와 최첨단 모델의 규모
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- 2020: GPT-3's surprising capabilities
-- 2021: Stochastic Parrots
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- 2020: GPT-3의 놀라운 능력
+- 2021년: 확률적 앵무새
 - 2022: ChatGPT
-- **2023:** GPT-4 and frontier-scale
+- **2023:** GPT-4와 프론틱 스케일
 
 |||
 
-![An image where NVIDIA CEO Jensen Huang supposedly leaked that GPT-4 was a roughly 2T-parameter MoE model.](assets/jensen-gpt4.jpeg)
+![NVIDIA 최고경영자 제인슨 흩의가 GPT-4가 약 2T 파라미터의 MoE 모델임을 유출한 이미지](assets/jensen-gpt4.jpeg)
 <!-- cite-right: openai2023gpt4 -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2024: o1 and reasoning models
+## 2024: o1과 추론 모델
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- 2020: GPT-3's surprising capabilities
-- 2021: Stochastic Parrots
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- 2020: GPT-3의 놀라운 능력
+- 2021년: 확률적 앵무새
 - 2022: ChatGPT
-- 2023: GPT-4 and frontier-scale
-- **2024:** o1 and reasoning models
+- 2023년: GPT-4와 최첨단 모델의 규모
+- **2024:** o1 및 추론 모델
 
 |||
 
-![The famous test-time scaling plot from OpenAI's o1 announcement.](assets/o1-test-time.png)
+![OpenAI의 o1 발표에서 공개한 테스트 시간 확장 플롯](assets/o1-test-time.png)
 <!-- cite-right: openai2024o1 -->
 
 ---
 
 <!-- columns: 45/55 -->
-## 2025: o3, Claude Code, and agents
+## 2025년: o3, Claude Code와 에이전트
 
-- 2017: the Transformer is born
-- 2018: GPT-1, ELMo, and BERT released
-- 2019: GPT-2 and scaling laws
-- 2020: GPT-3's surprising capabilities
-- 2021: Stochastic Parrots
+- 2017년: Transformer가 탄생함
+- 2018년: GPT-1, ELMo, BERT가 발표됨
+- 2019: GPT-2와 스케일링 법칙
+- 2020: GPT-3의 놀라운 능력
+- 2021년: 확률적 앵무새
 - 2022: ChatGPT
-- 2023: GPT-4 and frontier-scale
-- 2024: o1 and reasoning models
-- **2025:** o3, Claude Code, and agents
+- 2023년: GPT-4와 최첨단 모델의 규모
+- 2024: o1과 추론 모델
+- **2025:** o3, Claude Code 및 에이전트
 
 |||
 
@@ -212,15 +213,15 @@ Modern language models:
 ---
 
 <!-- columns: 50/50 -->
-## Pretraining: next-token prediction
+## 사전 학습: 다음 토큰 예측
 
-- Train on trillions of tokens of text from the web, books, code, and documents
-  - Models are often trained on 5-50+ trillion tokens
-  - 1T of text tokens is about 3-5 TB of data
-  - Labs gather and filter 10-20X more data than is used for the model
-  - Total data funnel targeted for models is on the order of petabytes
-- Objective: predict the next token in each sequence
-- Result: Incredible, flexible, useful models
+- 웹, 책, 코드, 문서에서의 수천억 토큰 텍스트를 학습
+  - 모델들은 일반적으로 5~50 이상 수천억 토큰을 학습
+  - 1T의 텍스트 토큰은 약 3~5TB의 데이터에 해당함
+  - 실험실은 모델 학습에 사용되는 데이터보다 10~20배 더 많은 데이터를 수집하고 필터링함
+  - 모델 개발을 위한 총 데이터 흐름은 페타바이트 수준에 도달함
+- 목표: 각 시퀀스에서 다음 토큰을 예측하는 것
+- 결과: 유연하고 유용한 모델
 
 |||
 
@@ -228,9 +229,9 @@ Modern language models:
 
 ---
 
-## A base model completes text
+## 이어질 내용을 생성하는 기본 모델
 
-After pretraining we are left with a glorified autocomplete model, for example:^[Base models are also becoming more flexible through midtraining and better data mixtures.]
+사전 학습만 마친 모델은 정교한 자동 완성기에 가깝습니다. 다음 예시를 보세요.^[중간 학습과 더 나은 데이터 조합 덕분에 기본 모델도 점점 유연해지고 있습니다.]
 
 <div class="colloquium-spacer-md"></div>
 
@@ -245,10 +246,10 @@ messages:
 
 ---
 
-## Post-training makes it answer like a chatbot
+## 사후 학습을 거쳐 챗봇처럼 응답하는 모델
 
-The earliest forms of modern post-trained (or RLHF-tuned) models shifted the continuation format to always conforming to the "answering a question style."
-An example of what early conversational models looked like is below:
+초기 사후 학습 모델(RLHF로 조정한 모델 포함)은 앞의 글을 이어 쓸 때 항상 질문에 답하는 형식을 따르도록 학습했습니다.
+초기 대화형 모델의 예를 살펴봅시다.
 
 <div class="colloquium-spacer-md"></div>
 
@@ -264,12 +265,12 @@ messages:
 ---
 
 <!-- columns: 40/60 -->
-## ChatGPT was when RLHF made the models even easier to use
+## ChatGPT의 등장: RLHF로 모델을 쓰기 쉬워지다
 
-Model responses evolved quickly to have:
-- Better **format**: direct, conversational answers
-- Better **style**: helpful, concise, Markdown, etc.
-- Better **product**: people could actually use it every day
+모델의 응답은 빠르게 다음 특성들을 가지게 됨:
+- 더 나은 **형식**: 직접적이고 대화형 답변
+- 더 나은 **스타일**: 도움이 되고, 간결하며, Markdown 등
+- 더 나은 **제품**: 사람들이 매일 실제로 사용할 수 있어야 함
 
 |||
 
@@ -300,13 +301,13 @@ messages:
 ---
 <!-- layout: section-break -->
 
-## So what is reinforcement learning from human feedback (RLHF) anyways?
+## 그렇다면 인간 피드백 기반 강화학습(RLHF)이란 무엇인가?
 
 ---
 
 <!-- columns: 50/50 -->
 <!-- cite-right: christiano2017 -->
-## Which is the better backflip?
+## 어느 쪽이 뒤로 공중제비를 더 잘 돌았을까?
 
 ![](assets/christiano-backflip-human.webp)
 
@@ -317,33 +318,33 @@ messages:
 ---
 
 <!-- cite-right: christiano2017, ziegler2019fine, ouyang2022training, bai2022constitutional -->
-## Why did people make RLHF?
+## RLHF는 왜 등장했을까?
 
-- Many objectives are easy for humans to **judge**, but hard to write as an exact reward function
-- In language models, what we want is often implicit: **follow intent**, be **helpful**, be **harmless**
-- Pretraining optimizes **next-token prediction**, not assistant behavior
-- Preference comparisons turn those human judgments into a scalable training signal
+- 인간은 많은 목표를 쉽게 판단할 수 있지만, 정확한 보상 함수로 표현하는 것은 어렵다
+- 언어 모델에서 원하는 것은 종종 명시적이지 않고, **의도를 따르기**, **도움이 되기**, **해로하지 않게**
+- 사전 학습은 **다음 토큰 예측**을 최적화하며, 어시스턴트 행동을 최적화하지 않는다
+- 선호도 비교는 인간의 판단을 확장 가능한 학습 신호로 변환한다
 
-RLHF lets us optimize for behavior we can **evaluate**, even when we cannot easily **specify** the reward.
+RLHF는 우리가 쉽게 평가할 수 있는 행동을 최적화할 수 있게 해준다. 보상 함수를 명시적으로 정의하기 어려우면도 가능하다
 
 ---
 
 <!-- columns: 40/60 -->
 <!-- cite-right: christiano2017 -->
-## RLHF before language models
+## 언어 모델에 적용되기 전의 RLHF
 
-- **TAMER** (Knox & Stone, 2008) — humans score agent actions to learn a reward
-- **Christiano et al. 2017** — RLHF on Atari trajectory preferences
-- **Ziegler et al. 2019** — first RLHF on language models
+- **TAMER** (Knox & Stone, 2008) — 인간이 에이전트의 행동을 점수로 평가하여 보상을 학습한다
+- **Christiano et al. 2017** — Atari 궤적 선호도에 대한 RLHF 적용
+- **Ziegler et al. 2019** — 언어 모델에 대한 첫 번째 RLHF 적용
 
 |||
 
-![A recreation of the system diagram from Christiano et al. 2017.](assets/rlhf_schematic_tikz.png)
+![Christian et al. 2017의 시스템 다이어그램을 재현한 것](assets/rlhf_schematic_tikz.png)
 
 ---
 
 <!-- cite-right: ziegler2019fine -->
-## RLHF for language models: compare two completions
+## 언어 모델의 RLHF: 두 응답 비교
 
 <!-- columns: 50/50 -->
 
@@ -371,7 +372,7 @@ messages:
 
 <!-- columns: 50/50 -->
 <!-- cite-right: christiano2017 -->
-## Left: Human feedback; Right: Hand-designed reward function
+## 왼쪽은 사람의 피드백, 오른쪽은 직접 설계한 보상 함수
 
 ![](assets/christiano-backflip-human.webp)
 
@@ -384,13 +385,13 @@ messages:
 <!-- cite-right: sutton2018reinforcement -->
 <!-- columns: 65/35 -->
 
-## Classical RL
+## 전통적인 강화학습
 
-A reinforcement learning problem is often written as a **Markov Decision Process (MDP)**:
-- state space $\mathcal{S}$, action space $\mathcal{A}$
-- transition dynamics $P(s_{t+1}\mid s_t, a_t)$
-- reward function $r(s_t, a_t)$ and discount $\gamma$
-- optimize cumulative return over a trajectory
+강화학습 문제는 일반적으로 **마르코프 결정 과정(MDP)** 으로 표현됨:
+- 상태 공간 $\mathcal{S}$, 행동 공간 $\mathcal{A}$
+- 전이 동역학 $P(s_{t+1}\mid s_t, a_t)$
+- 보상 함수 $r(s_t, a_t)$ 및 할인율 $\gamma$
+- 궤적에 걸친 누적 보상을 최적화합니다
 
 $$\text{MDP } (\mathcal{S}, \mathcal{A}, P, r, \gamma)$$
 
@@ -404,24 +405,24 @@ $$J(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_{t=0}^{T} \gamma^t r(s_t, a_t)
 
 <!-- columns: 50/50 -->
 <!-- cite-right: christiano2017, ouyang2022training -->
-## Classical RL vs. RLHF
+## 전통적인 RL과 RLHF의 차이
 
 <div class="text-sm">
 
-**Classical RL**
-- Agent takes actions $a_t$ in an environment with states $s_t$
-- Reward is a known function $r(s_t, a_t)$ from the environment per step
-- Optimize cumulative return over a trajectory (total steps $T$)
+**전통적인 강화학습**
+- 에이전트는 환경 내에서 상태 $s_t$에 대한 행동 $a_t$을 취함
+- 보상은 단계당 환경에서 알려진 함수 $r(s_t, a_t)$로 제공됨
+- 궤적(전체 스텝 수 $T$)에 대한 누적 수익 최적화
 
 $$J(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_{t=0}^{T} \gamma^t r(s_t, a_t)\right]$$
 
 <div class="colloquium-spacer-md"></div>
 
 **RLHF**
-- No environment — prompts sampled from a dataset
-- Reward is **learned** from human preferences (a proxy)
-- **Response-level** reward (bandit-style, not per-token)
-- Regularized with **KL penalty** to stay close to the base model
+- 환경 없음 — 프롬프트는 데이터셋에서 샘플링
+- 사람의 선호도를 바탕으로 보상을 **학습**합니다(대리 지표).
+- **응답 수준** 보상 (밴드이형, 토큰 단위가 아님)
+- **KL 페널티**를 정규화하여 기본 모델에 가까이 유지
 
 $$J(\pi) = \mathbb{E}\left[ r_\theta(x, y) \right] - \beta \, D_{\text{KL}}\!\left(\pi \| \pi_{\text{ref}}\right)$$
 
@@ -435,15 +436,15 @@ $$J(\pi) = \mathbb{E}\left[ r_\theta(x, y) \right] - \beta \, D_{\text{KL}}\!\le
 
 <!-- columns: 50/50 -->
 
-## Reinforcement learning with *Verifiable* rewards
+## 검증 가능한 보상 기반 강화학습
 
-Apply the same RL algorithms to LLMs when the answer can be checked directly. No need to train a reward model:
-- E.g. Math: check the final answer.
-  Code: run the tests.
-- No learned reward model — **no proxy objective**
-- Enables scaling RL compute on reasoning tasks
-- Unlocked **inference time scaling**: Spending more compute at generation time per problem increases performance log-linearly w.r.t. compute
-- RLVR was named by **Tülu 3** [@lambert2024t] and popularized by **DeepSeek R1** [@guo2025deepseek]
+정답이 직접 확인 가능할 때 LLM에 동일한 강화학습 알고리즘을 적용한다. 보상 모델을 학습할 필요가 없다:
+- 예: 수학 문제 — 최종 답을 확인한다.
+  코드 — 테스트를 실행한다.
+- 학습한 보상 모델을 쓰지 않으므로 **대리 목표도 없습니다**.
+- 추론 작업에 강화학습 계산을 확장할 수 있게 한다
+- 사후 학습 시 **inference 시간 확장** 가능: 각 문제당 생성 단계에서 더 많은 컴퓨팅 자원을 사용하면 성능이 컴퓨팅 자원에 로그선형적으로 향상됨
+- RLVR은 **Tülu 3** [@lambert2024t]에 의해 명명되었으며, **DeepSeek R1**에 의해 확산됨 [@guo2025deepseek]
 
 |||
 
@@ -451,21 +452,21 @@ Apply the same RL algorithms to LLMs when the answer can be checked directly. No
 
 ---
 
-## Comparing classical RL vs. LLM RLHF and RLVR
+## 전통적인 강화학습, LLM의 RLHF, RLVR 비교
 
-| | Classical RL | RLHF | RLVR |
+| | 전통적인 강화학습 | RLHF | RLVR |
 |---|---|---|---|
-| **Reward** | Environment | Learned (proxy) | Verifiable (exact) |
-| **State transitions** | Yes | No | No |
-| **Reward granularity** | Per-step | Per-response | Per-response |
-| **Primary challenge** | Explore-Exploit Trade-off | Over-optimization | Task generalization |
-| **Example** | CartPole | Chat style tuning | Math reasoning |
+| **보상** | 환경 | 학습한 대리 보상 | 검증 가능한 정확한 보상 |
+| **상태 전이** | 예 | No | No |
+| **보상 세부성** | 단계당 | 응답당 | 응답당 |
+| **주요 도전 과제** | 탐색-이용 균형 | 과최적화 | 과제 일반화 |
+| **예시** | CartPole | 대화 스타일 튜닝 | 수학 추론 |
 
 ---
 
 
 <!-- rows: 60/40 -->
-## The path to modern RLHF
+## 오늘날의 RLHF가 등장하기까지
 
 ![](assets/rlhf_timeline_tikz.png)
 
@@ -473,40 +474,40 @@ Apply the same RL algorithms to LLMs when the answer can be checked directly. No
 
 <!-- row-columns: 50/50 -->
 
-- **Ziegler 2019** [@ziegler2019fine] — first RLHF on language models
-- **InstructGPT** [@ouyang2022training] — the canonical RLHF recipe behind ChatGPT
-- **Constitutional AI** [@bai2022constitutional] — Introduced early methods for AI feedback in Claude
+- **Ziegler 등(2019)** [@ziegler2019fine]: 언어 모델에 RLHF를 처음 적용
+- **InstructGPT** [@ouyang2022training] — ChatGPT의 핵심 RLHF 프로토콜
+- **헌법 기반 AI**(Constitutional AI) [@bai2022constitutional]: Claude에 적용한 초기 AI 피드백 방식
 
 |||
 
-- **DPO** [@rafailov2024direct] — direct preference optimization (DPO) without a reward model
-- **Llama 3** [@dubey2024llama] and **Tülu 3** [@lambert2024t] — modern multi-stage recipes
-- **DeepSeek R1** [@guo2025deepseek] — popularized RLVR
+- **DPO** [@rafailov2024direct] — 보상 모델 없이 선호도를 직접 최적화하는 방법
+- **Llama 3** [@dubey2024llama] 및 **Tülu 3** [@lambert2024t] — 현대적인 다단계 프로토콜
+- **DeepSeek R1** [@guo2025deepseek] — RLVR를 널리 알게 만든 모델
 
 ---
 
 <!-- valign: center -->
 <!-- cite-right: ouyang2022training -->
 
-## InstructGPT's 3-step RLHF recipe
+## InstructGPT의 3단계 RLHF 레시피
 
 
-![The 3-step RLHF process figure from InstructGPT, which became "the standard" approach to RLHF for a few years.](assets/instructgpt.jpg)
+![InstructGPT에서 제시한 3단계 RLHF 프로세스 그림이 수년간 RLHF의 표준 접근 방식이 되었다.](assets/instructgpt.jpg)
 
 
 ---
 
 <!-- columns: 45/55 -->
 <!-- cite-right: ouyang2022training -->
-## Step 1/3: Instruction fine-tuning (IFT)
+## 단계 1/3: 지시 미세조정(IFT)
 
-The foundation of post-training. Also called **Supervised Fine-tuning (SFT)**:
-- Start from a pretrained language model
-- Collect demonstrations of *desired* assistant behavior
-- Train with standard supervised learning on prompt-response pairs.
-  (different batch size, learning rate, etc.)
-- Model can now answer questions.
-  Easy to use IFT to quickly adapt base model to many domains.
+사후 학습의 기반. 또한 **지도 미세조정**(SFT)이라고도 함:
+- 사전 학습된 언어 모델에서 시작합니다.
+- 희망되는 어시스턴트 행동의 사례들을 수집합니다.
+- 프롬프트-응답 쌍에 기반한 표준 초과 학습으로 학습합니다.
+  (다른 배치 크기, 학습률 등)
+- 이제 질문에 답할 수 있습니다.
+  다양한 도메인에 빠르게 적응할 수 있는 IFT를 쉽게 사용할 수 있습니다.
 
 $$
 \mathcal{L}_{\mathrm{SFT}}(\theta)
@@ -532,17 +533,17 @@ messages:
 
 <!-- columns: 45/55 -->
 <!-- cite-right: christiano2017, ouyang2022training -->
-## Step 2/3: Reward modeling
+## 단계 2/3: 보상 모델링
 
-Overview:
-- Collect **comparisons** between two model outputs for the same prompt
-- RLHF gets its name from collecting *human* feedback between completions, but today much of it is AI feedback
-- Train a reward model $r_\phi(x, y)$ to score preferred completions higher
+요약:
+- 동일한 프롬프트에 대한 두 모델 출력 간의 **비교**를 수집합니다
+- RLHF는 완성 간의 *인간* 피드백을 수집하여 이름을 얻었지만, 현재는 대부분 AI 피드백을 사용합니다
+- 보상 모델 $r_\phi(x, y)$을 학습하여 선호되는 응답에 더 높은 점수를 부여합니다
 
 |||
 
 
-The probability model says a response should win when it gets a higher reward score:
+확률 모델에 따르면, 보상 점수가 높은 응답이 이긴다:
 
 $$
 P(y_w \succ y_l \mid x)
@@ -550,7 +551,7 @@ P(y_w \succ y_l \mid x)
 \sigma \!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)
 $$
 
-Training then minimizes the negative log-likelihood of the preferred response beating the rejected one:
+학습은 선호되는 응답이 거절된 응답을 넘는 것을 최소화하는 부호 로그-가능도를 최소화합니다:
 
 $$
 \mathcal{L}_{\mathrm{RM}}(\phi)
@@ -558,29 +559,29 @@ $$
 - \log \sigma \!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)
 $$
 
-Notation:
-- $x$ is the prompt
-- $y_w$ is the **winning** response
-- $y_l$ is the **losing** response
-- $r_\phi(x, y)$ is the trained reward model
+기호:
+- $x$은 프롬프트입니다
+- $y_w$는 **승리**한 응답입니다
+- $y_l$는 **패배**한 응답입니다
+- $r_\phi(x, y)$는 학습된 보상 모델입니다
 
 ---
 
 <!-- columns: 45/55 -->
 <!-- cite-right: christiano2017, ouyang2022training -->
-## Step 2/3: Reward modeling
+## 단계 2/3: 보상 모델링
 
 ```box
-title: Core Idea
+title: "핵심 아이디어"
 tone: accent
 content: |
-  The reward used in RLHF is the model predicting the probability that a given piece of text would be the "winning" or "chosen" completion in a pair/batch. Clever!
+  RLHF는 여러 응답을 비교할 때 주어진 응답이 선택될 확률을 예측하는 모델로 보상을 정합니다.
 ```
 
 |||
 
 
-The probability model says a response should win when it gets a higher reward score:
+확률 모델에 따르면, 보상 점수가 높은 응답이 이긴다:
 
 $$
 P(y_w \succ y_l \mid x)
@@ -588,7 +589,7 @@ P(y_w \succ y_l \mid x)
 \sigma \!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)
 $$
 
-Training then minimizes the negative log-likelihood of the preferred response beating the rejected one:
+학습은 선호되는 응답이 거절된 응답을 넘는 것을 최소화하는 부호 로그-가능도를 최소화합니다:
 
 $$
 \mathcal{L}_{\mathrm{RM}}(\phi)
@@ -596,25 +597,25 @@ $$
 - \log \sigma \!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)
 $$
 
-Notation:
-- $x$ is the prompt
-- $y_w$ is the **winning** response
-- $y_l$ is the **losing** response
-- $r_\phi(x, y)$ is the trained reward model
+기호:
+- $x$은 프롬프트입니다
+- $y_w$는 **승리**한 응답입니다
+- $y_l$는 **패배**한 응답입니다
+- $r_\phi(x, y)$는 학습된 보상 모델입니다
 
 ---
 
 <!-- columns: 50/50 -->
 <!-- cite-right: ouyang2022training -->
 <!-- footnotes: right -->
-## Step 3/3: RL against the reward model
+## 3단계: 보상 모델을 활용한 강화학습
 
-Where everything comes together (and RLHF gets its name):
-- Sample a batch of prompts $x_i$ from the dataset $\mathcal{D}$
-- Generate completions $y_i \sim \pi_\theta(\cdot \mid x_i)$ from the model being trained
-- Score them with the reward model $r_\phi(x_i, y_i)$
-- Add a **KL penalty** so the policy stays close to the SFT/reference model.^[KL divergence measures how much the current policy differs from the reference model. For discrete outputs, $D_{\mathrm{KL}}(\pi \,\|\, \pi_{\mathrm{ref}})=\mathbb{E}_{y \sim \pi}\!\left[\log \pi(y \mid x)-\log \pi_{\mathrm{ref}}(y \mid x)\right]$. People often colloquially call this the “KL distance” between the models, even though it is not a true metric.]
-- Update the policy with a policy-gradient RL algorithm (Proximal Policy Optimization, PPO in InstructGPT & ChatGPT)
+모든 요소가 여기서 만나 (그리고 RLHF의 이름이 유래됨):
+- 데이터셋 $\mathcal{D}$에서 프롬프트 배치 $x_i$을 샘플합니다
+- $y_i \sim \pi_\theta(\cdot \mid x_i)$를 학습 중인 모델에서 생성합니다
+- 보상 모델로 $r_\phi(x_i, y_i)$을 점수화합니다
+- 정책이 SFT 모델(참조 모델)과 가깝게 유지되도록 **KL 페널티**를 추가합니다.^[KL 발산은 현재 정책이 참조 모델과 얼마나 다른지 측정합니다. 이산 출력의 경우 $D_{\mathrm{KL}}(\pi \,\|\, \pi_{\mathrm{ref}})=\mathbb{E}_{y \sim \pi}\!\left[\log \pi(y \mid x)-\log \pi_{\mathrm{ref}}(y \mid x)\right]$입니다. 흔히 "KL 거리"라고 부르지만 수학적으로 거리 함수는 아닙니다.]
+- 정책 그래디언트 강화학습 알고리즘(인스트럭트GPT 및 ChatGPT에서 사용하는 프록시멀 정책 최적화, PPO)을 사용하여 정책을 업데이트합니다
 
 $$
 J(\pi)
@@ -632,13 +633,13 @@ $$
 <!-- rows: 35/65 -->
 <!-- title: center -->
 
-## The RLHF objective, unpacked
+## 구체적인 RLHF 목적 함수
 
 $$
 \max_{\pi} \;
 \mathbb{E}_{x \sim D,\; y \sim \pi(\cdot \mid x)}
-\underbrace{r_\phi(x, y)}_{\text{maximize the reward}}
-- \underbrace{\beta D_{\mathrm{KL}}\!\left(\pi(\cdot \mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot \mid x)\right)}_{\text{but don't change the model too much}}
+\underbrace{r_\phi(x, y)}_{\text{보상 최대화}}
+- \underbrace{\beta D_{\mathrm{KL}}\!\left(\pi(\cdot \mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot \mid x)\right)}_{\text{모델의 변화 폭 제한}}
 $$
 
 
@@ -651,7 +652,7 @@ $$
 
 <!-- Prompts $x$ come from a dataset, not an environment.
 
-The policy $\pi_\theta(y \mid x)$ generates a full response $y$, and the reward model $r_\phi(x, y)$ scores whether humans would like that response. -->
+정책 $\pi_\theta(y \mid x)$이 전체 응답 $y$을 생성하면, 보상 모델 $r_\phi(x, y)$가 사람이 이 응답을 얼마나 선호할지 점수로 나타냅니다. -->
 
 </div>
 
@@ -659,11 +660,11 @@ The policy $\pi_\theta(y \mid x)$ generates a full response $y$, and the reward 
 
 <div style="text-align: left;">
 
-The reference model $\pi_{\mathrm{ref}}$ keeps the policy anchored to the SFT model.
+참조 모델 $\pi_{\mathrm{ref}}$은 정책을 SFT 모델에 기반하여 고정한다.
 
-$D_{\mathrm{KL}}\!\left(\pi(\cdot \mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot \mid x)\right)$ measures how far the new policy moves from that reference on prompt $x$.
+$D_{\mathrm{KL}}\!\left(\pi(\cdot \mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot \mid x)\right)$은 프롬프트 $x$에서 새로운 정책이 참조 모델과 얼마나 멀어지는지를 측정한다.
 
-$\beta$ controls the tradeoff between **improving behavior** and **staying close** to what the model already knows.
+$\beta$는 행동 개선과 기존 지식에 가까이 유지하는 사이의 균형을 제어한다.
 
 </div>
 
@@ -671,7 +672,7 @@ $\beta$ controls the tradeoff between **improving behavior** and **staying close
 
 <!-- rows: 27/73 -->
 <!-- cite-right: rafailov2024direct -->
-## What if we optimize this more directly?
+## 이것을 더 직접적으로 최적화할 수 있을까?
 
 $$
 \max_{\pi} \;
@@ -684,11 +685,11 @@ $$
 
 <!-- row-columns: 60/40 -->
 
-**Direct Preference Optimization (DPO)**
+**직접 선호 최적화(DPO)**
 
-- Derived the gradient toward the optimal solution, $\pi^*$, to the above equation
-- Eliminated the need for a separate reward model (via training an implicit one)
-- Train directly on preferred ($y_w$) vs. rejected ($y_l$) responses to a prompt ($x$)
+- 위 방정식의 최적해를 향하는 그래디언트 $\pi^*$를 유도했습니다.
+- 사후 학습을 위한 별도의 보상 모델을 필요로 하지 않게 하기 위해 은닉 보상 모델을 학습함
+- 프롬프트($x$)에 대한 선호도($y_w$)와 거부($y_l$)된 응답에 대해 직접 학습
 
 $$
 \mathcal{L}_{\mathrm{DPO}}(\theta)
@@ -705,7 +706,7 @@ $$
 
 <!-- rows: 27/73 -->
 <!-- cite-right: rafailov2024direct -->
-## What if we optimize this more directly?
+## 이것을 더 직접적으로 최적화할 수 있을까?
 
 $$
 \max_{\pi} \;
@@ -718,11 +719,11 @@ $$
 
 <!-- row-columns: 60/40 -->
 
-**Direct Preference Optimization (DPO)**
+**직접 선호 최적화(DPO)**
 
-- Derived the gradient toward the optimal solution, $\pi^*$, to the above equation
-- Eliminated the need for a separate reward model (via training an implicit one)
-- Train directly on preferred ($y_w$) vs. rejected ($y_l$) responses to a prompt ($x$)
+- 위 방정식의 최적해를 향하는 그래디언트 $\pi^*$를 유도했습니다.
+- 사후 학습을 위한 별도의 보상 모델을 필요로 하지 않게 하기 위해 은닉 보상 모델을 학습함
+- 프롬프트($x$)에 대한 선호도($y_w$)와 거부($y_l$)된 응답에 대해 직접 학습
 
 $$
 \mathcal{L}_{\mathrm{DPO}}(\theta)
@@ -736,86 +737,86 @@ $$
 |||
 
 ```box
-title: DPO became very popular as it is
+title: "DPO는 그 자체로 매우 인기가 많았음"
 tone: accent
 content: |
-  - Far simpler to implement
-  - Far cheaper to run
-  - Achieves ~80% or more of the final performance
-  - I used it to build models like Zephyr-Beta, Tülu 2/3, Olmo 2/3, etc.
+  - 구현이 훨씬 간단함
+  - 실행 비용이 훨씬 저렴함
+  - 최종 성능의 약 80% 이상을 달성함
+  - Zephyr-Beta, Tülu 2/3, Olmo 2/3 등 모델들을 구축하는 데 사용함
 ```
 
 ---
 
 <!-- valign: center -->
-## How training recipes have evolved
+## 학습 방법은 어떻게 달라졌을까?
 
-| | InstructGPT (2022) | Tülu 3 (2024) | DeepSeek R1 (2025) |
+| | InstructGPT(2022) | Tülu 3 (2024) | DeepSeek R1(2025) |
 |---|---|---|---|
-| **Instruction data** | ~10K | ~1M | 100K+ |
-| **Preference data** | ~100K | ~1M | On-policy |
-| **RL stage** | ~100K prompts | ~10K (RLVR) | N/A |
+| **지시 데이터** | ~10K | ~1M | 100K+ |
+| **선호도 데이터** | ~100K | ~1M | 온-정책 |
+| **강화학습 단계** | 프롬프트 약 10만 개 | ~10K (RLVR) | N/A |
 
-An overall trend is to use far more compute across all the stages, but shifting more to RLVR.
+전체 단계에서 계산량을 훨씬 더 사용하는 추세가 있지만, 그 중 더 많은 부분이 RLVR로 이동하고 있다.
 
 ---
 
 <!-- rows: 60/40 -->
-## The early days: InstructGPT
+## 초기 시기: InstructGPT
 
 ![](assets/rlhf-basic.png)
 
 ===
 
-Early on, RLHF had a well-documented, simple enough approach.
-- **InstructGPT** made the classic three-stage recipe canonical:
-  SFT, reward modeling, then RL against the reward model. *OpenAI even hinted that the original ChatGPT used this!*
-- This became the intellectual template for much of modern post-training.
+초기에는 RLHF가 잘 문서화되었고, 그 방법이 간단했다.
+- **InstructGPT**는 전통적인 3단계 레시피를 표준화했다:
+  SFT, 보상 모델링, 보상 모델을 활용한 강화학습 순으로 진행합니다. *OpenAI는 초기 ChatGPT에도 이 방식을 썼다고 암시했습니다.*
+- 이것은 현대 사후 학습의 핵심 틀이 되었다.
 
 ---
 
 <!-- rows: 50/50 -->
-## From RLHF to post-training
+## RLHF에서 사후 학습으로의 전환
 
 ![](assets/rlhf-complex.png)
 
 ===
 
-What began as an "RLHF" recipe evolved into a complex series of steps to get the final, best model (e.g. Nemotron 4 340B, Llama 3.1).
-- Modern systems keep the same core idea of using multiple optimizers with different strengths and weaknesses, but add more stages, more data, and more filtering.
-- This trend has only continued, and recipes ebb and flow, as tools like RLVR and model merging change the scope of what is doable in different ways.
+"RLHF"가 시작된 것처럼 보였지만, 최종 최적 모델(예: Nemotron 4 340B, Llama 3.1)을 도출하기 위해 복잡한 단계들의 시퀀스로 진화하였다.
+- 현대 시스템은 여러 최적화 기법을 사용하는 핵심 아이디어를 유지하면서, 더 많은 단계, 더 많은 데이터, 더 많은 필터링을 추가하고 있다.
+- 이 추세는 계속되고 있으며, RLVR나 모델 병합과 같은 도구들이 가능하게 하는 작업의 범위를 다르게 확장함에 따라, 레시피는 지속적으로 변화하고 있다.
 
 ---
 
-## From RLHF to "post-training"
+## RLHF에서 "사후 학습"으로의 전환
 
-As time has passed since ChatGPT, the field has gone through multiple distinct phases (roughly):
-1. 2023: Simple SFT for better chatbots and reproducing RLHF fundamentals (Alpaca, Vicuna, etc.)
-2. 2024: DPO dominates open models and training stages expand (Zephyr-beta, Tülu 2, etc.)
-3. 2025: RLVR, complex recipes (Tülu 3, Olmo 3, Nemotron 3, R1, etc.)
-4. 2026: Agentic training, multi-turn RL, etc.
+ChatGPT 이후 시간이 지나며 분야는 여러 개의 구체적인 단계를 거쳤다 (대략적으로):
+1. 2023: 더 나은 채팅 봇을 위한 간단한 SFT와 RLHF의 기본 원리 재현 (Alpaca, Vicuna 등)
+2. 2024: DPO가 공개 모델에서 주도적 위치를 차지하고 학습 단계가 확장됨 (Zephyr-beta, Tülu 2 등)
+3. 2025: RLVR 및 복잡한 레시피 적용 (Tülu 3, Olmo 3, Nemotron  3, R1 등)
+4. 2026: 에이전트 기반 학습, 다차원 RL 등
 
 ---
 
-## From RLHF to "post-training"
+## RLHF에서 "사후 학습"으로의 전환
 
-As time has passed since ChatGPT, the field has gone through multiple distinct phases (roughly):
-1. 2023: Simple SFT for better chatbots and reproducing RLHF fundamentals (Alpaca, Vicuna, etc.)
-2. **2024: DPO dominates open models and training stages expand** (Zephyr-beta, Tülu 2, etc.)
-3. 2025: RLVR, complex recipes (Tülu 3, Olmo 3, Nemotron 3, R1, etc.)
-4. 2026: Agentic training, multi-turn RL, etc.
+ChatGPT 이후 시간이 지나며 분야는 여러 개의 구체적인 단계를 거쳤다 (대략적으로):
+1. 2023: 더 나은 채팅 봇을 위한 간단한 SFT와 RLHF의 기본 원리 재현 (Alpaca, Vicuna 등)
+2. **2024: DPO가 공개 모델에서 주도적 위치를 차지하고 학습 단계가 확장됨** (Zephyr-beta, Tülu 2 등)
+3. 2025: RLVR 및 복잡한 레시피 적용 (Tülu 3, Olmo 3, Nemotron  3, R1 등)
+4. 2026: 에이전트 기반 학습, 다차원 RL 등
 
-Within 2024 the field shifted its focus to post-training, as training stages evolved beyond the InstructGPT-style recipe, DPO proliferated, and largely RLHF was viewed as one tool (that you may not even need).
+2024년 이후 분야는 사후 학습에 초점을 맞추며, 학습 단계가 InstructGPT 스타일의 레시피를 넘어섰고, DPO가 확산되었으며, 대부분의 경우 RLHF는 단순한 도구(필요하지 않을 수도 있다)로 간주되었다.
 
 ---
 
 <!-- columns: 50/50 -->
-## An intuition for post-training
+## 사후 학습에 대한 직관
 <!-- cite-right: zhou2023lima -->
 
-RLHF's reputation was that its contributions are minor on the final language models.
+RLHF의 평가는 최종 언어 모델에서의 기여가 매우 작다는 점이다.
 
-> "A model's knowledge and capabilities are learnt almost entirely during pretraining, while alignment teaches it which subdistribution of formats should be used when interacting with users."
+> "모델의 지식과 능력은 사전 학습 동안 거의 완전히 학습되며, 정렬은 사용자와 상호작용할 때 어떤 서브분포의 형식을 사용해야 하는지를 가르친다."
 
 *LIMA: Less Is More for Alignment* (2023)
 
@@ -826,60 +827,60 @@ RLHF's reputation was that its contributions are minor on the final language mod
 
 
 <!-- columns: 50/50 -->
-## An intuition for post-training
+## 사후 학습에 대한 직관
 <!-- cite-right: zhou2023lima,muennighoff2024olmoe,ai2_olmoe_ios_2025 -->
 
-RLHF's reputation was that its contributions are minor on the final language models.
+RLHF의 평가는 최종 언어 모델에서의 기여가 매우 작다는 점이다.
 
-> "A model's knowledge and capabilities are learnt almost entirely during pretraining, while alignment teaches it which subdistribution of formats should be used when interacting with users."
+> "모델의 지식과 능력은 사전 학습 동안 거의 완전히 학습되며, 정렬은 사용자와 상호작용할 때 어떤 서브분포의 형식을 사용해야 하는지를 가르친다."
 
 *LIMA: Less Is More for Alignment* (2023)
 
 |||
 
-Sometimes this view of alignment (or RLHF) teaching "format" made people think that post-training only made minor changes to the model. This would describe finetuning as "*just style transfer*."
+이러한 정렬(또는 RLHF)의 관점이 '형식'을 가르치는 것으로 보일 때, 사후 학습이 모델에 미미한 변화만을 가져왔다고 생각하게 만들었다. 이는 미세조정을 '*단순한 스타일 전이*'라고 묘사할 수 있다.
 
-The base model trained on trillions of tokens of web text has seen and learned from an extremely broad set of examples.
-The model at this stage contains far more latent capability than early post-training recipes were able to expose.
+웹 텍스트의 수천억 토큰에 기반하여 학습된 기본 모델은 매우 넓은 범위의 예시를 경험하고 배웠다.
+이 단계의 모델은 초기 사후 학습 방식이 노출할 수 있었던 것보다 훨씬 더 깊은 잠재력을 지닌다.
 
-The question is: How does post-training interact with these?
+질문은 다음과 같습니다: 사후 학습이 이러한 요소들과 어떻게 상호작용하는가?
 
 ---
 
 <!-- columns: 50/50 -->
-## An intuition for post-training
+## 사후 학습에 대한 직관
 <!-- cite-right: zhou2023lima,muennighoff2024olmoe,ai2_olmoe_ios_2025 -->
 
-RLHF's reputation was that its contributions are minor on the final language models.
+RLHF의 평가는 최종 언어 모델에서의 기여가 매우 작다는 점이다.
 
-An example, **OLMoE** — same base model family, updated only post-training:
-- [`OLMoE-1B-7B-0924-Instruct`](https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct) (Sep. 2024): **38.44** avg. eval score
-- [`OLMoE-1B-7B-0125-Instruct`](https://huggingface.co/allenai/OLMoE-1B-7B-0125-Instruct) (Jan. 2025): **45.62** avg. eval score
+예시로 **OLMoE** — 동일한 기본 모델 가족을 사용하고 사후 학습만을 통해 업데이트:
+- [`OLMoE-1B-7B-0924-Instruct`](https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct) (2024년 9월): 평균 평가 점수 **38.44**
+- [`OLMoE-1B-7B-0125-Instruct`](https://huggingface.co/allenai/OLMoE-1B-7B-0125-Instruct) (2025년 1월): 평균 평가 점수 **45.62**
 
-Base models determine the *ceiling*. Post-training's job has been to **reach it**.
+기본 모델들은 *최고 성능*을 결정합니다. 사후 학습의 역할은 이를 **달성하는 것**입니다.
 
 ---
 
 <!-- columns: 50/50 -->
-## An intuition for post-training
+## 사후 학습에 대한 직관
 <!-- cite-right: zhou2023lima,vergarabrowne2026operationalising -->
 
-RLHF's reputation was that its contributions are minor on the final language models.
+RLHF의 평가는 최종 언어 모델에서의 기여가 매우 작다는 점이다.
 
-> "A model's knowledge and capabilities are learnt almost entirely during pretraining, while alignment teaches it which subdistribution of formats should be used when interacting with users."
+> "모델의 지식과 능력은 사전 학습 동안 거의 완전히 학습되며, 정렬은 사용자와 상호작용할 때 어떤 서브분포의 형식을 사용해야 하는지를 가르친다."
 
 *LIMA: Less Is More for Alignment* (2023)
 
-> "The superficial alignment hypothesis (SAH) posits that large language models learn most of their knowledge during pre-training, and that post-training merely surfaces this knowledge."
+> "표면 정렬 가설(SAH)은 대규모 언어 모델이 사전 학습 동안 대부분의 지식을 학습하며, 사후 학습은 그 지식을 표면적으로 드러내는 과정이라고 주장한다."
 
-*Operationalising the Superficial Alignment Hypothesis via Task Complexity* (2026)
+*과제 복잡도로 표면적 정렬 가설을 검증하는 방법*(2026년)
 
 |||
 
-The second paper, 3 years later, matches my intuition for post-training.
+두 번째 논문은 3년 후에 나온 것이 내 예상과 일치한다.
 
 ```box
-title: I call this the **Elicitation Theory** of post-training, where we're trying to pull out the most useful knowledge of the model.
+title: "이것을 **사후 학습의 유도 이론**(Elicitation Theory)이라고 한다. 이 이론에서는 모델의 가장 유용한 지식을 도출하려는 접근을 제안한다."
 tone: accent
 ```
 
@@ -888,11 +889,11 @@ tone: accent
 
 <!-- layout: section-break -->
 
-## Beyond elicitation: The scaling RL era of post-training
+## 기존 선호도 수집을 넘어 사후 학습 규모를 키우는 시대로
 
 ---
 
-## OpenAI's seminal scaling plot with o1-preview
+## OpenAI의 대표적인 스케일링 그래프: o1-preview
 
 <!-- img-align: center -->
 <!-- cite-right: openai2024o1 -->
@@ -901,16 +902,16 @@ tone: accent
 
 ---
 
-## o1: Test-time scaling
+## o1: 추론 시 연산량 늘리기
 
 <!-- columns: 2 -->
 <!-- cite-right: openai2024o1 -->
 
-A log-linear relationship between inference compute (number of tokens generated) and downstream performance.
+추론 계산(생성 토큰 수)과 다운스트림 성능 사이에 로그 선형 관계가 존재한다.
 
-- This is a fundamental property of models, unlocked in its popular form with RLVR
-- Can be done in many ways: One long chain of thought (CoT) sequence, multiple agents in parallel, or mixes of the two
-- Improving inference-time scaling changes the slope and offset of the curve
+- 이것은 모델의 기본적인 특성으로, RLVR를 통해 일반화된 형태로 열리게 된다.
+- 다양한 방법으로 수행 가능: 하나의 장기적 사고(CoT) 시퀀스, 병렬 처리를 통한 여러 에이전트, 또는 이 둘의 조합
+- 추론 시간 확장성 향상은 곡선의 그래디언트와 절편을 변화시킨다
 
 |||
 
@@ -918,17 +919,17 @@ A log-linear relationship between inference compute (number of tokens generated)
 
 ---
 
-## o1: Training-time scaling (with reinforcement learning!)
+## o1: 강화학습으로 학습 시 연산량 늘리기
 
 <!-- columns: 2 -->
 <!-- cite-right: openai2024o1 -->
 
-An often underplayed portion of the o1 release (and future reasoning/agentic models).
-- Scaling reinforcement learning compute also has a log-linear return on performance!
-- The core question: Is scaling RL *training* just eliciting more from the base model or actually teaching new abilities?
+o1 릴리스(및 미래의 추론/에이전트 기반 모델)에서 간과된 부분 중 하나
+- 강화학습의 컴퓨팅 자원 확대도 성능에 대해 로그-선형한 수익을 제공한다!
+- 핵심 질문: 스케일링된 강화학습이 기본 모델에서 더 많은 것을 도출하는 것인지, 아니면 실제로 새로운 능력을 교육하는 것인지?
 
-Results in a two-sided scaling landscape for training language models -- both pretraining and post-training.
-The third place of scaling is at inference (no weight updates there).
+언어 모델의 학습에 대한 양쪽 방향 확장 지형을 제공함 — 사전 학습과 사후 학습 모두 포함함.
+세 번째 확장 지점은 추론 단계에 있음(그곳에서는 가중치 업데이트가 이루어지지 않음).
 
 |||
 
@@ -937,7 +938,7 @@ The third place of scaling is at inference (no weight updates there).
 
 ---
 
-## Cursor Composer 1.5: RL scaling
+## Cursor Composer 1.5: 강화학습 기반 스케일링
 
 <!-- img-align: center -->
 <!-- cite-right: cursor2026composer15 -->
@@ -946,7 +947,7 @@ The third place of scaling is at inference (no weight updates there).
 
 ---
 
-## DeepSeek-R1-Zero: RL scaling
+## DeepSeek-R1-Zero: 강화학습 기반 스케일링
 
 <!-- img-align: center -->
 <!-- cite-right: guo2025deepseek -->
@@ -956,14 +957,14 @@ The third place of scaling is at inference (no weight updates there).
 ---
 
 <!-- columns: 30/70 -->
-## Olmo 3.1: extending the RL run
+## Olmo 3.1: 강화학습 규모 키우기
 
 <!-- cite-right: teamolmo2025olmo3 -->
 
-One of the few "fully open" large-scale RL runs to date.
-- Training a general, 32B reasoning model.
-- Full RL training took about **28 days on 224 GPUs**.
-- Improvements in performance were very consistent across the run, in fact they were still going up when we had to stop it!
+현재까지 최소한의 "전체 개방형" 대규모 강화학습 실험 중 하나.
+- 일반적인 32B 추론 모델을 학습함.
+- 전체 강화학습은 **224개 GPU**에서 약 28일 동안 진행됨.
+- 성능 향상은 전체 학습 과정 동안 매우 일관되며, 중단할 때까지 계속 증가하고 있었음!
 
 |||
 
@@ -971,55 +972,55 @@ One of the few "fully open" large-scale RL runs to date.
 
 ---
 
-## Where this leaves us
+## 여기서 무엇을 배울 수 있을까?
 
-Post-training and RLHF are changing faster than maybe ever before.
-- Language models are becoming "tool-use native" and are now about tools, harnesses (how you tell the model to use said tools), and much more than just weights
-- RLHF and human preferences haven't gone away, but are evolving far more slowly and out of the central gaze of the industry
-- Building language models and doing research is changing rapidly with coding agents
+사후 학습과 강화학습(RLHF)이 지금까지보다 더 빠르게 변화하고 있다.
+- 이제 언어 모델은 처음부터 도구 사용을 염두에 두고 개발합니다. 가중치뿐 아니라 도구와 하네스(모델에 도구 사용법을 알려 주는 방식)도 중요합니다.
+- RLHF와 인간 선호도는 사라지지 않았지만, 산업 중심에서 더 느리게 진화하고 있다.
+- 언어 모델 개발과 연구는 코딩 에이전트의 도입으로 빠르게 변화하고 있다.
 
 ---
 
 <!-- rows: 50/50 -->
-## This talk is ~lecture 1 of a larger course
+## 이 발표는 전체 강좌의 첫 강의에 해당합니다
 
 <!-- row-columns: 34/33/33 -->
 
 ```box
-title: Introductions (this talk)
+title: "소개 (이 발표)"
 tone: accent
 compact: true
 content: |
-  1. Introduction
-  2. Key Related Works
-  3. Training Overview
+  1. 서론
+  2. 관련 연구 개요
+  3. 학습 개요
 ```
 
 |||
 
 ```box
-title: Core Training Pipeline
+title: "핵심 학습 파이프라인"
 tone: muted
 compact: true
 content: |
-  4. Instruction Tuning
-  5. Reward Models
-  6. Reinforcement Learning
-  7. Reasoning
-  8. Direct Alignment
-  9. Rejection Sampling
+  4. 지시 미세조정
+  5. 보상 모델
+  6. 강화학습
+  7. 추론
+  8. 직접 정렬
+  9. 거부 샘플링
 ```
 
 |||
 
 ```box
-title: Data & Preferences
+title: "데이터 및 선호도"
 tone: muted
 compact: true
 content: |
-  10. What are Preferences
-  11. Preference Data
-  12. Synthetic Data & CAI
+  10. 선호도란 무엇인가요?
+  11. 선호도 데이터
+  12. 합성 데이터 및 CAI
 ```
 
 ===
@@ -1027,43 +1028,43 @@ content: |
 <!-- row-columns: 34/33/33 -->
 
 ```box
-title: Practical Considerations
+title: "실제 적용 고려사항"
 tone: muted
 compact: true
 content: |
-  13. Tool Use
-  14. Over-optimization
-  15. Regularization
-  16. Evaluation
-  17. Product & Character
+  13. 도구 사용
+  14. 과최적화
+  15. 정규화
+  16. 평가
+  17. 제품 및 캐릭터
 ```
 
 |||
 
 ```box
-title: Appendices
+title: "부록"
 tone: surface
 compact: true
 content: |
-  - A. Definitions
-  - B. Style & Information
-  - C. Practical Issues
+  - A. 정의
+  - B. 스타일 및 정보
+  - C. 실무 문제
 ```
 
 |||
 
-Full lecture slides coming to [rlhfbook.com/course](https://rlhfbook.com/course) and YouTube @natolambert!
+전체 강의 슬라이드는 [rlhfbook.com/course](https://rlhfbook.com/course)과 유튜브 @natolambert에서 공개할 예정입니다.
 
 ---
 
 <!-- rows: 85/15 -->
-## Thank you
+## 감사합니다
 
-Sorry I could not make it in person!
+인간이 직접 참석하지 못한 것에 대해 죄송합니다!
 
-Contact: nathan@natolambert.com
+연락처: nathan@natolambert.com
 
-Newsletter: [interconnects.ai](https://www.interconnects.ai/)
+뉴스레터: [interconnects.ai](https://www.interconnects.ai/)
 
 **rlhfbook.com**
 

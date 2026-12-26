@@ -1,14 +1,15 @@
 ---
-title: "Lecture 2: IFT, Reward Models, & Rejection Sampling"
+lang: ko
+title: "강의 2. 지시 미세조정, 보상 모델, 거부 샘플링"
 author: "Nathan Lambert"
 fonts:
-  heading: "Rubik"
-  body: "Poppins"
+  heading: "Noto Sans KR"
+  body: "Noto Sans KR"
 bibliography: refs.bib
 figure_captions: true
 footer:
   left: "rlhfbook.com/course"
-  center: "Lecture 2"
+  center: "강의 2"
   right: "Lambert {n}/{N}"
 custom_css: |
   .slide--section-break { background: #F28482; }
@@ -24,7 +25,7 @@ custom_css: |
 <!-- layout: title-sidebar -->
 <!-- valign: bottom -->
 
-# Lecture 2: IFT, Reward Models, & Rejection Sampling
+# 강의 2. 지시 미세조정, 보상 모델, 거부 샘플링
 
 <div class="colloquium-title-eyebrow">rlhfbook.com</div>
 
@@ -32,50 +33,50 @@ custom_css: |
 <p class="colloquium-title-name">Nathan Lambert</p>
 </div>
 
-<p class="colloquium-title-note">Post-training course. Chapters 4, 5 & 9 </p>
+<p class="colloquium-title-note">사후 학습 강의(4장, 5장, 9장) </p>
 
 ---
 
 <!-- rows: 50/50 -->
-## Lecture 2: IFT, reward models, & rejection sampling
+## 강의 2: IFT, 보상 모델, 그리고 거부 샘플링
 
 <!-- row-columns: 32/36/32 -->
 
 ```box
-title: Overview
+title: "요약"
 tone: muted
 compact: true
 content: |
-  1. Introduction
-  2. Key related works
-  3. Training overview
+  1. 서론
+  2. 관련 연구 개요
+  3. 학습 개요
 ```
 
 |||
 
 ```box
-title: Core training pipeline
+title: "핵심 학습 파이프라인"
 tone: accent
 compact: true
 content: |
-  4. **Instruction tuning**
-  5. **Reward models**
-  6. Reinforcement learning
-  7. Reasoning
-  8. Direct alignment
-  9. **Rejection sampling**
+  4. **지시 미세조정**
+  5. **보상 모델**
+  6. 강화학습
+  7. 추론
+  8. 직접 정렬
+  9. **거부 샘플링**
 ```
 
 |||
 
 ```box
-title: Data & preferences
+title: "데이터 및 선호도"
 tone: muted
 compact: true
 content: |
-  10. What are preferences
-  11. Preference data
-  12. Synthetic data & CAI
+  10. 선호도란 무엇인가
+  11. 선호도 데이터
+  12. 합성 데이터 및 CAI
 ```
 
 ===
@@ -83,123 +84,123 @@ content: |
 <!-- row-columns: 32/36/32 -->
 
 ```box
-title: Practical considerations
+title: "실제 고려사항"
 tone: muted
 compact: true
 content: |
-  13. Tool use
-  14. Over-optimization
-  15. Regularization
-  16. Evaluation
-  17. Product & character
+  13. 도구 사용
+  14. 과최적화
+  15. 정규화
+  16. 평가
+  17. 제품 및 캐릭터
 ```
 
 |||
 
 ```box
-title: Appendices
+title: "부록"
 tone: surface
 compact: true
 content: |
-  - A. Definitions
-  - B. Style & information
-  - C. Practical issues
+  - A. 정의
+  - B. 스타일 및 정보
+  - C. 실무 문제
 ```
 
 |||
 
 ```box
-title: Course home
+title: "코스 홈"
 tone: surface
 compact: true
 content: |
   - [rlhfbook.com](https://rlhfbook.com)
-  - [GitHub repo](https://github.com/natolambert/rlhf-book)
+  - [GitHub 저장소](https://github.com/natolambert/rlhf-book)
 ```
 
 ---
 
-## Why these three chapters together?
+## 이 세 장이 함께 배치된 이유는?
 
-These chapters are the simpler tools for getting started in RLHF & post-training.
-The core lectures will be on RL, but we need to build foundations first.
+이 장들은 RLHF 및 사후 학습에 처음 시작할 때 사용하는 더 간단한 도구입니다.
+핵심 강의는 강화학습에 집중하지만, 먼저 기반을 다져야 합니다.
 
 ---
 
-## Why these three chapters together?
+## 이 세 장이 함께 배치된 이유는?
 
-These chapters are the simpler tools for getting started in RLHF & post-training.
-The core lectures will be on RL, but we need to build foundations first.
+이 장들은 RLHF 및 사후 학습에 처음 시작할 때 사용하는 더 간단한 도구입니다.
+핵심 강의는 강화학습에 집중하지만, 먼저 기반을 다져야 합니다.
 
-Plus, these chapters form a natural pipeline — **the simplest complete path from a pretrained model to a preference-tuned one (with a reward model)**.
-A natural step before full RLHF:
+또한, 이 장들은 자연스러운 파이프라인을 형성합니다 — **사전 학습 모델에서 선호도 조정된 모델(보상 모델을 사용)으로의 가장 간단한 완전한 경로**입니다.
+본격적인 RLHF에 앞서 거치기 좋은 단계
 
-1. **Instruction tuning** teaches the model to follow instructions (the format)
-2. **Reward models** learn to score quality from human preferences (the signal)
-3. **Rejection sampling** uses those scores to curate better training data (the optimization, which will be replaced with RL)
+1. **지시 미세조정**은 모델이 지시사항(형식)을 따르도록 만드는 과정
+2. **보상 모델**은 인간의 선호도로부터 응답의 질을 점수화하는 과정
+3. **거부 샘플링**은 그 점수를 이용해 더 좋은 학습 데이터를 선별하는 과정(최적화, 이 후 강화학습으로 대체됨)
 
 ---
 
 
 <!-- layout: section-break -->
 
-## Part 1: Instruction tuning
+## 1부: 지시 미세조정
 
 ---
 
 <!-- rows: 55/45 -->
-## Where does instruction tuning fit?
+## 지시 미세조정이 어디에 위치하는가?
 
-Instruction fine-tuning (IFT), also called supervised fine-tuning (SFT), is the first post-training step.
+지시 미세조정(IFT)도 초반 사후 학습 단계로 알려진 초과 학습(SFT)과 동일
 
-- Takes a pretrained model that predicts next tokens
-- Teaches it to **follow instructions** in a conversational format
-- The foundation for all downstream preference tuning (and other methods, e.g. RL-focused recipes for math/code)
+- 사전 학습된 모델이 다음 토큰을 예측하는 방식을 사용
+- **지시를 따르는 것**을 대화 형식으로 가르친다
+- 모든 다운스트림 선호도 조정(또는 다른 방법, 예: 수학/코드에 초점을 맞춘 강화학습 레시피)의 기반이다
 
 ===
 
-![The RLHF pipeline — instruction tuning is step 1.](assets/rlhf-basic.png)
+![RLHF의 첫 단계는 지시 미세조정입니다.](assets/rlhf-basic.png)
 
 ---
 
-## What does instruction tuning do?
+## 지시 미세조정은 무엇을 하는가?
 
-Instruction tuning is extremely powerful! At the time of writing:
-- Countless specialized models are created and have strong impact only with IFT/SFT
-- Can work with as little as 1-10K high-quality samples in your domain
-- Can be scaled to millions of prompts, often still showing strong gains (e.g. OpenThoughts3 [@guha2025openthoughts])
-- Can be ignored and looked down upon because it is not flashy, but all post-training should begin by seeing how far IFT can go!
-
----
-
-## Two lines of work converged
-
-Instruction tuning emerged from two parallel research threads:
-
-1. **Unified text-to-text frameworks**: T5 [@raffel2020exploring] showed that framing every NLP task as "text in, text out" worked surprisingly well
-2. **Scaling + instruction following**: FLAN [@wei2021finetuned], T0 [@sanh2021multitask], and Natural Instructions [@mishra2021cross] showed that training on diverse tasks with explicit instructions improved zero-shot generalization
+지시 미세조정은 매우 강력하다! 작성 시점 기준으로:
+- 수많은 전문 모델이 IFT/SFT와 함께 생성되어 그 영향력을 크게 발휘한다
+- 해당 분야의 고품질 표본이 1천~1만 개만 있어도 효과를 볼 수 있습니다.
+- 수백만 개의 프롬프트에 확장 가능하며, 여전히 강한 성과를 보임 (예: OpenThoughts3 [@guha2025openthoughts])
+- 눈에 띄지 않아서 무시되거나 경시될 수 있으나, 모든 사후 학습은 IFT가 얼마나 나아갈 수 있는지를 먼저 확인하는 데 시작되어야 함!
 
 ---
 
-## Two lines of work converged
+## 두 가지 연구 방향이 합쳐졌다
 
-Instruction tuning emerged from two parallel research threads:
+지시 미세조정은 두 개의 병렬 연구 트렌드에서 비롯됨:
 
-1. **Unified text-to-text frameworks**: T5 [@raffel2020exploring] showed that framing every NLP task as "text in, text out" worked surprisingly well
-2. **Scaling + instruction following**: FLAN [@wei2021finetuned], T0 [@sanh2021multitask], and Natural Instructions [@mishra2021cross] showed that training on diverse tasks with explicit instructions improved zero-shot generalization
-
-**SFT took off after ChatGPT**: Alpaca [@alpaca], OpenAssistant [@kopf2023openassistant], Tulu [@wang2023camelsgo], and many others helped turn instruction tuning into a broadly reproducible open recipe
+1. **통합 텍스트-테크스트 프레임워크**: T5 [@raffel2020exploring]는 모든 NLP 작업을 "텍스트 입력, 텍스트 출력"으로 정의함으로써 놀라운 성과를 보임
+2. **규모 확장과 지시 따르기**: FLAN [@wei2021finetuned], T0 [@sanh2021multitask], Natural Instructions [@mishra2021cross]는 명시적인 지시와 함께 다양한 과제를 학습하면 제로샷 일반화 성능이 높아진다는 점을 보여 줬습니다.
 
 ---
 
-## Chat templates: The structure of instruction tuning
+## 두 가지 연구 방향이 합쳐졌다
 
-The model needs a structured format to manage **who is speaking** and **what to generate**.
-Early chat templates defined three roles:
+지시 미세조정은 두 개의 병렬 연구 트렌드에서 비롯됨:
 
-- **System**: background instructions (persona, constraints)
-- **User**: the human's messages
-- **Assistant**: the model's responses
+1. **통합 텍스트-테크스트 프레임워크**: T5 [@raffel2020exploring]는 모든 NLP 작업을 "텍스트 입력, 텍스트 출력"으로 정의함으로써 놀라운 성과를 보임
+2. **규모 확장과 지시 따르기**: FLAN [@wei2021finetuned], T0 [@sanh2021multitask], Natural Instructions [@mishra2021cross]는 명시적인 지시와 함께 다양한 과제를 학습하면 제로샷 일반화 성능이 높아진다는 점을 보여 줬습니다.
+
+**SFT는 ChatGPT 이후에 시작됨**: Alpaca [@alpaca], OpenAssistant [@kopf2023openassistant], Tulu [@wang2023camelsgo] 및 기타 여러 모델들이 지시 미세조정을 일반적인 오픈 리시피로 확산시켰다
+
+---
+
+## 채팅 템플릿: 지시 미세조정의 구조
+
+모델은 **누가 말하고 있는지**와 **무엇을 생성해야 하는지**를 관리하기 위한 구조화된 형식이 필요하다.
+이전 채팅 템플릿은 세 가지 역할을 정의했다:
+
+- **시스템**: 배경 지시사항 (인사, 제약)
+- **사용자**: 인간의 메시지
+- **보조자**: 모델의 응답
 
 ```
 <|im_start|>system
@@ -209,16 +210,16 @@ How many helicopters can a human eat in one sitting?<|im_end|>
 <|im_start|>assistant
 ```
 
-The model generates until it produces an end-of-text token (in this case, it is `<|im_end|>`).
+모델은 종료 텍스트 토큰(이 경우 `<|im_end|>`)을 생성할 때까지 생성합니다.
 
 ---
 
 <!-- columns: 48/52 -->
-## A conversation gets rendered into template text
+## 대화는 템플릿 텍스트로 변환된다
 
-**Conversation object:**
+**대화 객체:**
 
-How most post-training data is stored (model-agnostic):
+사후 학습 데이터가 일반적으로 어떻게 저장되는가 (모델 무관):
 ```python
 messages = [
     {
@@ -234,9 +235,9 @@ messages = [
 
 |||
 
-**Rendered chat template text:**
+**렌더링된 채팅 템플릿 텍스트:**
 
-What the data looks like to a model (tokenizer-specific):
+모델이 데이터를 어떻게 보는지 (토크라이저에 따라 다름):
 ```text
 <|im_start|>system
 You are a friendly chatbot who always responds in the style of a pirate<|im_end|>
@@ -245,14 +246,14 @@ How many helicopters can a human eat in one sitting?<|im_end|>
 <|im_start|>assistant
 ```
 
-`tokenizer.apply_chat_template(messages)` performs this conversion before tokenization.
+`tokenizer.apply_chat_template(messages)`는 토크나이제이션 전에 이 변환을 수행합니다.
 
 ---
 
 <!-- columns: 48/52 -->
-## The same example, visualized
+## 같은 예시를 그림으로 살펴보기
 
-What the model sees:
+모델이 보는 내용:
 ```text
 <|im_start|>system
 You are a friendly chatbot who always
@@ -265,7 +266,7 @@ in one sitting?<|im_end|>
 
 |||
 
-What the user sees:
+사용자가 보는 내용:
 ```conversation
 size: 0.9
 messages:
@@ -279,10 +280,10 @@ messages:
 
 ---
 
-## Chat templates under the hood: Jinja code
+## 채팅 템플릿의 내부 구조: Jinja 코드
 
-Chat templates are implemented as **Jinja code snippets** stored in the tokenizer config.
-This is the raw code that converts a list of Python dicts into the token sequence the model sees:
+채팅 템플릿은 **Jinja 코드 스니펫** 형태로 토크라이저 설정에 저장됩니다.
+모델이 보는 토크 시퀀스로 Python 딕셔너리 리스트를 변환하는 원시 코드:
 
 ```jinja
 {{ bos_token }}
@@ -295,30 +296,30 @@ This is the raw code that converts a list of Python dicts into the token sequenc
 {% endif %}
 ```
 
-The full template also enforces role alternation (`user`/`assistant`/`user`/...) and handles the optional `system` message.
-Applied in code via `tokenizer.apply_chat_template(messages)`.
-For example, see [`Olmo-3-7B-Instruct`'s](https://huggingface.co/allenai/Olmo-3-7B-Instruct/blob/main/chat_template.jinja).
+전체 템플릿은 역할 교대(`user`/`assistant`/`user`/...)를 강제하고 선택적 `system` 메시지를 처리합니다.
+`tokenizer.apply_chat_template(messages)`을 통해 코드에서 적용됨.
+예를 들어, [`Olmo-3-7B-Instruct`'s](https://huggingface.co/allenai/Olmo-3-7B-Instruct/blob/main/chat_template.jinja) 참조.
 
 ---
 
-## The pain of Jinja chat templates
+## Jinja 기반 채팅 템플릿의 문제점
 
-oof.
-
----
-
-## The pain of Jinja chat templates
-
-There are many ways that working with chat templates is difficult.
-- Not easily human-interpretable
-- Minor issues, or mismatch to the tokenizer can break training
-- Increasing in complexity with reasoning models and tool-use
+복잡하죠?
 
 ---
 
-## Chat templates vary across models
+## Jinja 기반 채팅 템플릿의 문제점
 
-Different model families use different special tokens, but the structure is the same.
+대화 템플릿을 다루는 데는 다양한 어려움이 있음.
+- 인간이 쉽게 해석하기 어려움.
+- 작은 문제나 토크나이저와의 불일치로는 학습이 깨질 수 있음.
+- 추론 모델과 도구 사용에 따라 복잡성이 증가함.
+
+---
+
+## 챗 템플릿은 모델마다 다름
+
+다른 모델 가족은 다른 특수 토큰을 사용하지만 구조는 동일하다.
 
 **Zephyr [@tunstall2023zephyr]:**
 
@@ -340,13 +341,13 @@ I'm just a computer program, so I don't have feelings, but I'm
 functioning as expected. How can I assist you today?<|endoftext|>
 ```
 
-These are applied via Jinja templates stored in the tokenizer config (`apply_chat_template`).
+이들은 토크이저 구성에 저장된 Jinja 템플릿을 통해 적용된다 (`apply_chat_template`).
 
 ---
 
-## Multi-turn conversations
+## 여러 차례 주고받는 대화
 
-Conversations extend naturally by alternating roles:
+대화는 역할을 교체하면서 자연스럽게 확장된다.
 
 ```text
 <|im_start|>system
@@ -360,17 +361,17 @@ Are you sure about that?<|im_end|>
 <|im_start|>assistant
 ```
 
-The entire history is packed into one token sequence — the model sees all prior turns as context when generating.
+전체 이력은 하나의 토큰 시퀀스로 압축되어 — 모델은 응답 생성 시 이전 턴들을 맥락으로 볼 수 있다.
 
 ---
 
-## An alternative: OpenAI's Harmony format
+## 또 다른 예: OpenAI의 Harmony 형식
 
-OpenAI released [**Harmony**](https://github.com/openai/harmony) alongside [gpt-oss](https://openai.com/index/introducing-gpt-oss/), replacing Jinja with a Rust-based renderer that separates output into **channels**:
+OpenAI는 [**Harmony**](https://github.com/openai/harmony)과 함께 [gpt-oss](https://openai.com/index/introducing-gpt-oss/)을 발표하며, Jinja를 Rust 기반 렌더러로 대체하여 출력을 **채널**로 나눈다:
 
-- `analysis` — internal reasoning / chain-of-thought (hidden from user)
-- `commentary` — tool calls go here
-- `final` — user-facing response
+- `analysis` — 내부 추론 / 사고 연쇄(사용자에게 숨김)
+- `commentary` — 도구 호출이 여기에 들어감
+- `final` — 사용자에게 노출되는 응답
 
 ```text
 <|start|>assistant<|channel|>analysis<|message|>I need to check the weather...<|end|>
@@ -379,194 +380,194 @@ OpenAI released [**Harmony**](https://github.com/openai/harmony) alongside [gpt-
 <|start|>assistant<|channel|>final<|message|>It's 65°F and sunny in SF.<|return|>
 ```
 
-Why? Jinja can't cleanly handle tool calls (`tojson` escaping, ambiguous boundaries). Harmony moves the complexity into a dedicated library (`openai-harmony` on PyPI) instead of a template string.
+Jinja로는 도구 호출을 깔끔하게 처리하기 어렵습니다(`tojson` 이스케이프 처리, 모호한 경계). Harmony는 이런 복잡한 처리를 템플릿 문자열에서 전용 라이브러리(PyPI의 `openai-harmony`)로 옮깁니다.
 
 ---
 
-## Harmony Python example
+## Harmony의 파이썬 예제
 
 ```python
 from openai_harmony import (Role, Message, Conversation,
     SystemContent, load_harmony_encoding, HarmonyEncodingName)
 
-# Build messages
+# 메시지 생성
 system = Message.from_role_and_content(Role.SYSTEM, SystemContent.new())
 user = Message.from_role_and_content(Role.USER, "What is 2 + 2?")
 
-# Assemble a conversation
+# 대화를 구성합니다
 convo = Conversation.from_messages([system, user])
 
-# Render to tokens using the OSS encoding
+# OSS 인코딩을 사용하여 토큰으로 변환합니다
 enc = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 tokens = enc.render_conversation_for_completion(convo, Role.ASSISTANT)
 
-# Decode back to text
+# 텍스트로 다시 디코드합니다
 print(enc.decode_utf8(tokens))
 ```
 
-The same `render_conversation_for_completion` / `render_conversation_for_training` split replaces `add_generation_prompt` from Jinja templates.
+같은 `render_conversation_for_completion` / `render_conversation_for_training` 분할이 Jinja 템플릿에서 `add_generation_prompt`를 대체합니다
 
 ---
 
-## What does the model actually learn?
+## 모델이 실제로 무엇을 배우는가?
 
 <!-- cite-right: ouyang2022training -->
 
-**Prompt masking**: during IFT, the model only learns to predict **assistant responses**, not user messages.
+**프롬프트 마스킹**: 지시 미세조정에서는 사용자 메시지를 제외하고 **어시스턴트 응답**만 예측하도록 학습합니다.
 
-- System and user tokens (usually) are masked from the loss
-- Only assistant completion tokens contribute to gradient updates
-- The model learns *how to respond*, not *how to ask*
+- 시스템 및 사용자 토큰(보통)은 손실에서 마스킹됩니다
+- 어시스턴트 응답 토큰만 그래디언트 업데이트에 기여합니다.
+- 모델은 *응답하는 방법*을 배우고, *질문하는 방법*을 배우지 않는다
 
-For multi-turn conversations, two strategies:
+다중 턴 대화에 대한 두 가지 전략:
 
-1. **Final-turn only**: mask everything except the last assistant response
-2. **All assistant turns**: mask only user/system tokens, train on every assistant response
+1. **최종 턴만**: 마지막 어시스턴트 응답 외 모든 내용을 마스킹
+2. **모든 어시스턴트 턴**: 사용자/시스템 토큰만 마스킹하고, 모든 어시스턴트 응답에 대해 학습
 
 ---
 
-## Best practices for instruction tuning
+## 지시 미세조정 최적화 방법
 
 <!-- cite-right: zhou2023lima, lambert2024t -->
 
-**Data quality matters more than quantity:**
+**데이터의 질이 양보다 더 중요하다:**
 
-- High-quality completions are critical — prompts are masked anyway, so the model learns from responses
-- ~1M prompts is sufficient for excellent RLHF-ready models
-  - Further scaling helps, but with diminishing returns
-  - SFT prompt quantity has *decreased* a bit with reasoning models. Open research problem
-- Best prompts match the downstream task distribution
+- 고품질 응답이 핵심이다 — 프롬프트는 이미 마스킹되기 때문에 모델은 응답에서 배운다
+- ~1M 프롬프트는 훌륭한 RLHF 대비 모델을 위한 충분한 양이다
+  - 더 큰 규모의 확장이 도움이 되지만, 수익은 점점 줄어든다
+  - 추론 모델에서는 SFT 프롬프트 수가 약간 줄어들었다. 개방형 연구 문제
+- 가장 좋은 프롬프트는 다운스트림 태스크 분포와 일치해야 한다
 
 ---
 
-## Best practices for instruction tuning
+## 지시 미세조정 최적화 방법
 
 <!-- cite-right: zhou2023lima, lambert2024t -->
 
-**Data quality matters more than quantity:**
+**데이터의 질이 양보다 더 중요하다:**
 
-- High-quality completions are critical — prompts are masked anyway, so the model learns from responses
-- ~1M prompts is sufficient for excellent RLHF-ready models
-  - Further scaling helps, but with diminishing returns
-  - SFT prompt quantity has *decreased* a bit with reasoning models. Open research problem
-- Best prompts match the downstream task distribution
+- 고품질 응답이 핵심이다 — 프롬프트는 이미 마스킹되기 때문에 모델은 응답에서 배운다
+- ~1M 프롬프트는 훌륭한 RLHF 대비 모델을 위한 충분한 양이다
+  - 더 큰 규모의 확장이 도움이 되지만, 수익은 점점 줄어든다
+  - 추론 모델에서는 SFT 프롬프트 수가 약간 줄어들었다. 개방형 연구 문제
+- 가장 좋은 프롬프트는 다운스트림 태스크 분포와 일치해야 한다
 
-**Training details differ from pretraining:**
+**학습 세부사항은 사전 학습과 다름:**
 
-- **Batch size**: much smaller (e.g. 256 vs. 1024–2048 sequences in pretraining)
-- **Learning rate**: 1-2 orders of magnitude lower (e.g. $1 \times 10^{-5}$ vs. $3 \times 10^{-4}$), prevent overfitting in narrower data distribution
-- **Loss function**: same cross-entropy, but only on unmasked (assistant) tokens
-
----
-
-## Data scaling for IFT
-
-The amount of instruction data needed has evolved rapidly:
-
-- **Early post-ChatGPT**: ~10K high-quality, human-generated samples could be state-of-the-art [@ouyang2022training; @no_robots]
-- **Current practice**: large-scale synthetic datasets work best, but quality filtering is essential
-
-Scaling the prompts quickly enabled more performance. Now, reasoning models are using more compute and tokens to train via more tokens per prompt in SFT (and longer context lengths).
+- **배치 크기**: 훨씬 작음 (예: 256 vs. 사전 학습 시 1024–2048 시퀀스)
+- **학습률**: 1~2 순서의 수준이 낮음 (예: $1 \times 10^{-5}$ vs. $3 \times 10^{-4}$), 더 좁은 데이터 분포에서 과적합 방지
+- **손실 함수**: 동일한 교차 엔트로피지만, 마스킹되지 않은 (어시스턴트) 토큰에만 적용
 
 ---
 
-## Data scaling for IFT
+## IFT 데이터 확장
 
-The amount of instruction data needed has evolved rapidly:
+지시 데이터의 양은 빠르게 변화하고 있다:
 
-- **Early post-ChatGPT**: ~10K high-quality, human-generated samples could be state-of-the-art [@ouyang2022training; @no_robots]
-- **Current practice**: large-scale synthetic datasets work best, but quality filtering is essential
+- **이전의 ChatGPT 이후**: ~10K 개의 고품질, 인간이 생성한 샘플만으로도 최첨단 성능을 달성할 수 있었다 [@ouyang2022training; @no_robots]
+- **현재의 실천 방식**: 대규모 합성 데이터셋이 가장 효과적이지만, 품질 필터링은 필수적이다
 
-Scaling the prompts quickly enabled more performance. Now, reasoning models are using more compute and tokens to train via more tokens per prompt in SFT (and longer context lengths).
+프롬프트를 빠르게 확장함으로써 성능 향상이 가능해졌으며, 현재는 추론 모델이 SFT(지시 기반 학습)에서 더 많은 토큰을 사용하고, 더 긴 컨텍스트 길이를 통해 더 많은 토큰을 프롬프트에 포함시켜 학습하고 있다
 
-Tülu 3 [@lambert2024t] creates a state-of-the-art SFT dataset which was about 300M tokens.
+---
 
-About a year later, Olmo 3's [@teamolmo2025olmo3] state-of-the-art *reasoning* SFT dataset was about 20B tokens. Other work has scaled this over 10X and fundamental limits (and interaction with RL) is unknown.
+## IFT 데이터 확장
+
+지시 데이터의 양은 빠르게 변화하고 있다:
+
+- **이전의 ChatGPT 이후**: ~10K 개의 고품질, 인간이 생성한 샘플만으로도 최첨단 성능을 달성할 수 있었다 [@ouyang2022training; @no_robots]
+- **현재의 실천 방식**: 대규모 합성 데이터셋이 가장 효과적이지만, 품질 필터링은 필수적이다
+
+프롬프트를 빠르게 확장함으로써 성능 향상이 가능해졌으며, 현재는 추론 모델이 SFT(지시 기반 학습)에서 더 많은 토큰을 사용하고, 더 긴 컨텍스트 길이를 통해 더 많은 토큰을 프롬프트에 포함시켜 학습하고 있다
+
+Tülu 3 [@lambert2024t]은 약 3억 토큰 규모의 최첨단 SFT 데이터셋을 생성한다
+
+약 1년 뒤 Olmo 3 [@teamolmo2025olmo3]의 *추론* SFT 데이터셋은 약 200억 토큰에 이르렀습니다. 다른 연구에서는 이보다 10배 이상 규모를 키웠습니다. 근본적인 한계와 강화학습과의 상호작용은 아직 밝혀지지 않았습니다.
 
 ---
 
 
-## Ingredients for post-training: Prompts
+## 사후 학습의 구성 요소: 프롬프트
 
-Successful post-training starts with **meaningful evaluations** for targeted skills and **prompts of representative queries** for those skills.
+성공적인 사후 학습은 타겟 기술에 대한 **의미 있는 평가**와 그 기술에 대한 **대표적인 쿼리 프롬프트**를 시작으로 한다.
 
-All post-training stages require prompts in distribution of tasks. Example prompt budgets from [@lambert2024t]:
+모든 사후 학습 단계는 작업 분포에 맞는 프롬프트를 요구한다. 예시 프롬프트 예산은 [@lambert2024t]:
 
-- **Supervised fine-tuning**: ~1 million prompts
-- **Preference fine-tuning**: ~1 million (partial overlap with SFT can be useful)
-- **Reinforcement fine-tuning**: ~10-100 thousand (data less available)
+- **지도 미세조정**: 약 100만 프롬프트
+- **선호도 기반 미세조정**: 약 10만 (SFT와의 부분 중복이 유용할 수 있음)
+- **강화학습 기반 미세조정**: 약 1만~10만 (데이터는 상대적으로 적음)
 
-Large variance on these numbers is possible — but the key point is that **prompts are the starting material** for every stage.
-Recent work has of course scaled up various RL training stages :D!
-
----
-
-## Building SFT data: Synthetic completions
-
-**Synthetic data** has become the dominant approach for building SFT datasets -- following [@wang2022self]:
-
-1. Start with $N$ high-quality (often human-written) prompts
-2. Ask a strong LM to create modified versions of these instructions
-3. Generate completions with another (or same) strong LM
-4. Result: easily 10x more training data
-
-**Quality of responses** is the simpler part — strong models (e.g. GPT-4o, Llama 3.1 405B) generate good completions to most instructions.
-
-**Human data** is still needed for out-of-distribution or novel tasks. At the time of recording, this is "knowledge work" tasks like healthcare/law.
+이 수치들에 대한 변동성은 존재할 수 있음 — 그러나 핵심은 **프롬프트가 각 단계의 출발점**임
+최근 연구에서는 다양한 강화학습 단계를 확대 적용하고 있습니다 :D!
 
 ---
 
-## The SFT design process
+## SFT 데이터 구축: 합성 응답
 
-Two repeated and parallelizable tracks:
+**합성 데이터**는 SFT 데이터셋 구축에 주로 사용되고 있음 — 이는 [@wang2022self]:
 
-**Data mixing:**
-- Take existing datasets, combine with current mix, observe performance
-- Substantial effort in trying to **remove** data and maintain performance
-- Start fully with mixing before curation
+1. $N$ 고품질(인간이 작성한 경우가 많음) 프롬프트를 시작점으로 함
+2. 강력한 LM을 사용하여 이러한 지시사항의 수정된 버전을 생성하도록 요청합니다
+3. 다른 (또는 동일한) 강력한 LM을 사용하여 응답을 생성합니다
+4. 결과: 학습 데이터를 쉽게 10배로 늘릴 수 있습니다.
 
-**Data curation:**
-- Identify evaluations where the model is behind
-- Create new targeted data for those skills
-- [Optionally] filter responses based on quality or correctness
+**응답의 품질**은 더 간단한 부분 — 강력한 모델(예: GPT-4o, Llama 3.1 405B)은 대부분의 지시사항에 대해 좋은 응답을 생성합니다
 
-These two tracks iterate: mix what you have, evaluate, curate what's missing, mix again.
+**인간 데이터**는 분포 외 또는 새로운 작업에 대해 여전히 필요합니다. 녹음 당시에는 의료/법률과 같은 '지식 기반' 작업에 적용됩니다
+
+---
+
+## SFT 설계 과정
+
+두 개의 반복 가능하고 병렬화 가능한 경로:
+
+**데이터 혼합:**
+- 기존 데이터셋을 가져와 현재 혼합과 결합하여 성능을 관찰합니다
+- 성능 유지를 위해 데이터를 제거하려는 시도에서 큰 노력이 필요합니다
+- 먼저 모든 데이터를 섞은 다음 선별합니다.
+
+**데이터 정제:**
+- 모델이 뒤처진 평가 사례를 식별합니다
+- 그러한 기술에 맞춰 새로운 타겟 데이터를 생성합니다
+- [선택적으로] 질 또는 정확성 기준에 따라 응답을 필터링합니다
+
+이 두 가지 접근 방식은 반복적으로 작동한다: 현재 보유한 내용을 혼합하고, 평가하여 누락된 부분을 정제한 후 다시 혼합한다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Part 2: Reward models
+## 2부: 보상 모델
 
 ---
 
 <!-- columns: 45/55 -->
-## The role of reward models in RLHF
+## 보상 모델이 RLHF에서 수행하는 역할
 
 <!-- cite-right: christiano2017 -->
 
-In RLHF, the reward model plays the role of the **environment** — it returns a reward signal that tells the policy how well it did.
+RLHF에서 보상 모델은 **환경**의 역할을 한다 — 정책이 수행한 행동에 대한 보상을 반환하여 정책이 성과를 평가하게 한다.
 
-The key difference from standard RL: in RLHF, we get to **control and learn** this reward function from human preferences, rather than having it fixed by the environment.
+기존 강화학습과의 핵심 차이점은, RLHF에서는 인간의 선호도를 기반으로 이 보상 함수를 **제어하고 학습**할 수 있다는 점이다. 환경이 이 함수를 고정해 주는 것이 아니라, 인간의 선호도를 통해 학습한다.
 
-A reward model compresses complex, subjective human judgments into a single scalar score.
+보상 모델은 복잡하고 주관적인 인간의 판단을 단일 스칼라 점수로 압축한다.
 
 |||
 
-![The reward model in RLHF plays the role of the environment's reward signal.](assets/rlhf-overview.png)
+![RLHF에서 보상 모델은 환경의 보상 신호 역할을 한다.](assets/rlhf-overview.png)
 
 ---
 
 <!-- cite-right: sutton2018reinforcement -->
 <!-- columns: 65/35 -->
 
-## Recall: Classical reinforcement learning
+## 복습: 전통적인 강화학습
 
-A reinforcement learning problem is often written as a **Markov Decision Process (MDP)**:
-- state space $\mathcal{S}$, action space $\mathcal{A}$
-- transition dynamics $P(s_{t+1}\mid s_t, a_t)$
-- reward function $r(s_t, a_t)$ and discount $\gamma$
-- optimize cumulative return over a trajectory
+강화학습 문제는 일반적으로 **마르코프 결정 과정(MDP)** 으로 표현됨:
+- 상태 공간 $\mathcal{S}$, 행동 공간 $\mathcal{A}$
+- 전이 동역학 $P(s_{t+1}\mid s_t, a_t)$
+- 보상 함수 $r(s_t, a_t)$ 및 할인율 $\gamma$
+- 궤적에 걸친 누적 보상을 최적화합니다
 
 $$\begin{gathered}
 \text{MDP } (\mathcal{S}, \mathcal{A}, P, r, \gamma) \\[6pt]
@@ -581,24 +582,24 @@ J(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_{t=0}^{T} \gamma^t r(s_t, a_t)\r
 
 <!-- columns: 50/50 -->
 <!-- cite-right: christiano2017, ouyang2022training -->
-## Recall: Classical RL vs. RLHF
+## 복습: 전통적인 강화학습과 RLHF 비교
 
 <div class="text-sm">
 
-**Classical RL**
-- Agent takes actions $a_t$ in an environment with states $s_t$
-- Reward is a known function $r(s_t, a_t)$ from the environment per step
-- Optimize cumulative return over a trajectory (total steps $T$)
+**전통적인 강화학습**
+- 에이전트는 환경 내에서 상태 $s_t$에 대한 행동 $a_t$을 취함
+- 보상은 단계당 환경에서 알려진 함수 $r(s_t, a_t)$로 제공됨
+- 궤적(전체 스텝 수 $T$)에 대한 누적 수익 최적화
 
 $$J(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_{t=0}^{T} \gamma^t r(s_t, a_t)\right]$$
 
 <div class="colloquium-spacer-md"></div>
 
 **RLHF**
-- No environment — prompts sampled from a dataset
-- Reward is **learned** from human preferences (a proxy)
-- **Response-level** reward (bandit-style, not per-token)
-- Regularized with **KL penalty** to stay close to the base model
+- 환경 없음 — 프롬프트는 데이터셋에서 샘플링
+- 사람의 선호도를 바탕으로 보상을 **학습**합니다(대리 지표).
+- **응답 수준** 보상 (밴드이형, 토큰 단위가 아님)
+- **KL 페널티**를 정규화하여 기본 모델에 가까이 유지
 
 $$J(\pi) = \mathbb{E}\left[ r_\theta(x, y) \right] - \beta \, D_{\text{KL}}\!\left(\pi \| \pi_{\text{ref}}\right)$$
 
@@ -611,9 +612,9 @@ $$J(\pi) = \mathbb{E}\left[ r_\theta(x, y) \right] - \beta \, D_{\text{KL}}\!\le
 ---
 
 <!-- rows: 30/70 -->
-## Recall: What RLHF comparison data looks like
+## 복습: RLHF 비교 데이터의 형태
 
-A human (or AI) annotator sees two responses to the same prompt and picks the better one — this preference pair becomes training data for the reward model.
+인간(또는 AI) 애너토가 동일한 프롬프트에 대한 두 응답 중 더 좋은 것을 선택 — 이 선호도 쌍은 보상 모델의 학습 데이터가 됨
 
 ===
 
@@ -643,153 +644,153 @@ messages:
 
 ---
 
-## The Bradley-Terry model of preferences
+## 선호도의 브래들리-테리 모델
 
 <!-- cite-right: BradleyTerry -->
 
-A **probability model** is a mathematical form that we assume matches how real judgments work — then we fit its parameters to data.
-The canonical reward model uses the **Bradley-Terry model** (1952).
+확률 모델은 실제 판단 방식과 일치한다고 가정하는 수학적 형태이다. 그 파라미터를 데이터에 맞추어 학습한다.
+표준 보상 모델은 브래들-테리 모델(1952)을 사용한다.
 
 ---
 
-## The Bradley-Terry model of preferences
+## 선호도의 브래들리-테리 모델
 
 <!-- cite-right: BradleyTerry -->
 
-A **probability model** is a mathematical form that we assume matches how real judgments work — then we fit its parameters to data.
-The canonical reward model uses the **Bradley-Terry model** (1952).
-Given two items $i$ and $j$, the probability that a judge prefers $i$ over $j$:
+확률 모델은 실제 판단 방식과 일치한다고 가정하는 수학적 형태이다. 그 파라미터를 데이터에 맞추어 학습한다.
+표준 보상 모델은 브래들-테리 모델(1952)을 사용한다.
+두 개의 항목 $i$과 $j$에 대해, 심사자가 $i$를 $j$보다 선호할 확률은:
 
 $$P(i > j) = \frac{p_i}{p_i + p_j}$$
 
-Each item has a latent strength $p_i > 0$. Reparametrizing with $p_i = e^{r_i}$ lets us work with unbounded scores $r_i \in \mathbb{R}$ — which is what a neural network naturally outputs:
+각 항목은 숨겨진 강도 $p_i > 0$를 가진다. $p_i = e^{r_i}$을 사용하여 파라미터를 재구성하면 무한한 점수 $r_i \in \mathbb{R}$를 다룰 수 있고, 이는 신경망이 자연스럽게 출력하는 형태와 일치한다.
 
 $$P(i > j) = \frac{e^{r_i}}{e^{r_i} + e^{r_j}} = \sigma(r_i - r_j)$$
 
-Only **score differences** matter — adding the same constant to all scores leaves preferences unchanged.
+단지 **스코어 차이**만이 중요하다 — 모든 스코어에 상수를 더해도 선호도는 변하지 않는다.
 
-This is not the only possible model — but it's what worked in early RLHF and has stuck. It's a useful approximation, not a law of nature.
+이것이 유일한 모델이 아니지만, 초기 RLHF에서 작동했고 그대로 유지되었다. 유용한 근사치일 뿐 자연법칙은 아니다.
 
 ---
 
 
-## From Bradley-Terry to a reward model
+## 브래들리-테리 모델에서 보상 모델로의 확장
 
-Given a prompt $x$, a chosen completion $y_c$, and a rejected completion $y_r$, we score both with a reward model $r_\theta$:
+프롬프트 $x$, 선택된 응답 $y_c$, 거부된 응답 $y_r$에 대해 보상 모델 $r_\theta$을 사용하여 두 응답 모두를 점수화한다:
 
 $$P(y_c > y_r \mid x) = \frac{\exp(r_\theta(y_c \mid x))}{\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))}$$
 
-We want to find $\theta$ that maximizes this probability — i.e. the model should assign a higher score to the completion humans preferred.
+이 확률을 최대화하는 $\theta$를 찾고자 한다 — 즉, 인간이 선호한 응답에 더 높은 점수를 부여하도록 모델이 설정되어야 한다.
 
 ---
 
-## Deriving the reward model loss
+## 보상 모델의 손실 함수 유도
 
 <!-- cite-right: ouyang2022training -->
 
-Start from maximizing the preference probability:
+선호도 확률을 최대화하는 것으로 시작합니다:
 
 $$\theta^* = \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x))}{\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))}$$
 
 ---
 
-## Deriving the reward model loss
+## 보상 모델의 손실 함수 유도
 
 <!-- cite-right: ouyang2022training -->
 
-Start from maximizing the preference probability:
+선호도 확률을 최대화하는 것으로 시작합니다:
 
 $$\theta^* = \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x))}{\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))}$$
 
-Divide numerator and denominator by $\exp(r_\theta(y_c \mid x))$:
+분자와 분모를 $\exp(r_\theta(y_c \mid x))$로 나눕니다:
 
 $$= \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x)) \;/\; \exp(r_\theta(y_c \mid x))}{\left(\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))\right) \;/\; \exp(r_\theta(y_c \mid x))}$$
 
 ---
 
-## Deriving the reward model loss
+## 보상 모델의 손실 함수 유도
 
 <!-- cite-right: ouyang2022training -->
 
-Start from maximizing the preference probability:
+선호도 확률을 최대화하는 것으로 시작합니다:
 
 $$\theta^* = \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x))}{\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))}$$
 
-Divide numerator and denominator by $\exp(r_\theta(y_c \mid x))$:
+분자와 분모를 $\exp(r_\theta(y_c \mid x))$로 나눕니다:
 
 $$= \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x)) \;/\; \exp(r_\theta(y_c \mid x))}{\left(\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))\right) \;/\; \exp(r_\theta(y_c \mid x))}$$
 
-The numerator becomes $1$, and in the denominator $\frac{\exp(r_\theta(y_r \mid x))}{\exp(r_\theta(y_c \mid x))} = \exp(r_\theta(y_r \mid x) - r_\theta(y_c \mid x))$:
+분자는 $1$이 되고, 분모에서는 $\frac{\exp(r_\theta(y_r \mid x))}{\exp(r_\theta(y_c \mid x))} = \exp(r_\theta(y_r \mid x) - r_\theta(y_c \mid x))$이 됩니다:
 
 $$= \arg\max_\theta \frac{1}{1 + \exp(r_\theta(y_r \mid x) - r_\theta(y_c \mid x))}$$
 
 ---
 
-## Deriving the reward model loss
+## 보상 모델의 손실 함수 유도
 
 <!-- cite-right: ouyang2022training -->
 
-Start from maximizing the preference probability:
+선호도 확률을 최대화하는 것으로 시작합니다:
 
 $$\theta^* = \arg\max_\theta \frac{\exp(r_\theta(y_c \mid x))}{\exp(r_\theta(y_c \mid x)) + \exp(r_\theta(y_r \mid x))}$$
 
-Divide numerator and denominator by $\exp(r_\theta(y_c \mid x))$:
+분자와 분모를 $\exp(r_\theta(y_c \mid x))$로 나눕니다:
 
 $$= \arg\max_\theta \frac{1}{1 + \exp(r_\theta(y_r \mid x) - r_\theta(y_c \mid x))}$$
 
-Rewrite as $\frac{1}{1 + \exp(-(r_\theta(y_c \mid x) - r_\theta(y_r \mid x)))}$. Recognize the sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$:
+$\frac{1}{1 + \exp(-(r_\theta(y_c \mid x) - r_\theta(y_r \mid x)))}$으로 다시 표현합니다. 시그모이드 $\sigma(z) = \frac{1}{1 + e^{-z}}$을 인식합니다:
 
 $$= \arg\max_\theta \; \sigma\!\left( r_\theta(y_c \mid x) - r_\theta(y_r \mid x) \right)$$
 
 ---
 
-## Deriving the reward model loss
+## 보상 모델의 손실 함수 유도
 
 <!-- cite-right: ouyang2022training -->
 
 $$\theta^* = \arg\max_\theta \; \sigma\!\left( r_\theta(y_c \mid x) - r_\theta(y_r \mid x) \right)$$
 
-Training maximizes the **log**-likelihood over the dataset -- take $\log$ *before* averaging, since $\mathbb{E}[\log P] \neq \mathbb{E}[P]$:
+학습은 데이터셋 위의 **로그**-가능도를 최대화합니다 -- $\log$을 평균화하기 전에 $\mathbb{E}[\log P] \neq \mathbb{E}[P]$을 먼저 취합니다:
 
 $$\theta^* = \arg\max_\theta \; \mathbb{E}_{(x, y_c, y_r) \sim D}\left[\log \sigma\!\left( r_\theta(y_c \mid x) - r_\theta(y_r \mid x) \right)\right]$$
 
-Flip the sign for the (per-example) loss:
+예제당 손실의 부호를 뒤집습니다:
 
 $$\mathcal{L}(\theta) = - \log \sigma \left( r_{\theta}(y_c \mid x) - r_{\theta}(y_r \mid x) \right)$$
 
 ---
 
-## Two equivalent forms of the loss
+## 손실의 두 가지 동등한 형태
 
-The first form, as in InstructGPT [@ouyang2022training]:
+첫 번째 형태는 InstructGPT에서 사용하는 것과 같습니다 [@ouyang2022training]:
 
 $$\mathcal{L}(\theta) = - \log \left( \sigma \left( r_{\theta}(y_c \mid x) - r_{\theta}(y_r \mid x) \right) \right)$$
 
-The second form, as in Anthropic's work [@askell2021general]:
+두 번째 형태는 앤트로피의 연구에서처럼 나타남 [@askell2021general]:
 
 $$\mathcal{L}(\theta) = \log \left( 1 + e^{r_{\theta}(y_r \mid x) - r_{\theta}(y_c \mid x)} \right)$$
 
-These are equivalent: using $\sigma(\Delta) = \frac{1}{1 + e^{-\Delta}}$ gives $-\log\sigma(\Delta) = \log(1 + e^{-\Delta})$.
+두 가지는 동일하다: $\sigma(\Delta) = \frac{1}{1 + e^{-\Delta}}$을 사용하면 $-\log\sigma(\Delta) = \log(1 + e^{-\Delta})$이 된다.
 
-Both are just **binary cross-entropy** — the reward model is learning to classify which completion was preferred.
+둘 다 단순히 **이진 교차 엔트로피**이다 — 보상 모델은 어느 응답이 선호되었는지를 분류하는 것을 배우는 것이다.
 
 ---
 
 <!-- rows: 35/65 -->
-## Reward model training visualized
+## 그림으로 보는 보상 모델 학습
 
-The model computes a scalar score at the EOS token for each completion. The contrastive loss depends only on the **score difference** between chosen and rejected.
+모델은 각 응답에 대해 종료 토큰에서 스칼라 점수를 계산한다. 대비 손실은 선택된 응답과 거부된 응답 사이의 **점수 차이**에만 의존한다.
 
 ===
 
-![Training a preference reward model requires pairs of chosen and rejected completions.](assets/pref_rm_training.png)
+![선호도 보상 모델을 학습하기 위해 선택된 응답과 거부된 응답의 쌍이 필요하다.](assets/pref_rm_training.png)
 <!-- cite-right: ouyang2022training -->
 
 ---
 
-## Reward model architecture
+## 보상 모델 아키텍처
 
-The most common implementation: append a **linear head** to a language model that outputs a single scalar.
+가장 일반적인 구현 방법은 언어 모델에 **선형 헤드**를 추가하여 단일 스칼라를 출력하는 것이다.
 
 ```python
 class BradleyTerryRewardModel(nn.Module):
@@ -811,9 +812,9 @@ class BradleyTerryRewardModel(nn.Module):
 
 ---
 
-## The loss is simple
+## 손실은 간단하다
 
-Given the model above, the training loss is just three lines:
+위 모델에 대해 학습 손실은 단 3줄로 표현된다.
 
 ```python
 rewards_chosen = model(**inputs_chosen)
@@ -822,105 +823,105 @@ rewards_rejected = model(**inputs_rejected)
 loss = -nn.functional.logsigmoid(rewards_chosen - rewards_rejected).mean()
 ```
 
-**Practical note**: reward models are typically trained for only **1 epoch** to avoid overfitting to the preference data.
+**실제적인 참고사항**: 보상 모델은 선호도 데이터에 과적합되지 않도록 일반적으로 **1 에포크**만 학습한다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Reward model variants
+## 보상 모델 변형
 
 ---
 
-## Preference margin loss
+## 선호도 마진 손실
 
 <!-- cite-right: touvron2023llama -->
 
-When annotators provide **Likert scale ratings** (e.g. 1-5), the magnitude of the preference can inform training. Llama 2 proposed a margin term $m(y_c, y_r)$:
+주석자가 **리커트 스케일 평가**(예: 1-5)를 제공할 경우, 선호도의 크기는 학습에 정보를 제공할 수 있다. Llama 2는 마진 항을 제안하였다 $m(y_c, y_r)$:
 
 $$\mathcal{L}(\theta) = - \log \left( \sigma \left( r_{\theta}(y_c \mid x) - r_{\theta}(y_r \mid x) - m(y_c, y_r) \right) \right)$$
 
-For example, if chosen scores 5 and rejected scores 2, then $m = 3$.
+예를 들어, 선택된 점수 5와 거절된 점수 2일 경우 $m = 3$.
 
-This encourages the model to produce **larger score gaps** for strongly preferred pairs.
+이것은 강하게 선호되는 쌍에 대해 **더 큰 점수 갭**을 생성하도록 모델을 유도합니다.
 
-**Note**: Llama 3 removed the margin term — the team observed diminishing improvements at scale.
+**참고**: Llama 3에서는 마진 항을 제거했습니다. 팀은 확장에 따른 개선이 점점 줄어들었다고 관찰했습니다.
 
 ---
 
-## K-wise loss and balancing comparisons
+## K개 응답을 비교하는 손실 함수와 비교 횟수 조정
 
 <!-- cite-right: ouyang2022training, zhu2024starling, zhu2023principled -->
 
-**InstructGPT** balances multiple comparisons per prompt to prevent overfitting (and included all prompts in the same batch at training time to make this work):
+**InstructGPT**는 프롬프트당 여러 개의 비교를 균형 있게 수행하여 과적합을 방지하며(학습 시 동일한 배치에 모든 프롬프트를 포함하여 이를 가능하게 함):
 
 $$\mathcal{L}(\theta) = - \frac{1}{\binom{K}{2}} \mathbb{E}_{(x, y_c, y_r)\sim D} \log \left( \sigma \left( r_{\theta}(y_c \mid x) - r_{\theta}(y_r \mid x) \right) \right)$$
 
-**K-wise loss** (Plackett-Luce model, used in Starling 7B/34B) handles full rankings over $K$ completions:
+**K-wise 손실**(Plackett-Luce 모델, Starling 7B/34B에서 사용)은 $K$ 개의 완성 중 전체 순위를 처리합니다:
 
 $$P(\sigma^i|s^i,a_0^i,\ldots,a_{K-1}^i) = \prod_{k=0}^{K-1} \frac{\exp(r_{\theta}(s^i,a_{\sigma^i(k)}^i))}{\sum_{j=k}^{K-1}\exp(r_{\theta}(s^i,a_{\sigma^i(j)}^i))}$$
 
-When $K = 2$, this reduces to Bradley-Terry.
+$K = 2$일 경우 이는 Bradle-Terry 모델로 단순화됩니다.
 
 ---
 
-## Outcome reward models (ORMs)
+## 결과 보상 모델(ORM)
 
 <!-- cite-right: cobbe2021gsm8k -->
 
-For **reasoning tasks**, we often have verifiable correctness. ORMs train a per-token head using the completion-level correctness label repeated across completion tokens:
+**추론 작업**에선 종종 확인 가능한 정확성이 존재한다. ORMs는 완성 수준의 정확성 라벨을 응답 토큰마다 반복하여 토큰당 헤드를 학습한다:
 
 $$\mathcal{L}_{\text{CE}}(\theta) = -\mathbb{E}_{(s,r)\sim \mathcal{D}}[r\log p_\theta(s) + (1-r)\log(1-p_\theta(s))]$$
 
-where $r \in \{0,1\}$ is the completion-level correctness label, broadcast across completion tokens during training.
+여기서 $r \in \{0,1\}$은 완성 수준의 정확성 라벨로, 학습 중 응답 토큰에 걸쳐 브로드캐스트된다.
 
-**Key differences from Bradley-Terry**: no pairwise comparisons needed — just correct/incorrect labels per response. And the model outputs a **per-token probability of correctness**, not a single score at the EOS token.
+**브래들리-테리와의 주요 차이점**: 쌍별 비교가 필요하지 않다 — 단순히 각 응답에 대한 정확/오류 라벨만 필요하다. 또한 모델은 **토큰당 정확성 확률**을 출력하며, EOS 토큰에서 단일 점수를 출력하지 않는다.
 
 ---
 
 <!-- columns: 50/50 -->
-## BT reward model vs. ORM: Forward pass
+## BT 보상 모델과 ORM의 순전파 비교
 
-**Bradley-Terry RM** — score at the **last token**:
+**Bradley-Terry 보상 모델** — 마지막 토큰에서의 점수:
 
 ```python
 hidden = lm(**inputs,
     output_hidden_states=True
 ).hidden_states[-1]
 
-# Extract EOS token representation
+# EOS 토큰 표현 추출
 lengths = attention_mask.sum(dim=1) - 1
 batch_idx = torch.arange(hidden.size(0))
 seq_repr = hidden[batch_idx, lengths]
 
-# Single scalar per completion
+# 각 응답에 대한 단일 스칼라
 score = head(seq_repr).squeeze(-1)
-#       shape: (batch,)
+#       텐서 크기: (batch,)
 ```
 
 |||
 
-**ORM** — score at **every token**:
+**ORM** — 각 토큰에서의 점수:
 
 ```python
 hidden = lm(**inputs,
     output_hidden_states=True
 ).hidden_states[-1]
 
-# Score every token position
+# 각 토큰 위치에 대한 점수 계산
 logits = head(hidden).squeeze(-1)
-#        shape: (batch, seq_len)
+#        텐서 크기: (batch, seq_len)
 ```
 
-Both start from the same base LM hidden states — the difference is **where** the head is applied.
+두 방법은 동일한 기반 LM 숨겨진 상태에서 시작하지만, 차이점은 **헤드가 어디에 적용되는가**이다.
 
 ---
 
-## BT reward model vs. ORM in code
+## 코드로 비교하는 BT 보상 모델과 ORM
 
 <!-- columns: 50/50 -->
 
-**Bradley-Terry RM loss** — contrastive, needs pairs:
+**Bradley-Terry 보상 모델 손실** — 대비형이며 쌍이 필요하다.
 
 ```python
 score_chosen = model(**inputs_chosen)
@@ -931,15 +932,15 @@ loss = -F.logsigmoid(
 ).mean()
 ```
 
-One scalar per completion. Loss depends on the **difference** between chosen and rejected.
+각 응답에 하나의 스칼라. 손실은 선택된 응답과 거부된 응답 사이의 **차이**에 따라 결정된다.
 
 |||
 
-**ORM loss** — per-token, needs only labels:
+**ORM 손실** — 토큰당, 레이블만 필요하다.
 
 ```python
 logits = model(**inputs)
-# shape: (batch, seq_len)
+# 텐서 크기: (batch, seq_len)
 
 mask = labels != -100
 loss = F.binary_cross_entropy_with_logits(
@@ -947,66 +948,66 @@ loss = F.binary_cross_entropy_with_logits(
 )
 ```
 
-One score per token. Every completion token is trained against the same outcome label ($r = 0$ or $1$).
+각 토큰에 하나의 점수. 각 응답 토큰은 동일한 결과 레이블($r = 0$ 또는 $1$)에 대해 학습된다.
 
 ---
 
-## ORM training visualized
+## 그림으로 보는 ORM 학습
 
-The outcome label ($r = 0$ or $1$) is **broadcast** to every completion token. Prompt tokens are masked. The model learns per-token correctness predictions from this repeated signal. In a larger batch of training, there is a diverse signal of supervision to learn from.
+결과 레이블($r = 0$ 또는 $1$)은 각 응답 토큰에 **확산**된다. 프롬프트 토큰은 마스킹된다. 모델은 이 반복적인 신호를 통해 토큰당 정확성 예측을 학습한다. 더 큰 배치의 학습에서 다양한 초점 신호를 통해 학습할 수 있다.
 
-![Training an ORM: the completion-level correctness label is applied to every completion token via binary cross-entropy.](assets/orm_training.png)
-
----
-
-## ORM inference
-
-At inference time, the ORM outputs a probability of correctness **at every token**. These token-level scores can then be aggregated into a response-level verifier score for filtering or reranking.
-
-![At inference time, an ORM outputs per-token correctness probabilities over the completion.](assets/orm_inference_flat.png)
+![ORM을 학습하는 과정에서, 응답 수준의 정확성 레이블은 각 응답 토큰에 이진 교차 엔트로피를 적용하여 적용된다.](assets/orm_training.png)
 
 ---
 
-## Common confusion: "ORM" ≠ BT on correct vs. incorrect
+## ORM 추론
 
-Some papers use "outcome reward model" to mean a **Bradley-Terry model trained on correct vs. incorrect completions**. This conflates two different architectures:
+추론 시점에서 ORM은 각 토큰에 대한 정확성 확률을 출력합니다. 이러한 토큰 수준의 점수는 응답 수준의 검증 점수로 종합되어 필터링 또는 리랭킹에 사용됩니다.
 
-| | **BT RM (on correct/incorrect)** | **ORM (Cobbe et al.)** |
+![추론 시점에서 ORM은 완성된 응답에 대한 각 토큰의 정확성 확률을 출력합니다.](assets/orm_inference_flat.png)
+
+---
+
+## 흔한 오해: 정답과 오답을 비교하는 BT 모델을 ORM으로 볼 수 있을까?
+
+일부 논문에서는 "결과 보상 모델"이라는 표현을 정확한 완성과 오류 응답에 기반한 **브래들-테리 모델**의 학습을 의미합니다. 이는 두 가지 다른 아키텍처를 혼동합니다.
+
+| | **BT 보상 모델(정확/오류)** | **ORM(코브 등)** |
 |---|---|---|
-| **Min. Training Input** | Two completions (pair) | One completion + label |
-| **Output** | Single scalar at EOS | Per-token probability |
-| **Loss** | $-\log\sigma(r_c - r_{ic})$ | Per-token binary cross-entropy |
-| **Head** | Score at last token | Score at every token |
+| **최소 학습 입력** | 두 개의 응답 (쌍) | 하나의 응답 + 레이블 |
+| **출력** | EOS에서의 단일 스칼라 | 토큰당 확률 |
+| **손실** | $-\log\sigma(r_c - r_{ic})$ | 토큰당 이진 교차 엔트로피 |
+| **헤드** | 최종 토큰에서의 스코어 | 각 토큰에서의 스코어 |
 
-A BT model trained on (correct, incorrect) pairs is still a **preference RM** — it just uses correctness as the preference signal. A true ORM has a fundamentally different input-output structure.
+정답과 오답 쌍에 대해 학습된 BT 모델은 여전히 **선호도 보상 모델**(PRM)이다 — 단지 정확성만을 선호 신호로 사용하기 때문이다. 진정한 ORM은 본질적으로 다른 입력-출력 구조를 가진다.
 
 ---
 
 <!-- rows: 55/45 -->
-## Process reward models (PRMs)
+## 과정 보상 모델(PRM)
 
 <!-- cite-right: lightman2023let -->
 
-PRMs score intermediate **reasoning steps**, not just final outcomes:
+PRMs는 최종 결과뿐 아니라 중간 **추론 단계**에 스코어를 부여한다:
 
 $$\mathcal{L}_{\text{PRM}}(\theta) = - \mathbb{E}_{(x, s) \sim \mathcal{D}} \left[ \sum_{i=1}^{K} \log p_\theta(z_{s_i} \mid x, s_i) \right]$$
 
-Labels are applied only at **step boundaries** (e.g. double newlines): incorrect (-1), neutral (0), correct (+1). All other tokens are masked during training.
+라벨은 단계 간 경계에서만 적용된다 (예: 이중 새라인): 오답(-1), 중립(0), 정답(+1). 나머지 토큰은 학습 중에 마스킹된다.
 
 ===
 
-![PRMs provide supervision only at step boundaries. Each step receives a 3-class label.](assets/prm_training_inference.png)
+![PRMs는 단계 경계에서만 초거시를 제공합니다. 각 단계는 3개의 클래스 레이블을 받습니다.](assets/prm_training_inference.png)
 
 ---
 
 <!-- columns: 50/50 -->
-## PRM in code
+## 코드로 보는 PRM
 
-**3-class head** (not binary like ORM):
+**3개 클래스 헤드**(ORM과 같은 이진이 아님):
 
 ```python
-# head outputs 3 classes per token:
-#   0 = incorrect, 1 = neutral, 2 = correct
+# 각 토큰당 3개의 클래스를 출력합니다:
+#   0 = 오답, 1 = 중립, 2 = 정답
 head = nn.Linear(hidden_size, 3)
 
 hidden = lm(**inputs,
@@ -1014,57 +1015,57 @@ hidden = lm(**inputs,
 ).hidden_states[-1]
 
 logits = head(hidden)
-#        shape: (batch, seq_len, 3)
+#        형태: (배치, 시퀀스 길이, 3)
 ```
 
 |||
 
-**Loss at step boundaries only**:
+**단계 경계에서만 손실 계산**:
 
 ```python
-# Labels: class index at step-end tokens,
-#         -100 everywhere else
+# 레이블: 단계 끝 토큰에서의 클래스 인덱스,
+#         나머지 위치는 모두 -100
 mask = labels != -100
 loss = F.cross_entropy(
     logits[mask], labels[mask]
 )
 ```
 
-vs. ORM: binary labels at *every* completion token.
-vs. PRM: 3-class labels at *step boundaries* only.
+vs. ORM: 각 응답 토큰에서 이진 라벨.
+vs. PRM: 단계 경계에서만 3-class 라벨.
 
 ---
 
-## Comparing reward model types
+## 보상 모델 유형 비교
 
-| Model | Predicts | Trained on | Output |
+| 모델 | 예측 | 학습 데이터 | 출력 |
 |-------|----------|-----------|--------|
-| **Preference RM** | Quality at EOS token | Pairwise (chosen vs. rejected) | Single scalar |
-| **ORM** | Outcome signal over completion tokens | Binary outcome labels | Per-token probability |
-| **PRM** | Per-step correctness | Step-level annotations | Score at step boundaries |
-| **Value Function** | Expected remaining return | On-policy rollouts | Per-token expected return |
+| **선호도 RM** | EOS 토큰에서의 품질 | 서로 다른(선택 vs. 거부) | 단일 스칼라 |
+| **ORM** | 응답 토큰에 대한 결과 신호 | 이진 결과 라벨 | 토큰당 확률 |
+| **PRM** | 단계당 정확성 | 단계 단위 애너테이션 | 단계 경계에서의 점수 |
+| **가치 함수** | 기대 잔여 수익 | 온-정책 롤아웃 | 토큰당 기대 수익 |
 
-**Key distinction — ORM vs. Value Function:**
+**핵심 차이점 — ORM vs. 가치 함수:**
 
-- **ORMs** predict offline-labeled correctness with a per-token head: $p(\text{correct}_t)$
-- **Value functions** predict expected *remaining* return: $V(s_t) = \mathbb{E}[\sum_{k \geq t} \gamma^{k-t} r_k \mid s_t]$
+- **ORMs**는 오프라인 라벨링 정확도를 토큰당 헤드를 통해 예측합니다: $p(\text{correct}_t)$
+- **가치 함수**는 기대 *잔여* 수익을 예측합니다: $V(s_t) = \mathbb{E}[\sum_{k \geq t} \gamma^{k-t} r_k \mid s_t]$
 
-Same architecture, different semantics and supervision pipeline. More on value functions in the policy gradient lecture(s).
-
----
-
-## In summary
-
-- **RM:** "How good is this whole answer?" — scalar value
-- **ORM:** "Is this response on track to be correct?" — outcome signal trained across completion tokens
-- **PRM:** "Are the reasoning steps sound?" — per-step scores
-- **Value Function:** "How much reward remains from here?" — baseline for RL advantages
+같은 아키텍처지만 다른 의미와 초점 및 초상 파이프라인. 정책 그래디언트 강의에서 가치 함수에 대한 더 자세한 설명이 있음.
 
 ---
 
-## Generative reward modeling: LLM-as-a-judge
+## 요약
 
-An alternative to training a reward model: **prompt an LLM** to judge quality (prompt from [@zheng2023judging]).
+- **RM:** "이 전체 응답이 얼마나 좋은가?" — 스칼라 값
+- **ORM:** "이 응답이 올바른 답으로 나아가고 있는가?" — 응답 토큰 기반의 결과 신호로 학습
+- **PRM:** "추론 단계가 논리적으로 타당한가?" — 단계별 점수
+- **가치 함수**: "여기서부터 앞으로 얼마나 보상을 받을까?" 강화학습에서 이점을 추정하는 기준선입니다.
+
+---
+
+## 생성형 보상 모델링: LLM을 판단 기준으로 사용
+
+보상 모델을 학습하는 대안: **LLM에 프롬프트를 제공**하여 품질을 판단하게 하기 (프롬프트는 [@zheng2023judging]에서 제공됨)
 
 ```
 [System]
@@ -1076,68 +1077,68 @@ following this format: "[[A]]" if assistant A is better, "[[B]]" if
 assistant B is better, and "[[C]]" for a tie.
 ```
 
-Spawned benchmarks: MT-Bench, AlpacaEval, Arena-Hard, WildBench.
+생긴 평가 기준: MT-Bench, AlpacaEval, Arena-Hard, WildBench
 
-**Current status**: generative RMs tend to **underperform** trained reward models on RM evaluations, but are cheaper to set up and used widely in evaluation and training pipelines. An evaluation/utility mismatch exists.
+**현재 상태**: 생성형 보상 모델은 학습된 보상 모델보다 RM 평가에서 **성능이 낮음**하지만, 구축 비용이 적고 평가 및 학습 파이프라인에서 널리 사용됨. 평가/효용 간 불일치가 존재
 
 ---
 
-## Reward model evaluation
+## 보상 모델 평가
 
-I very happily helped kickstart this area with the first one [@lambert2024rewardbench]!
-The RM evaluation landscape has expanded rapidly:
+저는 이 분야를 초기에 도입하는 데 크게 도움을 주었음 [@lambert2024rewardbench]!
+보상 모델 평가 분야는 빠르게 확장됨:
 
-- **General chat:** RewardBench, RewardBench2, RMB, RM-Bench
-- **Specialized:** M-RewardBench (multilingual), RAG-RewardBench, RewardMATH
-- **Process RMs:** PRM Bench, ProcessBench
-- **Agentic:** Agent-RewardBench
-- **Multimodal:** MJ-Bench, Multimodal RewardBench, VL RewardBench
+- **일반 대화:** RewardBench, RewardBench2, RMB, RM-Bench
+- **전문 분야:** M-RewardBench(다국어), RAG-RewardBench, RewardMATH
+- **RM 처리 과정:** PRM Bench, ProcessBench
+- **에이전트 평가:** Agent-RewardBench
+- **다모달:** MJ-Bench, Multimodal RewardBench, VL RewardBench
 
-The bulk of early RM research focused on establishing benchmarks and identifying behavior modes.
-Training innovations (aspect-conditioned models, high-quality human datasets, scaling experiments) are still an active area.
+이전 RM 연구의 대부분은 벤치마크를 수립하고 행동 모드를 식별하는 데 집중했다.
+학습 혁신(특성 기반 모델, 고품질 인간 데이터셋, 스케일링 실험)은 여전히 활발한 분야다.
 
 ---
 
 <!-- layout: section-break -->
 
-## Part 3: Rejection sampling
+## 3단계: 거부 샘플링
 
 ---
 
-## The simplest thing you can do with a reward model
+## 보상 모델로 할 수 있는 가장 간단한 작업
 
 <!-- cite-right: gilks1992adaptive -->
 
-**Rejection sampling** is a popular baseline for preference fine-tuning. The idea:
+**거부 샘플링**은 선호도 미세조정 기법을 비교할 때 자주 쓰는 기준선입니다. 원리는 간단합니다.
 
-1. Generate many candidate completions
-2. Score them with a reward model
-3. Keep only the best ones
-4. Fine-tune on those
+1. 많은 후보 응답을 생성한다
+2. 보상 모델을 사용해 그들을 점수화한다
+3. 가장 높은 점수를 받은 응답만 남깁니다.
+4. 선택한 응답으로 미세조정합니다.
 
-No policy gradients, no online RL — just **filtered supervised learning**.
+정책 그래디언트나 온라인 강화학습 없이 — 단지 **필터링된 초과 학습**이다.
 
-The name comes from computational statistics: sample from a simple distribution, use a heuristic to accept/reject samples, approximating a complex target distribution.
-
----
-
-## Rejection sampling overview
-
-The four stages:
-1. **Select prompts and reward model** (reuse IFT prompts or curate new ones)
-2. **Generate** $N$ completions per prompt from the current model
-3. **Score** all completions with the reward model
-4. **Fine-tune** on the top completions (same SFT loss as instruction tuning)
-
-Used in WebGPT [@nakano2021webgpt], Anthropic's Helpful and Harmless [@bai2022training], Llama 2 Chat [@touvron2023llama], and many other seminal works.
-
-This is still just **offline data curation**: generate first, then train on the filtered outputs.
+이 이름은 통계 계산에서 유래한다. 단순한 분포에서 샘플링하고, 샘플을 수용/거부하는 히어리스틱을 사용해 복잡한 타겟 분포를 근사하는 것이다.
 
 ---
 
-## The math: Prompts, completions, rewards
+## 거부 샘플링 개요
 
-Given $M$ prompts and $N$ completions each:
+네 가지 단계:
+1. **프롬프트와 보상 모델 선택** (기존 IFT 프롬프트 재사용 또는 새 프롬프트 조작)
+2. **생성** $N$ 개의 완성을 각 프롬프트에서 현재 모델을 통해 생성
+3. **평가** 모든 응답에 보상 모델을 사용해 점수 부여
+4. **미세조정** 상위 응답에 대해 수행 (지시 미세조정과 동일한 SFT 손실)
+
+WebGPT [@nakano2021webgpt], Anthropic의 Helpful and Harmless [@bai2022training], Llama 2 Chat [@touvron2023llama] 등 주요 연구에서 사용했습니다.
+
+이것은 여전히 **오프라인 데이터 정제**에 불과하다: 먼저 생성한 후, 필터링된 출력에 대해 학습함.
+
+---
+
+## 수학적 기반: 프롬프트, 응답, 보상
+
+$M$개의 프롬프트와 $N$개의 콜리션 각각에 대해:
 
 $$X = [x_1, x_2, \ldots, x_M]$$
 
@@ -1155,17 +1156,17 @@ r_{2,1} & r_{2,2} & \cdots & r_{2,N} \\
 r_{M,1} & r_{M,2} & \cdots & r_{M,N}
 \end{bmatrix}$$
 
-Each reward: $r_{i,j} = \mathcal{R}(y_{i,j} \mid x_i)$
+각 보상: $r_{i,j} = \mathcal{R}(y_{i,j} \mid x_i)$
 
 ---
 
-## Selection method 1: Top per prompt
+## 선택 방법 1: 프롬프트당 최고 확률 응답 선택
 
-Select the highest-scoring completion for each prompt independently:
+각 프롬프트에 대해 독립적으로 최고 점수를 받은 콜리션을 선택:
 
 $$S(R) = [\arg\max_{j} r_{1,j},\ \arg\max_{j} r_{2,j},\ \ldots,\ \arg\max_{j} r_{M,j}]$$
 
-**Example** (5 prompts, 4 completions):
+**예시** (5개의 프롬프트, 4개의 콜리션):
 
 $$R = \begin{bmatrix}
 \mathbf{0.7} & 0.3 & 0.5 & 0.2 \\
@@ -1176,19 +1177,19 @@ $$R = \begin{bmatrix}
 \end{bmatrix}
 \quad S(R) = [1, 2, 1, 3, 4]$$
 
-Result: one completion per prompt, every prompt represented.
+결과: 각 프롬프트당 하나의 콜리션, 모든 프롬프트가 포함됨.
 
 ---
 
-## Selection method 2: Top overall pairs
+## 선택 방법 2: 전체 최고 쌍
 
-Flatten the reward matrix and select the top $K$ pairs globally:
+보상 매트릭스를 평탄화하고 전역적으로 최고 $K$ 쌍을 선택:
 
 $$S_K(R_{\text{flat}}) = \text{argsort}(R_{\text{flat}})[-K:]$$
 
-Here, $R_{\text{flat}}$ is the length-$MN$ vector made by flattening the reward matrix. Each selected flat index is then mapped back to its original `(prompt, completion)` pair.
+여기서 $R_{\text{flat}}$은 보상 매트릭스를 평탄화한 후 생성된 길이-$MN$ 벡터이다. 각 선택된 평탄화 인덱스는 원래 `(prompt, completion)` 쌍으로 매핑된다.
 
-**Same example, top 5 overall:**
+**같은 예시에서 전체 순위 1~5:**
 
 $$R = \begin{bmatrix}
 \mathbf{0.7} & 0.3 & 0.5 & 0.2 \\
@@ -1198,95 +1199,95 @@ $$R = \begin{bmatrix}
 0.5 & 0.4 & 0.3 & 0.6
 \end{bmatrix}$$
 
-Now prompt 3 gets **two** completions (0.9 and 0.7), while prompt 5 gets **none**. This optimizes for absolute quality but can bias toward easy prompts.
+이제 프롬프트 3은 **두** 개의 응답(0.9 및 0.7)을 가지며, 프롬프트 5는 **없음**. 이는 절대적인 품질을 최적화하지만 쉽게 해결되는 프롬프트에 편향될 수 있음.
 
 ---
 
-## Implementation details
+## 구현 세부 사항
 
-The core hyperparameters are intuitive:
+핵심 하이퍼파라미터는 직관적:
 
-- **Temperature**: 0.7-1.0 (need diversity in completions)
-- **Completions per prompt**: 10-30+ (too few = noisy selection)
-- **Fine-tuning**: standard SFT on selected completions (same loss, but details like learning rate may differ from initial IFT)
+- **Temperature**: 0.7~1.0 (응답 다양성 확보를 위해)
+- **각 프롬프트당 응답 수**: 10~30 이상 (너무 적으면 선택이 노이즈를 포함)
+- **미세조정**: 선택된 응답에 대한 표준 SFT 수행 (같은 손실 사용, 그러나 학습률 등 세부 설정은 초기 IFT와 다를 수 있음)
 
-**Practical tip**: sort completions by length before batch RM inference to reduce padding token computation (so samples in each batch are similar length, some frameworks will handle this automatically).
+**실용 팁**: 배치 RM 추론 전에 응답 길이에 따라 응답들을 정렬하여 패딩 토큰 계산을 줄인다 (배치 내 각 샘플의 길이가 유사하게 유지되며, 일부 프레임워크는 이 작업을 자동으로 처리한다).
 
-**Open questions**: how to sequence RS in a multi-stage pipeline, whether to use generations from multiple models, optimal prompt selection. There hasn't been a fully open reproduction of this, which is kind of confusing as to why. My hunch is that training a reward model has some subtle tricks.
+**열린 질문**: 다단계 파이프라인에서 RS를 어떻게 순서를 정할 것인가, 여러 모델의 생성을 활용할지, 최적의 프롬프트 선택 방법. 이에 대한 완전한 재현이 이루어지지 않았기 때문에 혼란스럽다. 제 추측은 보상 모델을 학습할 때 몇 가지 은밀한 기술이 필요할 수 있다.
 
 ---
 
-## Best-of-N sampling: Rejection sampling without fine-tuning
+## 베스트-오브-N 샘플링: 미세조정 없이 거부 샘플링
 
 <!-- cite-right: liu2023statistical -->
 
-**Best-of-N (BoN)** follows the same generate-and-score procedure, but skips the fine-tuning step:
+**Best-of-N**(BoN)도 같은 방식으로 응답을 생성하고 채점하지만 미세조정은 생략합니다.
 
 $$S(R) = \arg\max_{j \in [1,N]} r_j$$
 
-- Used at **inference time** to pick the best completion
-- Does **not** modify the model — it's a sampling technique
-- Often used as a baseline comparison for online RL methods like PPO
+- **추론 시간**에 최적의 응답을 선택하기 위해 사용됩니다:
+- 모델을 **변경하지 않음** — 샘플링 기법에 해당합니다:
+- PPO 같은 온라인 강화학습 기법을 평가할 때 비교 기준선으로 자주 씁니다.
 
-BoN is the simplest possible reward-guided method: generate more, pick the best. Can also be done with verification / LLM-as-a-judge instead of traditional reward models.
+BoN은 가장 간단한 보상 기반 방법입니다: 더 많이 생성하고 최고의 결과를 선택합니다. 전통적인 보상 모델 대신 검증 또는 LLM-기반 심사 방식으로도 수행할 수 있습니다.
 
 ---
 
-## The full pipeline so far
+## 이전까지의 전체 파이프라인
 
-Putting it all together — a simple path from pretrained model to preference-tuned model:
+전체를 정리 — 사전 학습 모델에서 선호도 조정 모델로의 간단한 경로:
 
-1. **Instruction fine-tune** the pretrained model → learns the chat format
-2. **Collect preference data** → human annotators compare pairs of responses (more on data after the training lectures)
-3. **Train a reward model** on preference data → learns to score quality
-4. **Rejection sampling** → generate many completions, keep the best, fine-tune
+1. **지시 미세조정** 사전 학습 모델 → 채팅 형식 학습
+2. **선호도 데이터 수집** → 인간 애너토레이트가 응답 쌍을 비교 (학습 강의 후에 데이터에 대한 더 자세한 설명)
+3. **선호도 데이터를 기반으로 보상 모델 학습** → 응답의 질을 점수화
+4. **거부 샘플링** → 많은 응답 생성, 최고의 응답만 유지하고 미세조정
 
-This is a strong baseline.
+성능이 좋은 기준선입니다.
 
-Next lectures will cover more advanced optimization methods: PPO, which optimizes a policy against a learned reward signal, and Direct Preference Optimization (DPO, and its family of algorithms), which optimizes directly from preference pairs rather than filtering training data.
+다음 강의에서는 더 고급 최적화 방법, 즉 PPO(정책을 학습된 보상 신호에 대해 최적화)과 Direct Preference Optimization(DPO 및 그 알고리즘 집합)에 대해 다룹니다. DPO는 학습 데이터를 필터링하지 않고 선호도 쌍에서 직접 최적화합니다.
 
 ---
 
 <!-- rows: 50/50 -->
-## Next up: RL! 🍒
+## 다음은: 강화학습! 🍒
 
 <!-- row-columns: 32/36/32 -->
 
 ```box
-title: Overview
+title: "요약"
 tone: muted
 compact: true
 content: |
-  1. Introduction
-  2. Key related works
-  3. Training overview
+  1. 서론
+  2. 관련 연구 개요
+  3. 학습 개요
 ```
 
 |||
 
 ```box
-title: Core training pipeline
+title: "핵심 학습 파이프라인"
 tone: accent
 compact: true
 content: |
-  4. **Instruction tuning**
-  5. **Reward models**
-  6. Reinforcement learning
-  7. Reasoning
-  8. Direct alignment
-  9. **Rejection sampling**
+  4. **지시 미세조정**
+  5. **보상 모델**
+  6. 강화학습
+  7. 추론
+  8. 직접 정렬
+  9. **거부 샘플링**
 ```
 
 |||
 
 ```box
-title: Data & preferences
+title: "데이터 및 선호도"
 tone: muted
 compact: true
 content: |
-  10. What are preferences
-  11. Preference data
-  12. Synthetic data & CAI
+  10. 선호도란 무엇인가
+  11. 선호도 데이터
+  12. 합성 데이터 및 CAI
 ```
 
 ===
@@ -1294,50 +1295,50 @@ content: |
 <!-- row-columns: 32/36/32 -->
 
 ```box
-title: Practical considerations
+title: "실제 고려사항"
 tone: muted
 compact: true
 content: |
-  13. Tool use
-  14. Over-optimization
-  15. Regularization
-  16. Evaluation
-  17. Product & character
+  13. 도구 사용
+  14. 과최적화
+  15. 정규화
+  16. 평가
+  17. 제품 및 캐릭터
 ```
 
 |||
 
 ```box
-title: Appendices
+title: "부록"
 tone: surface
 compact: true
 content: |
-  - A. Definitions
-  - B. Style & information
-  - C. Practical issues
+  - A. 정의
+  - B. 스타일 및 정보
+  - C. 실무 문제
 ```
 
 |||
 
 ```box
-title: Course home
+title: "코스 홈"
 tone: surface
 compact: true
 content: |
   - [rlhfbook.com](https://rlhfbook.com)
-  - [GitHub repo](https://github.com/natolambert/rlhf-book)
+  - [GitHub 저장소](https://github.com/natolambert/rlhf-book)
 ```
 
 ---
 
 <!-- rows: 85/15 -->
-## Thank you
+## 감사합니다
 
-Questions / discussion
+질문 / 논의
 
-Contact: nathan@natolambert.com
+연락처: nathan@natolambert.com
 
-Newsletter: [interconnects.ai](https://www.interconnects.ai/)
+뉴스레터: [interconnects.ai](https://www.interconnects.ai/)
 
 **rlhfbook.com**
 

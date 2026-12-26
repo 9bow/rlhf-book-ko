@@ -97,6 +97,7 @@ def deck_hash(deck_path: Path) -> str:
     for rel_tool in (
         "pyproject.toml",
         "teach/scripts/build_deck.py",
+        "teach/scripts/korean.css",
         "teach/scripts/deck_assets.py",
     ):
         tool_path = root / rel_tool

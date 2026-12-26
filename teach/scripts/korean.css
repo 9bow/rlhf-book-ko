@@ -1,0 +1,49 @@
+/* Allow Korean phrases to wrap at spaces and keep captions above the footer. */
+.slide {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.slide h1, .slide h2 { text-wrap: balance; }
+.slide--title-sidebar .colloquium-title-name { font-size: 1.18em; }
+.slide--section-break h2 a { color: #16213e !important; text-decoration: underline; }
+.slide:not(.img-overflow) .slide-content > figure.colloquium-figure:first-child:last-child > img,
+.slide:not(.img-overflow) .slide-content.colloquium-grid > .col > figure.colloquium-figure:first-child:last-child > img {
+  max-height: 460px !important;
+  margin-inline: auto;
+}
+.slide figure.colloquium-figure > figcaption { text-align: center; }
+
+/* The course uses denser examples than the guest lectures. */
+.course-deck .slide--content {
+  font-size: 22px;
+  line-height: 1.38;
+}
+.course-deck .slide pre { line-height: 1.35; }
+.course-deck .slide .col .katex-display { font-size: 0.92em; }
+.course-deck .slide .colloquium-row > figure.colloquium-figure:only-child {
+  height: 100%;
+  width: 100%;
+}
+.course-deck .slide .colloquium-row > figure.colloquium-figure:only-child > img {
+  max-height: 92% !important;
+  margin-inline: auto;
+}
+.course-deck .slide.figure-fill .slide-content { margin-bottom: 58px; }
+
+.course-deck .slide .slide-content > p:not(:only-child) > img {
+  max-height: 365px;
+  margin-inline: auto;
+}
+.course-deck .slide .slide-content > figure.colloquium-figure:not(:only-child) > img {
+  max-height: 340px !important;
+  margin-inline: auto;
+}
+
+/* PDF viewers cannot play the embedded slides or videos. Keep the linked descriptions. */
+@media print {
+  .slide .colloquium-iframe-container { display: none !important; }
+  .slide .col:has(.colloquium-iframe-container) {
+    border-top: 3px solid var(--colloquium-accent);
+    padding-top: 1em;
+  }
+}

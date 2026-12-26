@@ -375,24 +375,3 @@
   color: #64748b;
   margin-top: -2px;
 }
-
-/* Keep Korean phrases intact and reserve space for captions above the footer. */
-.slide { word-break: keep-all; }
-.slide h1, .slide h2 { text-wrap: balance; }
-.slide--title-sidebar .colloquium-title-name { font-size: 1.18em; }
-.slide--section-break h2 a { color: #16213e !important; text-decoration: underline; }
-.slide:not(.img-overflow) .slide-content > figure.colloquium-figure:first-child:last-child > img,
-.slide:not(.img-overflow) .slide-content.colloquium-grid > .col > figure.colloquium-figure:first-child:last-child > img {
-  max-height: 460px !important;
-  margin-inline: auto;
-}
-.slide figure.colloquium-figure > figcaption { text-align: center; }
-
-/* PDF viewers cannot play the embedded videos. Keep the linked descriptions. */
-@media print {
-  .slide .colloquium-iframe-container { display: none !important; }
-  .slide .col:has(.colloquium-iframe-container) {
-    border-top: 3px solid var(--colloquium-accent);
-    padding-top: 1em;
-  }
-}
