@@ -1,5 +1,6 @@
 ---
-title: "고전 강화학습에서 최전선 LLM까지"
+lang: ko
+title: "고전 강화학습에서 최첨단 LLM까지"
 author: "Nathan Lambert"
 date: "2026년 12월"
 fonts:
@@ -17,7 +18,7 @@ custom_css: talk.css
 <!-- layout: title-sidebar -->
 <!-- valign: bottom -->
 
-# 고전 강화학습에서 최전선 LLM까지
+# 고전 강화학습에서 최첨단 LLM까지
 
 <div class="colloquium-title-eyebrow">2026년 12월</div>
 
@@ -34,7 +35,7 @@ custom_css: talk.css
 
 ## 강의 전후에 보면 좋은 영상
 
-**강의 전** 강화학습 구현의 기초
+**강의 전에 익혀 둘 강화학습 기초**
 
 ```iframe
 src: https://www.youtube.com/embed/i-AIMpZHgeg?list=PLL1tdVxB1CpVpEtMHxwuR4uI4Lxjw00_y
@@ -47,7 +48,7 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 
 |||
 
-**강의 전후** 사후 학습의 큰 흐름
+**강의 전후에 살펴볼 사후 학습의 흐름**
 
 ```iframe
 src: https://www.youtube.com/embed/Ud4sQz-5TOk
@@ -64,27 +65,27 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 
 ## 사후 학습이란?
 
-사후 학습은 다음 토큰을 예측하는 기본 모델이 실제 작업을 더 잘 수행하도록 만드는 여러 기법과 실무 방법을 아우릅니다.
+사후 학습은 다음 토큰을 예측하도록 학습한 기본 모델이 실제 과제를 더 잘 수행하게 만드는 기법과 실무 노하우를 아우릅니다.
 
-대표적인 최적화 방법으로 지도 미세조정(SFT), 선호도 미세조정과 인간 피드백 기반 강화학습(RLHF), 검증 가능한 보상을 활용한 강화학습(RLVR)이 있습니다.
+대표적인 방법은 **지도 미세조정(SFT)**, **선호도 미세조정과 인간 피드백 기반 강화학습(RLHF)**, **검증 가능한 보상을 활용한 강화학습(RLVR)**입니다.
 
 <div class="fig">
 <img src="assets/post-training-rounds.png" alt="현대 사후 학습에서는 기본 모델로 합성 응답을 여러 차례 생성한다. 보상 모델이나 LLM 평가자가 응답을 채점하고, DPO, PPO, 거부 샘플링으로 모델을 최적화한다.">
-<p class="fig-caption">여러 라운드로 진행하는 현대 사후 학습(<a href="https://9bow.github.io/rlhf-book-ko/c/03-training-overview.html#표준적인-학습-레시피">RLHF Book 3장</a>)</p>
+<p class="fig-caption">여러 차례 반복하는 사후 학습 과정(<a href="https://9bow.github.io/rlhf-book-ko/c/03-training-overview.html#표준적인-학습-레시피">RLHF Book 3장</a>)</p>
 </div>
 
 ---
 
 ## 사후 학습이란?
 
-사후 학습은 다음 토큰을 예측하는 기본 모델이 실제 작업을 더 잘 수행하도록 만드는 여러 기법과 실무 방법을 아우릅니다.
+사후 학습은 다음 토큰을 예측하도록 학습한 기본 모델이 실제 과제를 더 잘 수행하게 만드는 기법과 실무 노하우를 아우릅니다.
 
-대표적인 최적화 방법으로 지도 미세조정(SFT), 선호도 미세조정과 인간 피드백 기반 강화학습(RLHF), 검증 가능한 보상을 활용한 강화학습(RLVR)이 있습니다.
+대표적인 방법은 **지도 미세조정(SFT)**, **선호도 미세조정과 인간 피드백 기반 강화학습(RLHF)**, **검증 가능한 보상을 활용한 강화학습(RLVR)**입니다.
 
 
-‘사후 학습’은 OpenAI에서 나온 용어입니다. 2023년 GPT-4 출시 때 이 용어가 공개적으로 널리 알려졌습니다.
+OpenAI에서 처음 쓴 이 용어는 2023년 GPT-4가 공개되면서 널리 알려졌습니다.
 
-> “GPT-4는 문서에서 다음 토큰을 예측하도록 사전 학습한 트랜스포머 기반 모델입니다. 사후 학습의 정렬 과정은 사실성과 원하는 행동을 따르는 정도를 평가하는 지표에서 성능을 높입니다.”
+> "GPT-4는 문서의 다음 토큰을 예측하도록 사전 학습한 트랜스포머 기반 모델입니다. 사후 학습에서 정렬 과정을 거치면 사실에 맞게 답하고 의도한 대로 행동하는지를 측정하는 지표가 개선됩니다."
 
 ---
 
@@ -98,21 +99,21 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 <div class="train-stage">RL</div>
 <div class="train-note train-note--pre">
 <ul>
-<li>대규모 웹 텍스트 사용</li>
+<li>대량의 웹 텍스트로 학습한다.</li>
 <li>지식의 토대가 되는 <strong>기본 모델</strong>을 만든다.</li>
 </ul>
 </div>
 <div class="train-note train-note--mid">
 <ul>
-<li>품질이 높은 웹 텍스트와 사고의 연쇄를 익힐 추론 궤적을 사용한다. 이 단계는 강화학습 규모를 늘릴 때 중요하다.</li>
+<li>고품질 웹 문서와 추론 과정을 담은 예시로 단계별 사고(CoT)를 가르친다. 이후 강화학습 규모를 키우는 데 중요한 단계다.</li>
 <li>사후 학습의 첫 단계인 <strong>지도 미세조정(SFT)</strong>과 겹치는 부분이 많다. 강화학습에 앞서 전체 추론 궤적을 학습한다.</li>
-<li>사고의 연쇄 능력이 거의 없는 ‘순수한 기본 모델’이 공개 모델이나 연구소 내부에 여전히 있는지는 불분명하다.</li>
+<li>단계별 추론 능력이 거의 없는 ‘순수한 기본 모델’이 공개 모델이나 연구소 내부에 여전히 있는지는 불분명하다.</li>
 </ul>
 </div>
 <div class="train-note train-note--rl">
 <ul>
-<li>에이전트 강화학습에 약 100만 개 환경을 쓴다. 큰 규모의 실행에서는 여러 주 동안 GPU 1만 개 이상을 사용한다.</li>
-<li>이제 강화학습이 사전 학습보다 더 많은 연산을 쓰며, 상당량은 롤아웃 생성에 든다. <a href="https://reflection.ai/blog/introducing-beam">Beam</a>은 GB300 6,144개로 4주 미만 사전 학습을 하고, GB300 약 10,500개로 4주 동안 강화학습을 하며 롤아웃 1억 개 이상을 생성했다.</li>
+<li>약 100만 개 환경에서 에이전트를 학습한다. 대규모 실험에는 GPU 1만 개 이상을 몇 주씩 쓴다.</li>
+<li>이제 강화학습이 사전 학습보다 더 많은 연산을 쓰며, 상당량은 롤아웃 생성에 든다. <a href="https://reflection.ai/blog/introducing-beam">Beam</a>은 GB300 6,144개로 4주가 채 안 되는 기간에 사전 학습을 마치고, GB300 약 10,500개로 4주 동안 강화학습을 하며 롤아웃 1억 개 이상을 생성했다.</li>
 </ul>
 </div>
 </div>
@@ -122,11 +123,11 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 <!-- columns: 40/60 -->
 <!-- class: fig-right -->
 
-## InstructGPT(2022년 3월)의 표준 3단계
+## InstructGPT의 표준 3단계 학습법(2022년 3월)
 
 - 사람이 작성한 시범 응답으로 **SFT** 수행
 - 사람이 비교한 결과로 **보상 모델** 학습
-- 보상 모델이 매긴 점수를 사용해 **PPO** 실행
+- 보상 모델의 점수로 **PPO** 수행
 
 |||
 
@@ -142,9 +143,9 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 
 ## DeepSeek R1(2025년 1월)과 강화학습의 부상
 
-**학습 레시피**
+**두 모델의 학습 과정**
 
-- **R1-Zero**는 기본 모델에 SFT 없이 강화학습(GRPO)을 적용해, 이후 전체 학습에서 쓸 **추론 행동의 초기 사례**를 만듭니다.
+- **R1-Zero**는 지도 미세조정 없이 기본 모델에 GRPO를 적용했습니다. 이때 나타난 추론 방식을 R1 학습의 출발점으로 삼았습니다.
 - **R1**은 추론 SFT 또는 중간 학습 → 추론 강화학습 → 거부 샘플링 SFT → 최종 강화학습 순으로 진행합니다.
 
 |||
@@ -157,9 +158,9 @@ style: "border:none;display:block;width:100%;aspect-ratio:16/9;height:auto"
 
 <!-- class: fig-below -->
 
-## MOPD(2026). 전문화와 온-정책 증류
+## 분야별 교사의 지식을 한 모델로 모으는 MOPD(2026년)
 
-1단계에서는 SFT로 추론의 기반을 만듭니다. 2단계에서는 기존 사후 학습 레시피로 분야별 교사 모델을 학습합니다. 3단계에서는 다중 교사 온-정책 증류(MOPD)로 최종 학생 모델 하나를 학습합니다.
+먼저 SFT로 추론의 기초를 다집니다. 이어 기존 사후 학습 방법으로 분야별 교사 모델을 훈련합니다. 마지막으로 다중 교사 온-정책 증류(MOPD)를 통해 여러 교사의 지식을 하나의 학생 모델에 전달합니다.
 
 MiMo-V2-Flash가 MOPD를 도입했습니다. 이후 DeepSeek V4, Nemotron 3 Ultra, 최신 GPT 모델 등에서도 활용합니다.
 
@@ -172,7 +173,7 @@ MiMo-V2-Flash가 MOPD를 도입했습니다. 이후 DeepSeek V4, Nemotron 3 Ultr
 
 <!-- class: project-timeline -->
 
-## 3년간의 사후 학습 프로젝트. RLHF 재현에서 추론의 기초까지
+## 사후 학습 연구 3년, RLHF 재현에서 추론의 기초까지
 
 <div class="htl">
 <div class="htl-year" style="left: 10.54%"><span>2024</span></div>
@@ -184,59 +185,59 @@ MiMo-V2-Flash가 MOPD를 도입했습니다. 이후 DeepSeek V4, Nemotron 3 Ultr
 <li style="--x: 13.22%; --lift: 40px"><span class="tl-date">2024년 2월</span> <strong>OLMo</strong> <span class="tl-cite">[@groeneveld2024olmo]</span></li>
 <li class="below" style="--x: 17.37%; --lift: 40px"><span class="tl-date">2024년 3월</span> <strong>RewardBench</strong> <span class="tl-cite">[@lambert2024rewardbench]</span></li>
 <li style="--x: 31.81%; --lift: 128px"><span class="tl-date">2024년 9월</span> <strong>OLMoE</strong> <span class="tl-cite">[@muennighoff2024olmoe]</span></li>
-<li class="below" style="--x: 38.63%; --lift: 40px"><span class="tl-date">2024년 11월</span> <strong>Tülu 3</strong> <span class="tl-cite">[@lambert2024t]</span></li>
+<li class="below" style="--x: 39.07%; --lift: 40px"><span class="tl-date">2024년 11월</span> <strong>Tülu 3</strong> <span class="tl-cite">[@lambert2024t]</span></li>
 <li style="--x: 39.07%; --lift: 40px"><span class="tl-date">2024년 11월</span> <strong>OLMo 2</strong> <span class="tl-cite">[@olmo20242]</span></li>
 <li style="--x: 55.32%; --lift: 40px"><span class="tl-date">2025년 6월</span> <strong>RewardBench 2</strong> <span class="tl-cite">[@malik2025rewardbench]</span></li>
 <li class="below" style="--x: 70.1%; --lift: 40px"><span class="tl-date">2025년 11월</span> <strong>Olmo 3</strong> <span class="tl-cite">[@teamolmo2025olmo3]</span></li>
 <li style="--x: 79.17%; --lift: 40px"><span class="tl-date">2026년 3월</span> <strong>Olmo Hybrid</strong> <span class="tl-cite">[@merrill2026olmohybrid]</span></li>
-<li class="below left" style="--x: 92.05%; --lift: 128px"><span class="tl-date">2026년 6월</span> <span class="htl-row"><strong>TMax</strong> <span class="tl-cite">[@ivison2026tmax]</span></span> <span class="htl-row"><strong>Never Give Up</strong> <span class="tl-cite">[@noukhovitch2026ngu]</span></span> <span class="htl-row"><strong>Context LMs</strong> <span class="tl-cite">[@shao2026clm]</span></span></li>
+<li class="below left" style="--x: 92.05%; --lift: 128px"><span class="tl-date">2026년 6~9월</span> <span class="htl-row"><strong>TMax</strong> <span class="tl-cite">[@ivison2026tmax]</span></span> <span class="htl-row"><strong>Never Give Up</strong> <span class="tl-cite">[@noukhovitch2026ngu]</span></span> <span class="htl-row"><strong>Context LMs</strong> <span class="tl-cite">[@shao2026clm]</span></span></li>
 </ul>
 </div>
 
 ---
 
-## 최전선 연구소에서는 사후 학습(RL)에 가장 많은 연산을 쓴다
+## 최첨단 모델을 개발하는 연구소는 사후 학습에 가장 많은 연산을 쓴다
 
 <!-- footnote-right: [OfficeChai가 인용한 SemiAnalysis 자료](https://officechai.com/ai/while-share-of-inference-has-held-steady-over-the-last-2-years-pre-training-compute-has-moved-to-post-training-semi-analysis/) -->
 
 <!-- img-align: center -->
 
-![2024년 1분기부터 2026년 4분기까지 Anthropic과 OpenAI의 합산 연산량을 작업별로 나눈 비중. 후반 분기는 추정치다. 사전 학습의 비중은 67%에서 7%로 줄고, 사후 학습과 RL은 5%에서 55%로 늘었다.](assets/semianalysis-compute-share.png)
+![Anthropic과 OpenAI의 합산 연산량에서 사전 학습 비중은 67%에서 7%로, 사후 학습과 강화학습 비중은 5%에서 55%로 바뀌었다. 2024년 1분기부터 2026년 4분기까지의 자료로, 후반부는 추정치다.](assets/semianalysis-compute-share.png)
 
 ---
 
-## 사전 학습과 강화학습의 컴퓨팅 비용 비교
+## 사전 학습과 강화학습의 GPU 사용량 비교
 
-같은 모델에서 강화학습과 사전 학습에 쓴 시간을 GPU 시간 단위로 비교합니다.
+모델별로 GPU 수와 사용 시간을 곱해 두 학습 단계의 연산 자원 사용량을 비교합니다.
 
 <div class="compute-table">
 
 | 모델 | 사전 학습 | RL | RL / 사전 학습 |
 |---|---|---|---|
 | **DeepSeek R1** <small>2025년 1월<br>총 671B, 활성 37B</small> | **2.66M** <small>H800 GPU 시간 [@deepseekai2025deepseekv3technicalreport]</small> | **0.14M** <small>H800 GPU 시간 [@guo2025deepseeknature]</small> | **~5%** |
-| [**Beam**](https://reflection.ai/blog/introducing-beam) <small>2026년 10월<br>총 501B, 활성 23B</small> | **< 4.1M** <small>GB300 6,144개, 4주 미만</small> | **~7.1M** <small>GB300 10.5K개, 4주</small> | **> 1.7×** |
-| [**Inkling 2 Small**](https://thinkingmachines.ai/news/inkling-2-small) <small>2026년 11월<br>총 594B, 활성 17B</small> | **~0.11M\\*** <small>GPU 약 1.5K개, 3일 미만</small> | **~0.44M** <small>GPU 2,048개, 9일</small> | **~4×\\*** |
+| [**Beam**](https://reflection.ai/blog/introducing-beam) <small>2026년 10월<br>총 501B, 활성 23B</small> | **< 4.1M** <small>GB300 6,144개, 4주 미만</small> | **~7.1M** <small>GB300 10,500개, 4주</small> | **> 1.7×** |
+| [**Inkling 2 Small**](https://thinkingmachines.ai/news/inkling-2-small) <small>2026년 11월<br>총 594B, 활성 17B</small> | **~0.11M**<sup>*</sup> <small>GPU 약 1,500개, 3일 미만</small> | **~0.44M** <small>GPU 2,048개, 9일</small> | **~4×**<sup>*</sup> |
 
 </div>
 
-<div class="compute-note">*추정치. Thinking Machines는 사전 학습 기간만 공개했다. GPU 시간은 사용률을 반영하지 않는다. RL은 샘플링에 시간을 많이 쓰므로 FLOP으로 계산하면 GPU 시간으로 계산한 비중보다 작다.</div>
+<div class="compute-note">*추정치. Thinking Machines는 사전 학습 기간만 공개해 GPU 수는 추정했다. GPU 시간은 실제 가동률을 반영하지 않는다. 강화학습은 샘플링에 많은 시간을 쓰므로 연산 횟수(FLOP) 기준 비중이 GPU 시간 기준 비중보다 작다.</div>
 
 ---
 
 <!-- valign: center -->
 ## 이 강의에서 다룰 내용
 
-LLM에 강화학습을 적용하는 방법과 최전선 모델에서 마주치는 문제를 살펴봅니다.
+LLM에 강화학습을 적용할 때 어떤 어려움이 생길까요?
 
-최전선 모델의 강화학습은 시스템 구현, 안정성, 처리량이 좌우합니다. 학습 신호 역시 중요하며, 주로 데이터 엔지니어링에서 만들어지지만 이 강의에서는 시스템에 집중합니다.
+최첨단 모델을 학습할 때는 시스템 안정성과 처리량을 확보하는 일이 특히 어렵습니다. 학습 신호를 만드는 데이터 처리 과정도 중요하지만, 여기서는 시스템 구현에 집중합니다.
 
 <!-- step -->
 
-다음 네 가지를 살펴봅니다.
+**주요 주제**
 
 1. **PyTorch 정책 그래디언트(4강 복습)**. LLM의 로그 확률과 대리 손실로 REINFORCE를 구현합니다.
 2. **비동기 강화학습 시스템**. GPU의 동기 및 비동기 실행, 긴 롤아웃, 생성 중 가중치 갱신, 추론 결과 전달을 살펴봅니다.
-3. **학습과 추론의 불일치(TIM)**. 엔진마다 결과가 다른 이유, 긴 응답에서 중요도 샘플링의 한계, 절단된 중요도 샘플링(TIS)과 라우팅 재현을 다룹니다.
+3. **학습과 추론의 불일치(TIM)**. 엔진마다 결과가 다른 이유, 긴 응답에서 중요도 샘플링의 한계, 절단 중요도 샘플링(TIS)과 라우팅 재현을 다룹니다.
 4. **점수 센터링과 최신 오프-정책 강화학습**. 점수 센터링을 유도하고 상위 $k$개 토큰과 무작위 표본을 이용한 근사법, Sampler Replay, Tinker의 StableReinforce와 Ripple-65B 사례를 살펴봅니다.
 
 ---
@@ -253,7 +254,7 @@ LLM에 강화학습을 적용하는 방법과 최전선 모델에서 마주치�
 | $p_\theta$ | **학습자**. 학습 프레임워크(예: FSDP)의 다음 토큰 분포 | $\pi_\theta^{\text{learner}}$ |
 | $q$ | **샘플러**. 추론 엔진(예: vLLM)의 다음 토큰 분포. 이 분포에는 그래디언트 업데이트를 적용하지 않는다. | $\pi_\theta^{\text{sampler}}$ |
 | $\boldsymbol{\xi}_v = \nabla_\theta \log p_v$ | 토큰 $v$의 그래디언트 **점수** | $\boldsymbol{\xi}_v$ |
-| $A$ | 전체 응답의 이점. 예를 들어 $r - b(x)$ | $A$ |
+| $A$ | 응답 전체의 이점(advantage). 예를 들어 $r - b(x)$ | $A$ |
 
 </div>
 
@@ -273,10 +274,10 @@ $p_v$와 $q_v$는 프롬프트 $x$와 접두 문맥 $a_{<t}$가 주어졌을 때
 <!-- valign: center -->
 ## 강화학습 복습. 에이전트와 환경의 상호작용
 
-**고전 강화학습**은 MDP $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$에서 행동하는 에이전트를 다룹니다.
+**고전 강화학습**은 마르코프 결정 과정(MDP) $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$에서 행동하는 에이전트를 다룹니다.
 
 - 각 스텝에서 환경은 정해진 보상 함수에 따라 보상을 줍니다.
-- 최적화 목표는 누적 리턴 $J(\pi) = \mathbb{E}_{\tau \sim p_\pi}\!\left[\sum_{t} \gamma^t r(s_t, a_t)\right]$입니다.
+- 최대화할 값은 할인 누적 보상의 기댓값 $J(\pi) = \mathbb{E}_{\tau \sim p_\pi}\!\left[\sum_{t} \gamma^t r(s_t, a_t)\right]$입니다.
 
 |||
 
@@ -290,18 +291,18 @@ $p_v$와 $q_v$는 프롬프트 $x$와 접두 문맥 $a_{<t}$가 주어졌을 때
 |-------------|---------------|
 | 상태 $s_t$ | 프롬프트와 지금까지 생성한 토큰 $(x, a_{<t})$ |
 | 행동 $a_t$ | 다음 토큰 $a_t$ |
-| 전이 | 토큰을 확률적으로 뽑고, 뽑은 토큰을 시퀀스에 이어 붙인다. |
+| 전이 | 토큰은 확률적으로 뽑지만, 토큰이 정해지면 시퀀스 끝에 붙여 다음 상태를 결정한다. |
 | 정책 $\pi_\theta(a_t \mid s_t)$ | 언어 모델의 다음 토큰 분포 |
 | 에피소드 | 프롬프트 하나에 대한 응답 하나 |
 | 종료 보상 | 보상 모델, 검증기, 평가 모델이 매긴 점수 |
 | $\gamma$ | 보통 1.0. 보상을 할인하지 않는다. |
 
-이 MDP를 구현하는 두 관점이 있습니다. PPO와 GAE는 **토큰 수준**에서 각 토큰을 행동으로 봅니다. REINFORCE나 GRPO에서는 전체 응답을 하나의 행동으로 보는 **시퀀스 수준**의 관점이 편리합니다.
+**토큰 단위**로 보면 각 토큰이 하나의 행동입니다. GAE를 사용하는 PPO가 이 관점을 따릅니다. REINFORCE나 GRPO에서는 **시퀀스 단위**로 응답 전체를 하나의 행동으로 볼 수 있습니다.
 
 ---
 
 <!-- class: diagram-md -->
-## LLM의 강화학습 문제 정의. 검증 가능한 보상을 활용한 강화학습(RLVR)
+## LLM의 강화학습 환경(1). 검증 가능한 보상(RLVR)
 
 <!-- img-align: center -->
 
@@ -310,7 +311,7 @@ $p_v$와 $q_v$는 프롬프트 $x$와 접두 문맥 $a_{<t}$가 주어졌을 때
 ---
 
 <!-- class: diagram-md -->
-## LLM의 강화학습 문제 정의. 에이전트 강화학습
+## LLM의 강화학습 환경(2). 도구를 사용하는 에이전트
 
 <!-- img-align: center -->
 
@@ -328,7 +329,7 @@ $$J(\theta) = \mathbb{E}_{\tau \sim p_\theta}[R(\tau)], \qquad \theta^* = \arg\m
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta}\!\left[\sum_{t=0}^{T} \Psi_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\right]$$
 
-샘플링한 토큰마다 해당 토큰의 확률을 높이는 매개변수 공간의 방향($\nabla \log \pi$)을 구합니다. 그 값을 행동의 결과가 기대보다 얼마나 좋았는지를 나타내는 $\Psi_t$로 스케일합니다.
+샘플링한 토큰마다 그 토큰이 나올 확률을 높이는 방향($\nabla \log \pi$)을 구합니다. 여기에 행동의 결과가 기대보다 얼마나 좋았는지를 나타내는 $\Psi_t$를 곱합니다.
 
 ---
 
@@ -348,7 +349,7 @@ $$\nabla_\theta \log p_\theta(\tau) = \nabla_\theta \sum_{t=0}^{T} \log \pi_\the
 
 ## 복습. 정책 그래디언트를 얻는 손실 함수
 
-이점 $A_i$를 궤적 전체에서 상수로 놓고, 음의 그래디언트가 정책 그래디언트에 해당하는 손실을 정의합니다.
+각 궤적에서 이점 $A_i$를 상수로 두고, 그래디언트에 음수를 곱하면 정책 그래디언트가 되는 손실 함수를 정의합니다.
 
 $$
 \begin{aligned}
@@ -359,7 +360,7 @@ $$
 
 $L$에 대한 그래디언트 하강은 $J$에 대한 그래디언트 상승에 해당합니다.
 
-**구현할 때는** 손실을 코드로 작성하면 자동 미분이 그래디언트를 계산합니다.
+**구현 요령**. 손실 함수만 코드로 작성하면 자동 미분으로 그래디언트를 구할 수 있습니다.
 
 ---
 
@@ -374,13 +375,13 @@ loss.backward()  # 각 매개변수의 .grad에 손실의 그래디언트를 저
 optimizer.step()  # θ ← θ - η ∇L
 ```
 
-두 번째 줄이 정책 그래디언트를 구현합니다.
+두 번째 줄에서 정의한 손실을 미분하면 부호를 제외하고 다음 정책 그래디언트를 얻습니다.
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta}\!\left[\sum_{t=0}^{T} A \, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\right]$$
 
 `loss.backward()`는 역전파로 모든 매개변수에 대해 $\partial L / \partial \theta$를 계산합니다.
 `optimizer.step()`은 매개변수를 업데이트합니다.
-강화학습의 손실 값은 0을 중심으로 분포하기도 합니다. 사전 학습에서 보는 매끄러운 지표 곡선과 다른 모양을 보일 수 있습니다.
+강화학습에서는 손실이 0을 중심으로 오르내리기도 합니다. 사전 학습에서처럼 손실이 꾸준히 줄어들기를 기대하기 어렵습니다.
 오늘날 사용하는 강화학습 알고리즘 대부분은 이 계산을 변형한 것입니다.
 
 ---
@@ -408,7 +409,7 @@ Ray 같은 프로세스 관리 라이브러리가 두 그룹의 데이터 흐름
 
 ---
 
-## 동기 방식. 생성과 학습에 GPU 공유
+## 동기 학습에서 생성과 학습에 같은 GPU 쓰기
 
 <!-- cite-right: noukhovitch2024asynchronous -->
 
@@ -452,9 +453,9 @@ Ray 같은 프로세스 관리 라이브러리가 두 그룹의 데이터 흐름
 <line x1="126" y1="54" x2="126" y2="266" stroke="#e5e7eb" stroke-width="1.6"/>
 <!-- Lane labels -->
 <g text-anchor="end">
-<text x="112" y="114" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
+<text x="112" y="110" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
 <text x="112" y="131" font-size="12.5" fill="#6b7280">공유</text>
-<text x="112" y="196" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
+<text x="112" y="192" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
 <text x="112" y="213" font-size="12.5" fill="#6b7280">공유</text>
 </g>
 <!-- Step 0: Gen 0 + Switch -->
@@ -506,7 +507,7 @@ Ray 같은 프로세스 관리 라이브러리가 두 그룹의 데이터 흐름
 
 ---
 
-## 중간 방식. GPU를 분리한 온-정책 학습
+## GPU를 분리하고 온-정책 학습 유지하기
 
 <!-- cite-right: noukhovitch2024asynchronous -->
 
@@ -550,9 +551,9 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 <line x1="126" y1="54" x2="126" y2="266" stroke="#e5e7eb" stroke-width="1.6"/>
 <!-- Lane labels -->
 <g text-anchor="end">
-<text x="112" y="114" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
+<text x="112" y="110" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
 <text x="112" y="131" font-size="12.5" fill="#6b7280">추론</text>
-<text x="112" y="196" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
+<text x="112" y="192" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
 <text x="112" y="213" font-size="12.5" fill="#6b7280">학습</text>
 </g>
 <!-- Step 0: Slot 1 (Gen 0 / Idle) -->
@@ -603,7 +604,7 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 ---
 
-## 비동기 방식. 오프-정책 학습
+## 비동기 방식으로 오프-정책 학습하기
 
 <!-- cite-right: noukhovitch2024asynchronous -->
 
@@ -647,9 +648,9 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 <line x1="126" y1="54" x2="126" y2="276" stroke="#e5e7eb" stroke-width="1.6"/>
 <!-- Lane labels -->
 <g text-anchor="end">
-<text x="112" y="114" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
+<text x="112" y="110" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 1</text>
 <text x="112" y="131" font-size="12.5" fill="#6b7280">액터</text>
-<text x="112" y="196" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
+<text x="112" y="192" font-family="Noto Sans KR,sans-serif" font-size="17" font-weight="700" fill="#16213e">GPU 2</text>
 <text x="112" y="213" font-size="12.5" fill="#6b7280">학습자</text>
 </g>
 <!-- Step 0: Warmup -->
@@ -717,11 +718,11 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 **이론적인 온-정책 방식**에서는 생성과 업데이트를 번갈아 합니다.
 
-응답 배치에 점수를 매긴 뒤, 한 에폭에서 몇 에폭까지 업데이트에 사용하고 버립니다.
+배치에 담긴 응답을 채점하고, 그 배치로 한 번 또는 몇 번만 학습한 뒤 버립니다.
 
-**실제 비동기 방식**에서는 처리량을 높이기 위해 다른 GPU 그룹에서 생성과 학습을 동시에 실행합니다. 생성 모델은 학습 모델보다 1~N 스텝 뒤처질 수 있습니다.
+**비동기 학습**에서는 GPU를 두 그룹으로 나눠 생성과 학습을 동시에 진행합니다. 처리량은 늘지만 생성 모델이 학습 모델보다 1~N스텝 뒤처질 수 있습니다.
 
-완전히 온-정책으로 동작하면 생성이나 학습 중 한쪽 GPU가 대기합니다. 데이터가 조금 오래된 정도의 오프-정책 편차는 대개 허용할 수 있습니다.
+온-정책을 엄격히 지키면 한쪽 GPU 그룹이 다른 쪽을 기다려야 합니다. 대개는 조금 전 모델이 생성한 데이터로 학습해도 큰 문제가 없습니다.
 
 </div>
 
@@ -927,7 +928,7 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 <text x="62" y="212" text-anchor="end" font-family="Noto Sans KR,sans-serif" font-size="14.5" font-weight="700" fill="#b42336">S4</text>
 <path d="M 79 190 H 104 V 224 H 79 Q 74 224 74 219 V 195 Q 74 190 79 190 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
 <rect x="104" y="190" width="938" height="34" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="116" y="212" font-size="13.5" font-weight="600" fill="#1e3a8a">긴 응답(예시로 32K 토큰 또는 도구 호출 200회)</text>
+<text x="116" y="212" font-size="13.5" font-weight="600" fill="#1e3a8a">긴 응답(32K 토큰 또는 도구 호출 200회 등)</text>
 <path d="M 1042 190 H 1079 Q 1084 190 1084 195 V 219 Q 1084 224 1079 224 H 1042 Z" fill="#b42336"/>
 <text x="1063" y="211" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">EOS</text>
 <text x="62" y="256" text-anchor="end" font-family="Noto Sans KR,sans-serif" font-size="14.5" font-weight="700" fill="#6b7280">S5</text>
@@ -983,7 +984,7 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 <!-- columns: 45/55 -->
 <!-- valign: center -->
-## 오래 걸리는 생성 때문에 대기하는 GPU
+## 긴 응답을 기다리는 동안 GPU가 쉬는 이유
 
 <!-- cite-right: teamolmo2025olmo3 -->
 
@@ -1010,14 +1011,14 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 | Olmo 3 강화학습 인프라 | 초당 토큰 수 |
 |---|---:|
-| Olmo 2 기준 | 881 |
+| Olmo 2 기준선 | 881 |
 | 연속 배치 처리 추가 | 975 |
 | 스레드 처리 개선 | 1,358 |
 | 생성 중 가중치 업데이트 추가 | **2,949** |
 
 **연속 배치 처리**는 시퀀스 하나가 끝나자마자 빈 자리에 새 프롬프트를 넣습니다.
 
-**생성 중 가중치 업데이트**는 생성을 멈추거나 KV 캐시를 버리지 않고 새 가중치를 불러옵니다. 처리량이 가장 크게 늘지만, 한 응답 안의 토큰이 서로 다른 가중치에서 생성될 수 있습니다.
+**생성 중 가중치 갱신**은 응답을 계속 생성하면서 KV 캐시를 유지한 채 새 가중치를 불러옵니다. 처리량이 가장 크게 늘지만 한 응답 안에서도 토큰마다 사용한 가중치가 다를 수 있습니다.
 
 </div>
 
@@ -1042,7 +1043,7 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 ---
 
-## 생성 중 가중치 갱신. 서로 다른 속도로 움직이는 액터와 학습자
+## 생성 도중 가중치를 갱신하면 액터와 학습자의 시점이 달라진다
 
 <!-- cite-right: piche2025pipelinerl -->
 
@@ -1229,7 +1230,7 @@ GPU가 학습과 추론 사이를 오갈 때마다 전환 비용이 듭니다. �
 
 ---
 
-## 코드로 보는 학습 스텝 한 번
+## 코드로 보는 강화학습 한 스텝
 
 ```python
 # 1. 추론 엔진에서 응답을 샘플링합니다(의사 코드).
@@ -1402,7 +1403,7 @@ sampler.load_weights(model)
 강화학습에는 **두 엔진**이 쓰입니다. 학습자(TorchTitan, Megatron, FSDP)는 $\log p$를 다시 계산하고 샘플러(vLLM, SGLang)는 $\log q$를 전달합니다.
 
 - **가중치와 토큰이 모두 같아도** $\log p$와 $\log q$가 다를 수 있습니다.
-- **작은 오차가 중요한 이유**. 정책 그래디언트의 비율 $p/q = \exp(\log p - \log q)$는 로그 확률 차이를 지수적으로 증폭합니다. 차이가 $0.1$이면 $p/q$가 약 $\sim 10\%$만큼 달라집니다. PPO 클리핑 폭($\pm 0.2$)의 절반입니다. MoE에서는 작은 로짓 차이로도 선택되는 전문가가 바뀝니다.
+- **작은 오차가 중요한 이유**. 정책 그래디언트에 쓰이는 확률비 $p/q = \exp(\log p - \log q)$는 로그 확률 차이를 지수적으로 증폭합니다. 차이가 $0.1$이면 $p/q$가 $\sim 10\%$만큼 달라집니다. PPO 클리핑 폭($\pm 0.2$)의 절반입니다. MoE에서는 작은 로짓 차이로도 선택되는 전문가가 바뀝니다.
 
 |||
 
@@ -1432,15 +1433,15 @@ sampler.load_weights(model)
 
 $$
 \begin{aligned}
-p_v &= \pi_{\theta}^{\text{train}}(v \mid x, a_{<t}) && \text{learner: current weights, training engine} \\
-q_v &= \pi_{\tilde{\theta}}^{\text{infer}}(v \mid x, a_{<t}) && \text{sampler: synced weights, inference engine}
+p_v &= \pi_{\theta}^{\text{train}}(v \mid x, a_{<t}) && \text{학습자(현재 가중치, 학습 엔진)} \\
+q_v &= \pi_{\tilde{\theta}}^{\text{infer}}(v \mid x, a_{<t}) && \text{샘플러(마지막으로 동기화한 가중치, 추론 엔진)}
 \end{aligned}
 $$
 
 **학습과 추론의 불일치**(TIM)는 $q \neq p$일 때 생깁니다. 원인은 크게 두 가지입니다.
 
 - **가중치 지연**. 마지막 동기화 이후 학습자의 가중치가 바뀌므로 $\tilde{\theta} \neq \theta$입니다.
-- **수치 계산 차이**. 커널, 정밀도, 병렬 처리 방식이 다르거나 KV 캐시를 양자화하면 접두 문맥의 키와 값을 처리할 때 오차가 생길 수 있습니다. 이 경우 $\tilde{\theta} = \theta$여도 $\pi^{\text{infer}} \neq \pi^{\text{train}}$입니다. [Yao 등](https://fengyao.notion.site/off-policy-rl)과 [@marek2026score]를 참고하세요.
+- **수치 계산 차이**. 커널, 정밀도, 병렬 처리 방식이 다르면 계산 결과가 달라집니다. KV 캐시를 양자화해 접두 문맥의 키와 값을 더 적은 비트로 저장할 때도 차이가 생깁니다. 이 경우 $\tilde{\theta} = \theta$여도 $\pi^{\text{infer}} \neq \pi^{\text{train}}$입니다. [Yao 등](https://fengyao.notion.site/off-policy-rl)과 [@marek2026score]를 참고하세요.
 
 
 ---
@@ -1451,11 +1452,11 @@ $$
 
 <!-- img-align: center -->
 
-![샘플러 양자화를 왼쪽에서 오른쪽으로 강하게 적용하면서 Qwen3-30B-A3B-Base를 수학 문제로 강화학습했다. W/A는 가중치와 활성값, KV는 KV 캐시다. FP8 샘플러에서는 기본 정책 그래디언트(PG)가 안정적이다. FP4 KV 캐시에서는 200스텝 안에 붕괴한다. INT8 가중치와 INT4 KV 캐시에서는 점수 센터링(SC)이 정확도 30%, TIS가 12%, 나머지 방법은 5% 미만이다.](assets/score-centering-30b-quantization.png)
+![Qwen3-30B-A3B-Base를 수학 문제로 강화학습한 결과다. 오른쪽으로 갈수록 샘플러를 더 낮은 정밀도로 양자화했다. W/A는 가중치와 활성값, KV는 KV 캐시다. FP8 샘플러에서는 기본 정책 그래디언트(PG)가 안정적이다. KV 캐시를 FP4로 바꾸면 PG 학습이 200스텝 안에 붕괴한다. INT8 가중치와 INT4 KV 캐시에서는 점수 센터링(SC)이 정확도 30%, TIS가 12%, 나머지 방법은 5% 미만이다.](assets/score-centering-30b-quantization.png)
 
 ---
 
-## 불일치를 시각화하기
+## MiniMax-M1의 학습 확률과 추론 확률 비교
 
 <!-- cite-right: minimax2025minimax_m1 -->
 
@@ -1556,7 +1557,7 @@ $$
 
   <!-- Minimal callout card -->
   <rect x="530" y="36" width="430" height="186" rx="14" fill="#ffffff" stroke="#e8676a" stroke-width="2"/>
-  <text x="556" y="72" font-family="Noto Sans KR,sans-serif" font-size="22" font-weight="700" fill="#8f1d2c">LM head: BF16 → FP32</text>
+  <text x="556" y="72" font-family="Noto Sans KR,sans-serif" font-size="22" font-weight="700" fill="#8f1d2c">LM 헤드: BF16 → FP32</text>
   <text x="556" y="104" font-size="14.5" fill="#1e293b">20만 개 어휘로 투영하기 직전의</text>
   <text x="556" y="125" font-size="14.5" fill="#1e293b">활성값이 커서 엔진 간 BF16 반올림</text>
   <text x="556" y="146" font-size="14.5" fill="#1e293b">오차가 더 커졌습니다.</text>
@@ -1579,17 +1580,17 @@ $$
 
 ## 비동기 학습이 실제로 추정하는 값
 
-목표로 삼는 그래디언트는 학습자에서 샘플을 뽑습니다.
+목표로 하는 정책 그래디언트를 구하려면 학습자의 현재 분포에서 응답을 뽑아야 합니다.
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{a \sim p_\theta}\left[ A \sum_{t=1}^{T} \nabla_\theta \log p_\theta(a_t \mid x, a_{<t}) \right]$$
 
 <!-- step -->
 
-실제 구현에서는 샘플러에서 샘플을 뽑고, 학습자에 대해 미분합니다.
+실제로는 샘플러의 분포에서 응답을 뽑고 학습자의 매개변수에 대해 미분합니다.
 
 $$\hat{g} = \mathbb{E}_{a \sim q}\left[ A \sum_{t=1}^{T} \nabla_\theta \log p_\theta(a_t \mid x, a_{<t}) \right]$$
 
-$q \neq p$이면 두 값이 다릅니다. 토큰 자체와 그 앞에 놓인 접두 문맥이 모두 목표 분포와 다른 곳에서 샘플링되기 때문입니다.
+$q \neq p$이면 두 값은 일반적으로 다릅니다. 토큰과 그 앞의 접두 문맥을 모두 목표 분포와 다른 분포에서 뽑기 때문입니다.
 
 ---
 
@@ -1619,7 +1620,7 @@ w(a) &= \frac{p_\theta(a \mid x)}{q(a \mid x)} = \prod_{t=1}^{T} \frac{p_\theta(
 - **$q \neq p$이면 중요도 가중치에 분산이 생깁니다.** 평균은 $1$이지만 대부분의 가중치가 $1$보다 작고 일부는 $1$보다 훨씬 커질 수 있어 유효 배치 크기가 줄어듭니다.
 - **분산은 시퀀스 길이 $T$에 따라 지수적으로 커집니다.** 토큰별 확률비 $T$개를 곱하면 토큰 하나의 불일치에서 생기는 분산 $\sigma^2$가 작아도 누적됩니다.
 
-$$\mathbb{E}_q[w(a)^2] \approx (1 + \sigma^2)^T \qquad (\sigma^2 = 0.005 \;\Rightarrow\; 1.65\text{ at }T=100,\;\; 4.6 \times 10^8\text{ at }T=4{,}000)$$
+$$\mathbb{E}_q[w(a)^2] \approx (1 + \sigma^2)^T \qquad (\sigma^2 = 0.005 \;\Rightarrow\; T=100\colon 1.65,\;\; T=4{,}000\colon 4.6 \times 10^8)$$
 
 $\mathbb{E}_q[\log w(a)] = -D_{\text{KL}}(q \,\|\, p) \propto -T$이므로 대부분의 응답은 $w(a) \approx 0$이 되어 학습에 거의 기여하지 못합니다. 반면 드물게 나타나는 큰 가중치가 그래디언트를 급격히 키웁니다.
 
@@ -1643,7 +1644,7 @@ $$w_t = \frac{p_\theta(a_t \mid x, a_{<t})}{q(a_t \mid x, a_{<t})}, \qquad \tild
 
 ---
 
-## 코드로 보는 절단된 중요도 샘플링
+## 코드로 보는 절단 중요도 샘플링
 
 실제 LLM 강화학습 시스템은 TIS를 정책 그래디언트 손실의 토큰별 보정 가중치로 사용합니다.
 
@@ -1695,13 +1696,13 @@ VeRL, TRL, OpenRLHF, SkyRL, OAT 등 주요 오픈소스 강화학습 프레임�
 
 <!-- valign: center -->
 ## 이 사례를 선택한 이유
-강화학습 기초 과정에서 배운 정책 그래디언트 수학을 학습과 추론 프레임워크가 다른 오늘날의 비동기 시스템에 다시 적용해 볼 수 있습니다.
+강화학습 입문 과정에서 배운 정책 그래디언트의 수학적 원리를 학습과 추론에 서로 다른 프레임워크를 쓰는 비동기 환경에 적용해 볼 수 있습니다.
 
 ---
 
-## 복습. 정책 그래디언트는 점수의 합으로 계산한다
+## 복습. 토큰별 점수로 정책 그래디언트 구하기
 
-응답 하나의 정책 그래디언트는 다음과 같습니다.
+응답마다 토큰별 점수를 더하고 이점을 곱한 뒤 기댓값을 구하면 정책 그래디언트를 얻습니다.
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{a \sim p_\theta}\left[ A \sum_{t=1}^{T} \nabla_\theta \log p_\theta(a_t \mid x, a_{<t}) \right]$$
 
@@ -1717,13 +1718,13 @@ $$\nabla_\theta J(\theta) = \mathbb{E}_{a \sim p_\theta}\left[ A \sum_{t=1}^{T} 
 
 <!-- cite-right: williams1992simple -->
 
-한 위치에서 학습자 분포에 대한 점수의 기댓값을 합으로 나타냅니다.
+한 위치에서 학습자 분포를 따라 토큰을 뽑을 때 점수의 기댓값을 구해 봅시다.
 
 $$\mathbb{E}_{v \sim p}[\boldsymbol{\xi}_v] = \sum_{v \in \mathcal{V}} p_v \, \nabla_\theta \log p_v$$
 
 <div class="shorthand-note">
 
-$p_v = p_\theta(v \mid x, a_{\lt t})$는 해당 위치에 토큰 $v$가 나올 학습자 확률입니다. 간단히 쓰기 위해 $\theta$를 생략합니다. $\mathcal{V}$는 어휘 집합입니다.
+$p_v = p_\theta(v \mid x, a_{\lt t})$는 해당 위치에서 학습자가 토큰 $v$에 부여한 확률입니다. 간단히 쓰기 위해 $\theta$를 생략합니다. $\mathcal{V}$는 어휘 집합입니다.
 
 </div>
 
@@ -1741,7 +1742,7 @@ $$= \nabla_\theta \sum_{v \in \mathcal{V}} p_v = \nabla_\theta 1 = \mathbf{0}$$
 
 <!-- step -->
 
-이 때문에 기준선을 추가해도 기댓값이 바뀌지 않습니다. $\mathbb{E}[b(x) \, \boldsymbol{\xi}_{a_t}] = b(x) \cdot \mathbf{0}$입니다. 기댓값과 점수가 **같은 분포**를 사용한다는 조건이 필요합니다.
+따라서 $\mathbb{E}[b(x) \, \boldsymbol{\xi}_{a_t}] = b(x) \cdot \mathbf{0}$입니다. **점수를 계산하는 분포와 기댓값을 구하는 분포가 같으면** 보상에서 기준선을 빼도 정책 그래디언트의 기댓값은 그대로입니다.
 
 ---
 
@@ -1759,7 +1760,7 @@ $$\bar{\boldsymbol{\xi}} = \mathbb{E}_{v \sim q}[\boldsymbol{\xi}_v] = \sum_{v \
 
 <!-- step -->
 
-앞과 같은 로그 미분 항등식을 적용합니다.
+앞서 사용한 로그 미분 항등식을 다시 적용합니다.
 
 $$\bar{\boldsymbol{\xi}} = \sum_{v \in \mathcal{V}} q_v \, \nabla_\theta \log p_v = \sum_{v \in \mathcal{V}} \frac{q_v}{p_v} \, \nabla_\theta p_v$$
 
@@ -1777,7 +1778,7 @@ $$\hat{g} = \mathbb{E}_{a \sim q}\left[ \sum_{t} A \, \boldsymbol{\xi}_{a_t} \ri
 
 <!-- step -->
 
-시퀀스를 토큰 하나씩 생성하므로 각 항을 접두 문맥에 대한 기댓값과 해당 토큰부터 끝까지에 대한 기댓값으로 나눕니다.
+토큰을 하나씩 생성하므로 기댓값을 두 단계로 나눠 계산할 수 있습니다. 먼저 접두 문맥을 고정한 채 남은 토큰에 대해 평균을 구한 뒤, 가능한 접두 문맥 전체에 대해 다시 평균을 구합니다.
 
 $$\hat{g} = \sum_{t} \mathbb{E}_{a_{<t} \sim q}\Big[ \mathbb{E}_{a_{\geq t} \sim q}\big[ A \, \boldsymbol{\xi}_{a_t} \big] \Big]$$
 
@@ -1806,12 +1807,12 @@ $$
 샘플러 분포에도 같은 항등식을 적용합니다. 이때 $\mathbb{E}_q[\boldsymbol{\xi}_{a_t}] = \bar{\boldsymbol{\xi}}$입니다.
 
 $$
-\mathbb{E}_q[A \, \boldsymbol{\xi}_{a_t}] = \mathbb{E}_q[A] \, \mathbb{E}_q[\boldsymbol{\xi}_{a_t}] + \text{Cov}_q(A, \boldsymbol{\xi}_{a_t}) = \underbrace{\mathbb{E}_q[A] \, \bar{\boldsymbol{\xi}}}_{\text{drift}} + \underbrace{\text{Cov}_q(A, \boldsymbol{\xi}_{a_t})}_{\text{signal}}
+\mathbb{E}_q[A \, \boldsymbol{\xi}_{a_t}] = \mathbb{E}_q[A] \, \mathbb{E}_q[\boldsymbol{\xi}_{a_t}] + \text{Cov}_q(A, \boldsymbol{\xi}_{a_t}) = \underbrace{\mathbb{E}_q[A] \, \bar{\boldsymbol{\xi}}}_{\text{드리프트}} + \underbrace{\text{Cov}_q(A, \boldsymbol{\xi}_{a_t})}_{\text{학습 신호}}
 $$
 
 <!-- step -->
 
-공분산은 어떤 토큰이 어떤 결과로 이어졌는지 반영합니다. 드리프트는 이점의 평균에만 의존합니다.
+공분산은 토큰 선택과 결과 사이의 관계를 나타냅니다. 드리프트는 개별 토큰의 성과와 무관하며 이점의 평균에 따라 달라집니다.
 
 ---
 
@@ -1819,7 +1820,7 @@ $$
 
 <!-- cite-right: marek2026score -->
 
-드리프트 $\mathbb{E}_q[A] \, \bar{\boldsymbol{\xi}}$는 이점의 평균에만 의존하므로 어떤 토큰을 뽑아도 가중치를 같은 방향으로 움직입니다.
+접두 문맥이 같으면 드리프트 $\mathbb{E}_q[A] \, \bar{\boldsymbol{\xi}}$는 어떤 토큰을 뽑든 가중치를 같은 방향으로 움직입니다.
 
 이 항은 학습자의 가중치를 오래됐거나 양자화된 샘플러 쪽으로 끌어당길 수 있습니다. 그 영향이 누적되면 학습이 불안정해집니다.
 
@@ -1827,7 +1828,7 @@ $$
 
 ## 점수 센터링. 점수에서 기준선 빼기
 
-기준선은 보상을 중심화합니다. 점수 센터링은 토큰별 로그 확률의 그래디언트인 점수에서 샘플러 분포에 따른 기댓값을 뺍니다.
+보상에서 기준선을 빼듯이, 점수 센터링에서는 각 토큰의 점수에서 샘플러 분포로 구한 평균 점수를 뺍니다.
 
 $$\tilde{\boldsymbol{\xi}}_{a_t} = \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}$$
 
@@ -1839,7 +1840,7 @@ $$\tilde{\boldsymbol{\xi}}_{a_t} = \boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi
 
 <!-- step -->
 
-접두 문맥을 고정하고 어휘 전체를 합한 값이 $\bar{\boldsymbol{\xi}}$입니다. 따라서 어떤 토큰을 샘플링해도 같습니다.
+$\bar{\boldsymbol{\xi}}$는 접두 문맥을 고정한 채 어휘 전체의 점수를 샘플러의 확률로 가중 평균한 값입니다. 어떤 토큰을 뽑아도 이 값은 같습니다.
 
 $$\mathbb{E}_q[\tilde{\boldsymbol{\xi}}_{a_t}] = \mathbb{E}_q[\boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}}] = \mathbb{E}_q[\boldsymbol{\xi}_{a_t}] - \bar{\boldsymbol{\xi}} = \bar{\boldsymbol{\xi}} - \bar{\boldsymbol{\xi}} = \mathbf{0}$$
 
@@ -1871,11 +1872,11 @@ $$
 
 ---
 
-## 정리. 중심을 맞춘 점수에서 손실 함수까지
+## 점수 센터링을 손실 함수로 표현하기
 
 기본 정책 그래디언트는 샘플링한 토큰의 점수를 사용합니다. 점수 센터링은 위치마다 어휘 전체에서 샘플러 확률로 가중한 평균 점수를 뺍니다.
 
-$$\hat{g}_{\text{centered}} = \mathbb{E}_{a \sim q}\left[ A \sum_{t=1}^{T} \Big( \underbrace{\boldsymbol{\xi}_{a_t}}_{\text{sampled token}} - \underbrace{\sum_{v \in \mathcal{V}} q_v \, \boldsymbol{\xi}_v}_{\bar{\boldsymbol{\xi}}\text{, all tokens}} \Big) \right]$$
+$$\hat{g}_{\text{centered}} = \mathbb{E}_{a \sim q}\left[ A \sum_{t=1}^{T} \Big( \underbrace{\boldsymbol{\xi}_{a_t}}_{\text{뽑은 토큰}} - \underbrace{\sum_{v \in \mathcal{V}} q_v \, \boldsymbol{\xi}_v}_{\bar{\boldsymbol{\xi}}\text{, 전체 어휘}} \Big) \right]$$
 
 <div class="shorthand-note">
 
@@ -1897,15 +1898,18 @@ $$\ell_t = -A \Big( \log p_{a_t} - \sum_{v \in \mathcal{V}} q_v \log p_v \Big)$$
 
 ---
 
+<!-- class: content-tight -->
 ## 실전에서 점수 센터링 계산하기
 
-전체 어휘의 $q$를 전송하기는 어렵습니다. 어휘 15만 2천 개에 FP32를 쓰고 32K 토큰씩 1,024회 롤아웃하면 전송량은 $\approx$ 20TB입니다. $\bar{\boldsymbol{\xi}} = \sum_{v \in \mathcal{V}} q_v \, \boldsymbol{\xi}_v$를 근사하는 방법은 두 가지입니다.
+어휘 15만 2천 개의 확률 $q$를 FP32로 전송하면 32K 토큰짜리 롤아웃 1,024개에 필요한 데이터는 $\approx$ 20TB입니다.
 
-- **상위 $k$개 이용**($k = 128$, Marek과 Ryabinin). 샘플러의 상위 $k$개 토큰 집합 $H$의 ID와 확률을 기록합니다. 나머지 분포의 크기를 조정해 $H$에 반영합니다. 추가 분산은 없고 꼬리 부분의 편향은 작으며 추가 비용은 $<1\%$입니다.
+$\bar{\boldsymbol{\xi}} = \sum_{v \in \mathcal{V}} q_v \, \boldsymbol{\xi}_v$를 근사하는 방법은 두 가지입니다.
+
+- **확률이 높은 토큰 $k$개 이용**($k = 128$, Marek과 Ryabinin). 샘플러의 상위 $k$개 토큰 집합 $H$의 ID와 확률을 기록합니다. 나머지 분포의 크기를 조정해 $H$에 반영합니다. 분산은 늘지 않고 꼬리 편향은 작습니다. 추가 비용은 $<1\%$입니다.
 
 $$\bar{\boldsymbol{\xi}} \approx \sum_{v \in H} (q_v - \rho \, p_v) \, \boldsymbol{\xi}_v, \qquad \rho = \frac{1 - \sum_{v \in H} q_v}{1 - \sum_{v \in H} p_v}$$
 
-- **토큰 표본을 이용한 몬테카를로 추정**($K = 8$, Tinker). $v_1, \dots, v_K \sim q$를 뽑습니다. **불편 추정량**이라 평균 드리프트가 0이고, 실수 없이 토큰 ID $K$개만 보냅니다. 분산 증가분은 $+1/K$이며 $K = 8$이면 $+12.5\%$입니다.
+- **토큰 표본을 이용한 몬테카를로 추정**($K = 8$, Tinker). $v_1, \dots, v_K \sim q$를 뽑습니다. **불편 추정량**이라 평균 드리프트가 0이고, 부동소수점 확률값 대신 토큰 ID $K$개만 보냅니다. 분산의 상대 증가율은 $+1/K$이며 $K = 8$이면 $+12.5\%$입니다.
 
 $$\bar{\boldsymbol{\xi}} \approx \frac{1}{K} \sum_{j=1}^{K} \boldsymbol{\xi}_{v_j}$$
 
@@ -1937,7 +1941,7 @@ $$\bar{\boldsymbol{\xi}} \approx \frac{1}{K} \sum_{j=1}^{K} \boldsymbol{\xi}_{v_
 ---
 
 
-## 최근 알고리즘의 주된 차이. 로그 비율을 클리핑하는 방법
+## 알고리즘마다 로그 확률비를 어떻게 제한할까?
 
 <!-- cite-right: marek2026score -->
 
@@ -1973,7 +1977,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 
 </div>
 
-**점수 센터링만 쓰면(2행) 유효하지만 편향은 남습니다 [@dai2026score].** 4행은 편향도 없습니다. SC는 출력 로짓 그래디언트에서 $p \to q$로 바꿔 모든 층에 역전파하므로 보상이 일정하면($A = 1$) 평균 그래디언트가 $\mathbf{0}$이 됩니다. 3행처럼 SC 뒤에 IS를 적용하면 이 상쇄 효과가 사라집니다.
+**점수 센터링만 쓰면(2행) 유효하지만 편향은 남습니다 [@dai2026score].** 4행은 편향도 없습니다. SC는 출력 로짓 그래디언트에서 분포를 $p \to q$로 바꿔 모든 층에 역전파하므로 보상이 일정하면($A = 1$) 평균 그래디언트가 $\mathbf{0}$이 됩니다. 3행처럼 SC 뒤에 IS를 적용하면 이 상쇄 효과가 사라집니다.
 
 ---
 
@@ -1995,7 +1999,7 @@ $$(e_{a_t} - p) - (q - p) = e_{a_t} - q$$
 |||
 
 <div class="fig">
-<img src="assets/sampler-replay-fig1.png" alt="직통 추정기로 샘플러의 은닉 상태와 로짓을 학습자에 재현하는 구조. Qwen3-4B의 Sokoban과 DAPO 검증 곡선에서 Sampler Replay와 ATW의 조합이 SC 단독 및 SC와 TIS의 조합보다 우수하다.">
+<img src="assets/sampler-replay-fig1.png" alt="직선 통과 추정기(STE)로 샘플러의 은닉 상태와 로짓을 학습자에 재현하는 구조. Qwen3-4B의 Sokoban과 DAPO 검증 곡선에서 Sampler Replay와 ATW의 조합이 SC 단독 및 SC와 TIS의 조합보다 우수하다.">
 <p class="fig-caption">Sampler Replay 구조와 양자화한 모델의 RLVR 벤치마크(<a href="https://arxiv.org/abs/2611.41862">arXiv:2611.41862</a>)</p>
 </div>
 
@@ -2024,7 +2028,7 @@ StableReinforce가 점수 센터링을 쓰는지 알아낼 수 있을까요?
 
 ---
 
-## Tinker의 LoRA와 랭크 1로 로짓 그래디언트를 읽는 원리
+## Tinker에서 랭크 1 LoRA로 로짓 그래디언트 구하기
 
 - **LoRA**는 기본 가중치 행렬 $W_0$를 고정하고 작은 저랭크 행렬만 학습합니다. 업데이트한 가중치는 $W' = W_0 + B A$입니다($B \in \mathbb{R}^{d_{\text{out}} \times r}$, $A \in \mathbb{R}^{r \times d_{\text{in}}}$).
 - **Tinker가 LoRA를 쓰는 이유**. 하나의 기본 모델을 공유해 여러 강화학습 작업을 동시에 실행할 수 있습니다. 한 스텝만 학습한 뒤에도 작은 어댑터 가중치를 내려받을 수 있습니다.
@@ -2041,17 +2045,17 @@ $$\nabla_b \mathcal{L} = (a^\top h)\,\nabla_z \mathcal{L}$$
 
 ## 그래디언트로 손실 함수 역추적하기
 
-<!-- footnote-right: [Marek의 연속 게시물](https://x.com/mrtnm/status/2114145574987702525) -->
+<!-- footnote-right: [Marek의 분석 글](https://x.com/mrtnm/status/2114145574987702525) -->
 
 <!-- columns: 55/45 -->
 
 Tinker는 손실 함수와 ‘안정성 정보’의 내용을 공개하지 않습니다. 업데이트를 한 번 수행한 뒤 가중치를 내려받을 수는 있습니다.
 
-**1단계. 원래 그래디언트 복원.** Tinker에 SGD가 없으므로 Adam에서 $\epsilon = 10{,}000$을 설정합니다. 이 항이 Adam의 2차 모멘트 항보다 훨씬 큽니다.
+**1단계. 원래 그래디언트 복원.** Tinker에 SGD가 없으므로 Adam에서 $\epsilon = 10{,}000$을 설정합니다. 이렇게 하면 분모에서 2차 모멘트의 영향이 작아져 가중치 변화량이 그래디언트에 거의 비례합니다.
 
 $$\Delta w \approx -\frac{\text{lr} \cdot g}{\epsilon}$$
 
-**2단계. 로짓 공간에서 읽기.** Qwen3.5-4B의 언임베딩 층에 랭크 1 LoRA 어댑터를 학습합니다. $B$에 대한 그래디언트는 로짓에 대한 그래디언트의 상수배입니다.
+**2단계. 로짓 공간에서 읽기.** Qwen3.5-4B의 출력층(언임베딩 층)에 랭크 1 LoRA 어댑터를 학습합니다. $B$에 대한 그래디언트는 로짓에 대한 그래디언트의 상수배입니다.
 
 |||
 
@@ -2061,20 +2065,20 @@ $$\Delta w \approx -\frac{\text{lr} \cdot g}{\epsilon}$$
 
 ## Tinker에서 로짓과 그래디언트 비교
 
-<!-- footnote-right: [Marek의 연속 게시물](https://x.com/mrtnm/status/2114145574987702525) -->
+<!-- footnote-right: [Marek의 분석 글](https://x.com/mrtnm/status/2114145574987702525) -->
 
 <!-- columns: 32/68 -->
 
 토큰 하나로 업데이트했을 때 결과는 다음과 같습니다.
 
-- **Reinforce**에서는 로짓 248,077개 전체의 그래디언트가 0이 아닙니다.
+- **REINFORCE**에서는 로짓 248,077개 전체의 그래디언트가 0이 아닙니다.
 - **StableReinforce**에서는 로짓 8개만 움직입니다.
 
-막대의 높이는 $1/8$의 배수입니다. 세 번째 줄인 점수 센터링을 더한 Reinforce의 결과가 이와 같습니다.
+막대 높이는 $1/8$의 배수입니다. 세 번째 행에서 REINFORCE에 점수 센터링을 적용하면 두 번째 행의 StableReinforce와 정확히 일치합니다.
 
 |||
 
-![Reinforce, StableReinforce, 점수 센터링을 추가한 Reinforce에서 한 토큰으로 업데이트했을 때의 로짓 그래디언트. Marek의 게시글에서 발췌.](assets/marek-thread-logit-gradients.jpeg)
+![토큰 하나로 업데이트할 때 손실 함수에 따라 달라지는 로짓 그래디언트](assets/marek-thread-logit-gradients.jpeg)
 
 ---
 
@@ -2082,7 +2086,7 @@ $$\Delta w \approx -\frac{\text{lr} \cdot g}{\epsilon}$$
 
 <!-- class: content-tight -->
 
-<!-- footnote-right: [Marek의 연속 게시물](https://x.com/mrtnm/status/2114145574987702525) -->
+<!-- footnote-right: [Marek의 분석 글](https://x.com/mrtnm/status/2114145574987702525) -->
 
 로짓 공간에서 토큰 $v$의 점수는 $\boldsymbol{\xi}_v = \nabla_z \log p_v = e_v - p$입니다.
 
@@ -2100,13 +2104,13 @@ $$\boldsymbol{\xi}_{a_t} - \bar{\boldsymbol{\xi}} \approx (e_{a_t} - p) - \left(
 
 ## 그래디언트가 일치한다
 
-<!-- footnote-right: [Marek의 연속 게시물](https://x.com/mrtnm/status/2114145574987702525) -->
+<!-- footnote-right: [Marek의 분석 글](https://x.com/mrtnm/status/2114145574987702525) -->
 
-REINFORCE에 8개 토큰으로 근사한 점수 센터링을 더해 Tinker의 사용자 정의 손실로 구현했습니다. 모든 층에서 StableReinforce와 수치 정밀도 범위 안에서 일치했습니다.
+Tinker에서 REINFORCE에 토큰 표본 8개로 근사한 점수 센터링을 적용했습니다. 이렇게 구현한 손실 함수와 StableReinforce의 그래디언트는 모든 층에서 수치 오차 범위 안에 일치했습니다.
 
 <!-- img-align: center -->
 
-![StableReinforce의 그래디언트와 점수 센터링을 적용한 Reinforce의 그래디언트를 빼면 모든 층에서 0이다. Marek의 게시글에서 발췌.](assets/marek-thread-gradient-match.png)
+![StableReinforce와 점수 센터링을 적용한 REINFORCE의 그래디언트 차이는 모든 층에서 0이다.](assets/marek-thread-gradient-match.png)
 
 ---
 
@@ -2117,9 +2121,9 @@ REINFORCE에 8개 토큰으로 근사한 점수 센터링을 더해 Tinker의 �
 
 <!-- footnote-right: [Ricursive Intelligence](https://www.ricursive.com/ripple) -->
 
-Ricursive의 공개 가중치 모델 Ripple-65B Preview는 Olmo 3 인프라를 상당 부분 활용했습니다. 이 모델의 사후 학습 설명에 점수 센터링이 나옵니다.
+Ricursive는 Olmo 3 인프라를 활용해 매개변수 650억 개의 Ripple-65B Preview를 개발하고 가중치를 공개했습니다. 사후 학습 과정에서 점수 센터링을 사용했다고 설명합니다.
 
-> “혼합 강화학습 레시피에는 절단된 중요도 샘플링, 점수 센터링, 선형 길이 페널티를 사용합니다. 고품질의 장기 과제 합성 환경에서 학습합니다.”
+> "여러 단계에 걸쳐 과제를 수행하는 고품질 합성 환경에서 절단 중요도 샘플링, 점수 센터링, 응답 길이에 비례하는 페널티를 함께 사용했습니다."
 
 |||
 
@@ -2138,9 +2142,9 @@ Ricursive의 공개 가중치 모델 Ripple-65B Preview는 Olmo 3 인프라를 �
 
 언어 모델에 쓰이는 강화학습은 초기 심층 강화학습 알고리즘에서 크게 달라지지 않았습니다.
 
-DeepSeek R1과 GRPO 이후에도 알고리즘의 핵심은 조금씩 바뀌었습니다.
+DeepSeek R1과 GRPO가 등장한 이후에도 알고리즘 자체에는 큰 변화가 없었습니다.
 
-산업계의 강화학습에서는 새 알고리즘보다 더 많은 연산을 투입하는 경우가 흔합니다.
+현업에서는 새로운 기법을 고안하기보다 연산 자원을 더 투입해 성능을 높이는 경우가 많습니다.
 
 ---
 
@@ -2150,7 +2154,7 @@ DeepSeek R1과 GRPO 이후에도 알고리즘의 핵심은 조금씩 바뀌었�
 
 이 주제를 더 깊이 다루는 자료입니다.
 
-- **슬라이드** [강화학습 시스템 강의 한국어판](https://9bow.github.io/rlhf-book-ko/teach/rl-systems-2026/)
+- **슬라이드** [한국어 강의 자료](https://9bow.github.io/rlhf-book-ko/teach/rl-systems-2026/)
 - **강좌.** 정규 강의 14개와 질의응답, 초청 강의가 있습니다. [RLHF Book 강좌](https://9bow.github.io/rlhf-book-ko/course.html)
 - **책.** [RLHF Book 웹판](https://9bow.github.io/rlhf-book-ko/), [Manning 인쇄판](https://www.manning.com/books/reinforcement-learning-from-human-feedback)
 - **뉴스레터.** [Interconnects](https://www.interconnects.ai/)

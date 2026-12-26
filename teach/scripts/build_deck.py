@@ -27,7 +27,7 @@ import deck_assets
 
 from colloquium.build import _write_text_atomic, build_deck
 from colloquium.export import export_pdf, export_share_image
-from colloquium.parse import parse_file
+from colloquium.parse import parse_file, parse_frontmatter
 
 _OG_IMAGE_RE = re.compile(r'(<meta property="og:image" content="[^"]+">)')
 
@@ -96,6 +96,12 @@ def main(argv: list[str] | None = None) -> int:
         deck.pdf = "slides.pdf"
 
     html = build_deck(deck, output_stem="index")
+    # Colloquium generates English reference labels even for translated decks.
+    metadata, _ = parse_frontmatter(src.read_text(encoding="utf-8"))
+    if metadata.get("lang") == "ko":
+        html = html.replace('<html lang="en">', '<html lang="ko">', 1)
+        html = html.replace("<h2>References (", "<h2>참고문헌 (")
+        html = html.replace('class="colloquium-ref-url">[link]', 'class="colloquium-ref-url">[원문]')
     if generate_share_png:
         width = round(1280 * args.share_scale)
         height = round(720 * args.share_scale)
