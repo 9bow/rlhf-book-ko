@@ -19,7 +19,7 @@ skills = [
 ]
 teach = [
     # Pinned to a commit: uv.lock is gitignored, so tracking colloquium main
-    # let an upstream change break unrelated deploys. This is colloquium main
-    # with the show_animations flag (natolambert/colloquium#76); bump deliberately.
-    "colloquium @ git+https://github.com/natolambert/colloquium.git@440b85e43348bbe3a422745e2294139d3658c449",
+    # let an upstream change break unrelated deploys. Includes Copy slide PNG /
+    # PDF link buttons (#85) and mobile visibility for them (#88); bump deliberately.
+    "colloquium @ git+https://github.com/natolambert/colloquium.git@c061cba62d61128cdc7ddf93e1c3cacb1779bce4",
 ]

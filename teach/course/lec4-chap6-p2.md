@@ -509,23 +509,23 @@ The `.detach()` is critical — targets are fixed from the rollout, not somethin
 
 ---
 
-## PPO critic loss in code
+## 코드로 보는 PPO의 가치 함수 손실
 
-The value function has its **own clipping** — same idea as the policy clip, but easy to overlook. It prevents the critic from jumping too far from its rollout-time predictions in a single update:
+가치 함수에도 정책과 비슷한 **별도의 클리핑**을 적용합니다. 예측값이 업데이트 전 값에서 너무 멀어지면 학습 신호를 제한합니다.
 
 ```python
-# Current critic predictions
+# 현재 가치 함수의 예측값
 v_pred = value_net(completions)  # (B, L)
 
-# old_values: critic predictions from rollout time (before any training updates, gradient detached)
-# Clamp new predictions to stay within eps of the rollout values
+# old_values는 업데이트 전 예측값이며 그래디언트 계산에서 제외합니다.
+# 비교할 손실을 구할 때만 클리핑합니다. v_pred 자체에는 제한을 두지 않습니다.
 v_clip = torch.clamp(v_pred, old_values - eps, old_values + eps)
 vf_unclipped = 0.5 * (v_pred - targets) ** 2
 vf_clipped   = 0.5 * (v_clip - targets) ** 2
 vf_loss = torch.max(vf_unclipped, vf_clipped)
 ```
 
-`torch.max` picks the worse (more conservative) loss — if the unclipped prediction is already close to the target, the clipped version won't interfere.
+`torch.max`는 토큰마다 두 오차 중 큰 값을 선택합니다. 예측값이 클리핑 범위를 넘어 목표값에 가까워지면 원래 오차가 작아도 클리핑한 손실의 평평한 구간이 선택될 수 있습니다. 이때 해당 토큰의 그래디언트는 0입니다. 목표값에서 멀어지면 오차를 줄이는 방향으로 그래디언트가 계속 작용합니다.
 
 ---
 
