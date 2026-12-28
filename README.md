@@ -46,7 +46,9 @@
 
 ## 한국어 번역 (Korean Translation)
 
-이 저장소는 [natolambert/rlhf-book](https://github.com/natolambert/rlhf-book)의 한국어 번역본입니다.
+이 한국어판은 Nathan Lambert의 [RLHF Book](https://github.com/natolambert/rlhf-book)을 한국어로 옮긴 비공식 커뮤니티 번역본입니다. 공식 인쇄판 및 그 번역판과는 독립적으로 관리됩니다.
+
+> This is an unofficial community translation of Nathan Lambert's RLHF Book into Korean. It is maintained independently of the official print edition and its translations.
 
 - **번역자**: [9bow](https://github.com/9bow)
 - **번역 도구**: Claude Sonnet 4.6 (Anthropic)

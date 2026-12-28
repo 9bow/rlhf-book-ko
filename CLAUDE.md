@@ -122,12 +122,7 @@ The Citation block (which has a different heading level across pages — h3 on i
 
 ## Analytics Convention
 
-rlhfbook.com uses **Plausible** (`https://plausible.io/js/pa-Rr3_iGtVZcPHhxkdbyDIb.js`), which is client-side JavaScript and must appear in the `<head>` of every standalone HTML page served on the site (static hosting does not propagate `<head>` scripts to nested HTML files):
-
-- **Book & standalone pages:** included inline before `</head>` in `book/templates/html.html`, `book/templates/chapter.html`, `book/templates/library.html`, `book/templates/course.html`, `book/templates/404.html`, and `book/rl-cheatsheet/index.html`.
-- **Teaching slide decks (`teach/*`, `teach/course/*`, `teach/extras/*`):** injected automatically before `</head>` at build time by `teach/scripts/build_deck.py` (after headless Chromium exports `slides.pdf` and `share.png`). Local `colloquium serve` previews stay clean without analytics.
-
-When adding any new standalone HTML page or generator to the site, include the same Plausible snippet in `<head>` so visits are tracked.
+Keep the Korean edition independent of upstream analytics. When syncing templates or teaching slide generators, omit the Plausible script and its initialization code. Verify that built HTML pages, including slides and the RL cheatsheet, contain no upstream tracking code.
 
 ## Style Notes
 

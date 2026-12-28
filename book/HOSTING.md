@@ -61,9 +61,4 @@ Add these DNS records:
 
 ## Analytics
 
-Analytics are handled by Plausible (privacy-friendly, JS-based). The script is included in all HTML templates:
-- `book/templates/html.html` (index)
-- `book/templates/chapter.html` (chapters)
-- `book/templates/library.html` (library)
-
-Plausible tracks page views and file downloads (PDF/EPUB clicks).
+The original site uses Plausible. The Korean edition does not load the original site's analytics script on book pages or teaching slides.

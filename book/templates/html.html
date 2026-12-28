@@ -120,13 +120,6 @@ $endfor$
 <script src="copy-code.js" defer></script>
 <script src="theme.js" defer></script>
 
-<!-- Privacy-friendly analytics by Plausible -->
-<script async src="https://plausible.io/js/pa-Rr3_iGtVZcPHhxkdbyDIb.js"></script>
-<script>
-  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-  plausible.init()
-</script>
-
 </head>
 <body>
 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환" aria-pressed="false">
@@ -145,6 +138,7 @@ $endif$
 $for(author)$
 <p class="author">$author$</p>
 $endfor$
+<p>$translation-note$</p>
 <navigation-dropdown expanded="true"></navigation-dropdown>
 
 $if(abstract)$

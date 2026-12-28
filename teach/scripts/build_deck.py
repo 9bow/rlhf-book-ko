@@ -8,9 +8,7 @@ Sets site-wide defaults when omitted from deck frontmatter:
 
 Assets are copied into `out_dir/assets/` before headless Chromium renders
 `slides.pdf` and `share.png`, so every relative asset resolves cleanly and no
-build artifacts are written next to the markdown source. Plausible analytics is
-injected into `index.html` after export so headless Chromium builds stay offline
-from analytics while every published deck is tracked on rlhfbook.com.
+build artifacts are written next to the markdown source.
 """
 
 from __future__ import annotations
@@ -31,15 +29,6 @@ from colloquium.parse import parse_file, parse_frontmatter
 
 _OG_IMAGE_RE = re.compile(r'(<meta property="og:image" content="[^"]+">)')
 
-# Same Plausible snippet used across book/templates/*.html and book/rl-cheatsheet/index.html.
-_PLAUSIBLE_SNIPPET = """<!-- Privacy-friendly analytics by Plausible -->
-<script async src="https://plausible.io/js/pa-Rr3_iGtVZcPHhxkdbyDIb.js"></script>
-<script>
-  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-  plausible.init()
-</script>
-"""
-
 
 def _inject_og_dimensions(html: str, width: int, height: int) -> str:
     if 'property="og:image:width"' in html:
@@ -50,14 +39,6 @@ def _inject_og_dimensions(html: str, width: int, height: int) -> str:
         f'<meta property="og:image:height" content="{height}">'
     )
     return _OG_IMAGE_RE.sub(replacement, html, count=1)
-
-
-def _inject_plausible(html: str) -> str:
-    if "plausible.io/js/pa-" in html:
-        return html
-    if "</head>" not in html:
-        raise ValueError("Built deck HTML is missing </head>")
-    return html.replace("</head>", f"{_PLAUSIBLE_SNIPPET}</head>", 1)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -148,9 +129,6 @@ def main(argv: list[str] | None = None) -> int:
         if not share_result or not share_path.is_file() or share_path.stat().st_size == 0:
             print(f"ERROR: failed to export share image {share_path}", file=sys.stderr)
             return 1
-
-    # Inject Plausible after Chromium exports so builds do not hit plausible.io.
-    _write_text_atomic(str(html_path), _inject_plausible(html))
 
     return 0
 
