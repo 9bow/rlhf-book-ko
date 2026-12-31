@@ -338,7 +338,9 @@ $$J(\theta) = \min\left(\frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}A,
 정책 그래디언트의 이점 공식화(@eq:advantage_policy_gradient)를 다시 상기하면:
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \left[ \sum_{t=0}^T A^{\pi_\theta}(s_t, a_t) \nabla_\theta \log \pi_\theta(a_t|s_t) \right].$$ {#eq:advantage_policy_gradient_recall}
 
-이 기댓값은 $\pi_\theta$가 유도한 궤적 분포에서 샘플링된 궤적에 대해 계산되지만, 실제로는 고정된 정책 $\pi_{\theta_{\text{old}}}$에서 수집된 데이터 배치에 대해 여러 그래디언트 스텝을 취하고 싶다.
+이 기댓값은 $\pi_\theta$가 유도한 궤적 분포에서 샘플링된 궤적에 대해 계산된다.
+기존 Deep RL에서는 고정된 정책 $\pi_{\theta_{\text{old}}}$에서 수집된 데이터 배치에 대해 여러 그래디언트 스텝을 취하는 경우가 많았다.
+LLM을 위한 현대의 비동기 RL에서는 학습자 $\pi_\theta$보다 몇 스텝 뒤처진 정책 $\pi_{\theta_{\text{old}}}$가 데이터를 수집한다.
 이 분포 불일치를 보정하기 위해 중요도 가중치 $\frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}$를 곱하는데, 이는 현재 정책 대비 데이터 수집 정책에서 샘플의 가능도가 얼마나 높거나 낮은지를 반영하여 샘플을 재가중한다.
 제약 없이 이 중요도 가중 목적함수를 최적화하면 비율이 1에서 크게 벗어날 때 파괴적으로 큰 정책 업데이트가 발생할 수 있다.
 PPO는 비율을 범위 $[1-\varepsilon, 1+\varepsilon]$으로 클리핑하여 단일 업데이트에서 정책이 너무 크게 변하지 않도록 보장함으로써 이를 해결한다.
@@ -1123,11 +1125,26 @@ $$
 \kappa = \frac{1 - \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v}{1 - \sum_{v \in \mathcal{H}} \pi^{\text{learner}}_v}
 $$ {#eq:sc_topk_tail}
 
-이 분포를 사용해 점수 센터링 항을 근사합니다.
+비용이 큰 꼬리 토큰 전체의 합은 상위 $k$개 토큰만의 합으로 바꿀 수 있습니다. 어휘 전체에서 학습자 점수의 기댓값은 0이므로(@eq:sc_expected_score_learner), 이 합을 상위 집합과 꼬리 집합으로 나누면 다음과 같습니다.
 
 $$
-\bar{\boldsymbol{\xi}} \approx \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v \, \boldsymbol{\xi}_v + \kappa \sum_{v \notin \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v = \sum_{v \in \mathcal{H}} \left( \pi^{\text{sampler}}_v - \kappa \, \pi^{\text{learner}}_v \right) \boldsymbol{\xi}_v
+\begin{aligned}
+\sum_{v \in \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v + \sum_{v \notin \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v &= \mathbf{0} \\
+\sum_{v \notin \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v &= - \sum_{v \in \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v
+\end{aligned}
+$$ {#eq:sc_head_tail_swap}
+
+이 둘을 결합해 점수 센터링 항의 근사식을 정의합니다.
+
+$$
+\begin{aligned}
+\bar{\boldsymbol{\xi}} &\approx \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v \, \boldsymbol{\xi}_v + \kappa \sum_{v \notin \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v \\
+&= \sum_{v \in \mathcal{H}} \pi^{\text{sampler}}_v \, \boldsymbol{\xi}_v - \kappa \sum_{v \in \mathcal{H}} \pi^{\text{learner}}_v \, \boldsymbol{\xi}_v \\
+&= \sum_{v \in \mathcal{H}} \left( \pi^{\text{sampler}}_v - \kappa \, \pi^{\text{learner}}_v \right) \boldsymbol{\xi}_v
+\end{aligned}
 $$ {#eq:sc_topk}
+
+괄호 안의 가중치는 아래 코드에서 재가중에 사용하는 `coef`에 해당합니다.
 
 이 근사를 기존 정책 그래디언트 구현에 다음과 같이 적용할 수 있습니다.
 
@@ -1169,6 +1186,87 @@ per_token_pg_loss = -advantages * (learner_logprobs - centering)
 
 Table: 중요도 샘플링 기반 보정 방법. Marek과 Ryabinin [@marek2026score]을 바탕으로 정리했습니다. 위 첨자 ^P^는 해당 방법을 제안한 논문의 기본값, ^V^는 verl의 기본값을 나타냅니다 [@sheng2024hybridflow]. {#tbl:is_methods}
 :::
+
+#### 샘플러 학습으로 바라본 점수 센터링
+
+점수 센터링은 점수의 기댓값이 특정한 성질을 갖는 그래디언트를 얻는 데서 출발합니다. 그런 다음 이 그래디언트가 나오는 손실을 거꾸로 찾아냅니다. 하지만 다른 손실로도 같은 그래디언트를 얻을 수 있으며, 이를 통해 점수 센터링이 왜 그토록 효과적인지 다르게 해석할 수 있습니다.
+
+여기서는 Sampler Replay [@aghajohari2026sampler]를 따라, 어휘 전체를 사용하는 점수 센터링의 그래디언트가 학습자의 순전파에서 샘플러의 로짓을 재현하는 것과 수학적으로 동등함을 보입니다. 여기서 중요한 관점이 나옵니다. LLM을 위한 RL은 학습자가 아니라 샘플러를 개선하는 것을 목표로 해야 한다는 것입니다. 점수 센터링과 로짓 재현이 동등하다는 사실은 다른 연구자들도 비슷한 시기에 보였습니다([Yichuan Wang의 발표](https://yichuan-w.github.io/asset/talks/rl-reinforce-to-score-centering.html#1), [Bo Dai의 블로그 글](https://stacx-lab.github.io/blog/score-centering/), [Tufa Labs의 블로그 글](https://tufalabs.ai/research/optimizing-the-sampler/)).
+
+먼저 @eq:sc_loss 의 점수를 풀어 써서, 어휘 전체를 사용하는 점수 센터링의 목적함수와 그래디언트를 구합니다.
+
+$$
+\begin{aligned}
+\ell_t &= -A \left( \log \pi^{\text{learner}}_{a_t} - \sum_{v \in \mathcal{V}} \text{sg}\left( \pi^{\text{sampler}}_v \right) \log \pi^{\text{learner}}_v \right) \\
+-\nabla_\theta \ell_t &= A \left( \nabla_\theta \log \pi^{\text{learner}}_{a_t} - \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \nabla_\theta \log \pi^{\text{learner}}_v \right)
+\end{aligned}
+$$ {#eq:sc_loss_expanded}
+
+다음으로 전체 매개변수 $\theta$가 아니라 학습자의 로짓 $\mathbf{z}^{\text{learner}}$에 대한 그래디언트만 살펴봅니다. 여기서 $\pi^{\text{learner}} = \text{softmax}(\mathbf{z}^{\text{learner}})$입니다.
+
+$$
+\begin{aligned}
+-\nabla_{\mathbf{z}^{\text{learner}}} \ell_t &= A \Bigl( \nabla_{\mathbf{z}^{\text{learner}}} \log \text{softmax}(\mathbf{z}^{\text{learner}})_{a_t} \\
+&\qquad - \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \nabla_{\mathbf{z}^{\text{learner}}} \log \text{softmax}(\mathbf{z}^{\text{learner}})_v \Bigr)
+\end{aligned}
+$$ {#eq:sc_logit_grad}
+
+선택한 토큰 $a_t$ 또는 $v$의 로그 확률 $\log \text{softmax}(\mathbf{z})$에 대한 그래디언트 벡터를 구하기 위해, 먼저 특정 어휘 인덱스 $u$에 대한 그래디언트로 나누어 봅니다.
+
+$$
+\begin{aligned}
+\frac{\partial}{\partial z_u} \log \text{softmax}(\mathbf{z})_v &= \frac{\partial}{\partial z_u} \log \frac{e^{z_v}}{\sum_{w \in \mathcal{V}} e^{z_w}} \\
+&= \frac{\partial}{\partial z_u} \left( z_v - \log \sum_{w \in \mathcal{V}} e^{z_w} \right) \\
+&= \mathbf{1}[u = v] - \frac{e^{z_u}}{\sum_{w \in \mathcal{V}} e^{z_w}} \\
+&= \mathbf{1}[u = v] - \pi^{\text{learner}}_u
+\end{aligned}
+$$ {#eq:sc_softmax_partial}
+
+이를 벡터 $\mathbf{z}$ 전체로 일반화하면 다음과 같습니다.
+
+$$
+\nabla_{\mathbf{z}} \log \text{softmax}(\mathbf{z})_v = \mathbf{e}_v - \boldsymbol{\pi}^{\text{learner}}, \qquad \mathbf{e}_v = \text{one-hot vector for token } v
+$$ {#eq:sc_softmax_grad}
+
+이제 이 식을 점수 센터링의 그래디언트(@eq:sc_logit_grad)에 대입할 수 있습니다.
+
+$$
+\begin{aligned}
+-\nabla_{\mathbf{z}^{\text{learner}}} \ell_t &= A \left( \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{learner}} \right) - \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \left( \mathbf{e}_v - \boldsymbol{\pi}^{\text{learner}} \right) \right) \\
+&= A \left( \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{learner}} \right) - \left( \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \mathbf{e}_v - \sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \boldsymbol{\pi}^{\text{learner}} \right) \right) \\
+&= A \left( \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{learner}} \right) - \left( \underbrace{\sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v \, \mathbf{e}_v}_{= \, \boldsymbol{\pi}^{\text{sampler}}} - \boldsymbol{\pi}^{\text{learner}} \underbrace{\sum_{v \in \mathcal{V}} \pi^{\text{sampler}}_v}_{= \, 1} \right) \right) \\
+&= A \left( \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{learner}} \right) - \left( \boldsymbol{\pi}^{\text{sampler}} - \boldsymbol{\pi}^{\text{learner}} \right) \right) \\
+&= A \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{sampler}} \right)
+\end{aligned}
+$$ {#eq:sc_logit_grad_sampler}
+
+점수 센터링의 그래디언트에서 특히 흥미로운 점은 학습자의 확률이 전혀 없고 샘플러의 확률만 남는다는 것입니다. 이를 학습자에서 샘플을 뽑는 온-정책 REINFORCE의 목적함수와 비교해 봅시다.
+
+$$
+\begin{aligned}
+\ell^{\text{REINFORCE}}_t &= -A \log \pi^{\text{learner}}_{a_t}, \qquad a_t \sim \pi^{\text{learner}} \\
+-\nabla_{\mathbf{z}^{\text{learner}}} \ell^{\text{REINFORCE}}_t &= A \, \nabla_{\mathbf{z}^{\text{learner}}} \log \text{softmax}(\mathbf{z}^{\text{learner}})_{a_t} \\
+&= A \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{learner}} \right)
+\end{aligned}
+$$ {#eq:sc_reinforce_logit_grad}
+
+온-정책 REINFORCE의 목적함수는 점수 센터링과 정확히 같은 형태이며, 샘플러 대신 학습자를 사용한다는 점만 다릅니다. 따라서 점수 센터링은 *샘플러*를 기준으로 온-정책인 REINFORCE 목적함수를 *학습자*의 로짓 $\mathbf{z}^{\text{learner}}$에 적용한 것입니다.
+
+TIS 같은 기존 방법은 학습자를 기준으로 가능한 한 온-정책에 가깝게 유지하려 했습니다. 하지만 점수 센터링의 효과는 다른 목표를 시사합니다. 바로 샘플러를 기준으로 온-정책을 유지하는 것이며, Sampler Replay의 표현을 빌리면 "학습자가 아니라 샘플러를 학습하라"는 것입니다.
+
+따라서 샘플러의 로짓 $\mathbf{z}^{\text{sampler}}$로 순전파를 계산하되 그래디언트는 학습자의 로짓 $\mathbf{z}^{\text{learner}}$에 적용하면 점수 센터링의 그래디언트를 구현할 수 있습니다. 이를 위해 직선 통과 추정기(straight-through estimator, STE) [@bengio2013estimating]의 고전적인 기법을 사용합니다.
+
+$$
+\begin{aligned}
+\tilde{\mathbf{z}} &= \mathbf{z}^{\text{learner}} + \text{sg}\left( \mathbf{z}^{\text{sampler}} - \mathbf{z}^{\text{learner}} \right) \\
+\ell^{\text{replay}}_t &= -A \log \text{softmax}(\tilde{\mathbf{z}})_{a_t} \\
+-\nabla_{\mathbf{z}^{\text{learner}}} \ell^{\text{replay}}_t &= A \left( \mathbf{e}_{a_t} - \text{softmax}(\tilde{\mathbf{z}}) \right) = A \left( \mathbf{e}_{a_t} - \boldsymbol{\pi}^{\text{sampler}} \right)
+\end{aligned}
+$$ {#eq:sc_logit_replay}
+
+코드로 구현할 때는 샘플러의 로짓을 저장해 두었다가 학습자의 순전파에서 $\tilde{\mathbf{z}}$를 설정하는 데 사용하기만 하면 됩니다.
+
+점수 센터링은 이러한 재현을 로짓 수준에서만 적용한다는 점에 유의하세요. 경험적으로 학습과 추론의 불일치는 신경망 전체에서 발생하는 것으로 알려져 있습니다. 그래서 Sampler Replay [@aghajohari2026sampler]는 학습자의 여러 부분에서 샘플러를 재현하는 더 일반적인 방법을 제안합니다. 은닉 상태는 앞에서 본 직선 통과 추정기로 재현합니다. 전문가 라우팅이나 상위 $k$개 샘플링 같은 확률적 선택에서는 샘플러가 고른 전문가나 상위 $k$개 토큰을 학습자가 그대로 사용하도록 강제하면 됩니다. 이를 각각 롤아웃 라우팅 재현(Rollout Routing Replay) [@ma2025stabilizing]과 샘플링 마스크 유지(Keep Sampling Mask) [@deepseekai2025v32]라고 합니다.
 
 
 ### 예시: 근위 정책 최적화

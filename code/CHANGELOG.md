@@ -5,6 +5,10 @@ On release, entries get moved under a version heading.
 
 ## Unreleased
 
+- 2026-12-27: [PR #559](https://github.com/natolambert/rlhf-book/pull/559)에서 저장한 선호도 보상 모델을 RewardBench로 평가하는 `reward_models/eval_rewardbench.py`를 추가했습니다. 공식 섹션별 가중치를 사용하며, '더 긴 답변을 고르는' 기준선의 점수를 함께 보여 줍니다. 보상 모델 스크립트는 이제 `save_model`과 `output_dir` 설정으로 학습한 모델을 저장할 수 있습니다(기본값은 저장하지 않음). 학습 과정은 변하지 않습니다.
+
+- 2026-12-26: [PR #556](https://github.com/natolambert/rlhf-book/pull/556)에서 `transformers`의 최소 버전을 4.40.0에서 5.13.0으로 올렸습니다. 5.6.0부터 5.12.1까지의 버전은 OLMo-2 토크나이저를 불러올 때 `tokenizer.json`에 있는 규칙 대신 GPT-2의 분할 규칙을 경고 없이 적용하며, 이 때문에 No Robots의 모든 행에서 토큰 ID가 달라집니다. 이 변경은 `instruction_tuning`의 이전 결과와의 비교에 영향을 줍니다(참조 실행 `nybj8sdx`는 5.8.0을 사용). 올바른 토크나이저를 쓰면 학습 전 모델의 손실은 2.38이 아니라 약 2.10입니다. 새로 설치하는 환경에서는 이미 수정된 버전이 선택됩니다.
+
 - 2026-11-12: [PR #542](https://github.com/natolambert/rlhf-book/pull/542)에서 `binary` 보상을 0과 1로만 표시하도록 수정했습니다. 기존에는 Reasoning Gym의 부분 점수가 남아 MaxRL이 근접 오답에도 양의 이점을 부여했고, `avg_binary`가 실제 성공률보다 높게 기록됐습니다. 이 변경은 MaxRL 실행과 모든 손실에서 기록하는 `avg_binary`의 이전 결과와의 비교에 영향을 줍니다. 전체 보상, 정답·형식 점수, 다른 이점 계산은 그대로입니다. [관련 이슈 #541](https://github.com/natolambert/rlhf-book/issues/541)
 
 - 2026-09-02: [PR #528](https://github.com/natolambert/rlhf-book/pull/528)에서 정책에서 뽑은 샘플로 `KL(pi || pi_ref)`를 추정하도록 k1과 k3 추정기의 비율 방향을 수정하고, 방향을 검증하는 회귀 테스트를 추가했습니다. `beta > 0`인 설정에서는 KL 지표와 보상 페널티의 의미가 달라집니다. 저장소의 기본값인 `beta: 0.0`에는 영향이 없습니다.
