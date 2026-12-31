@@ -51,13 +51,13 @@ $$\max_\pi \; \mathbb{E}_{\tau \sim p_{\pi}} \left[ \sum_{t=0}^{T-1} \gamma^t r(
 
 ![표준 RL 루프](images/rl.png){#fig:rl width=320px .center data-dark-src="images/rl-dark.png"}
 
-표준 RL 루프의 그림이 @fig:rl에 나와 있습니다 (이를 @fig:rlhf의 RLHF 루프와 비교하세요).
+표준 RL 루프의 그림이 @fig:rl 에 나와 있습니다 (이를 @fig:rlhf 의 RLHF 루프와 비교하세요).
 
 ### 간단한 예시: 온도 조절기 {#example-rl-thermostat}
 
 RL이 무엇을 하는지에 대한 기본적인 직관을 쌓기 위해, 방 온도를 목표 온도인 화씨 70도로 유지하려는 온도 조절기를 생각해 봅시다.
 RL에서 에이전트는 태스크에 대한 사전 지식 없이 시작하여 시행착오를 통해 좋은 정책을 발견해야 합니다.
-온도 조절기 예시는 다음과 같은 구성 요소를 가지고 있습니다 (각각이 @eq:rl_dynam의 궤적 분포에 어떻게 매핑되는지는 @fig:thermostat-equation 참조):
+온도 조절기 예시는 다음과 같은 구성 요소를 가지고 있습니다 (각각이 @eq:rl_dynam 의 궤적 분포에 어떻게 매핑되는지는 @fig:thermostat-equation 참조):
 
 - **상태 ($s_t$)**: 현재 방 온도, 예를 들어 화씨 65도.
 - **행동 ($a_t$)**: 히터를 켜거나 끄기.
@@ -68,7 +68,7 @@ $$\pi(a_t = \text{on} \mid s_t) = \begin{cases} 1 & \text{if } s_t < 70^{\circ}\
 
 - **전이**: 히터가 켜져 있으면 방이 따뜻해지고 꺼져 있으면 식습니다. 에이전트는 행동을 통해 이 동역학에 영향을 미치지만, 방이 얼마나 빨리 따뜻해지거나 식는지와 같은 기본 물리 법칙은 에이전트의 통제 밖에 있습니다.
 
-![@eq:rl_dynam의 궤적 분포의 각 항을 온도 조절기 RL 예시에 매핑.](images/thermostat_equation.png){#fig:thermostat-equation .center data-dark-src="images/thermostat_equation-dark.png"}
+![@eq:rl_dynam 의 궤적 분포의 각 항을 온도 조절기 RL 예시에 매핑.](images/thermostat_equation.png){#fig:thermostat-equation .center data-dark-src="images/thermostat_equation-dark.png"}
 
 처음에 온도 조절기의 정책은 본질적으로 무작위입니다 -- 현재 온도를 전혀 고려하지 않고 히터를 켜고 끄며, 방 온도가 급격히 변동합니다.
 많은 시행착오 에피소드를 거치면서, 에이전트는 방이 차가울 때 히터를 켜고 따뜻할 때 끄는 것이 더 많은 보상으로 이어진다는 것을 발견하고, 점차 합리적인 정책으로 수렴합니다.
@@ -183,7 +183,7 @@ RL을 구현하려면 지시 미세조정이나 DPO 유사 알고리즘에 비�
 ### InstructGPT: RLHF의 기초 도구
 
 ChatGPT가 처음 나왔을 때 주변에서, 언어 모델을 사후 학습하기 위해 널리 받아들여진 ("표준적인") 방법은 RLHF를 중심 요소로 하는 세 가지 주요 단계를 가지고 있었습니다 [@lambert2022illustrating] [@ouyang2022training] [@bai2022training].
-"기본" 언어 모델 (대규모 웹 텍스트에서 학습된 다음 토큰 예측 모델) 위에서 수행되는 세 단계는 아래 @fig:rlhf-basic-repeat에 요약되어 있습니다:
+"기본" 언어 모델 (대규모 웹 텍스트에서 학습된 다음 토큰 예측 모델) 위에서 수행되는 세 단계는 아래 @fig:rlhf-basic-repeat 에 요약되어 있습니다:
 
 1. **약 10K 예시에 대한 지시 미세조정**: 이것은 모델이 질의응답 형식을 따르도록 가르치고 주로 인간이 작성한 데이터에서 기본 기술을 가르칩니다.
 2. **응답 쌍이 있는 약 100K 프롬프트로 보상 모델 학습** (논문에서는 33K 프롬프트 사용): 이 모델은 지시 미세조정된 체크포인트 (checkpoint)에서 학습되며 최종 학습에서 모델링하기를 원하는 다양한 가치들을 포착합니다. 보상 모델은 RLHF의 최적화 목표입니다.
@@ -196,7 +196,7 @@ RLHF가 완료되면 모델은 사용자에게 배포될 준비가 됩니다. �
 ### Tülu 3: 지시를 따르는 모델에 RLVR 도입
 
 현대 버전의 사후 학습은 훨씬 더 많은 모델 버전과 학습 단계를 포함합니다 (즉, Llama 2에 문서화된 5개의 RLHF 단계보다 훨씬 많습니다 [@touvron2023llama]).
-예시는 아래 @fig:rlhf-complex에 나와 있으며, 수렴 전에 모델이 수많은 학습 반복을 거칩니다.
+예시는 아래 @fig:rlhf-complex 에 나와 있으며, 수렴 전에 모델이 수많은 학습 반복을 거칩니다.
 
 ![많은 라운드를 가진 현대 사후 학습의 렌더링.](images/rlhf-complex.png){#fig:rlhf-complex}
 
@@ -219,6 +219,7 @@ Tülu 3 레시피는 세 단계로 구성됩니다:
 
 OpenAI의 o1과 같은 추론 언어 모델의 부상으로, 사후 학습의 모범 사례는 학습 단계 전반에 걸쳐 컴퓨팅을 재배치하고 재분배하도록 다시 진화했습니다.
 추론 모델 사후 학습 레시피에 대한 가장 명확한 문서화는 DeepSeek R1 [@guo2025deepseek]이며, 이는 Alibaba의 더 큰 Qwen 3 모델들 (즉, 밀집형 32B와 MoE 235B 모델만) [@yang2025qwen3] 또는 Xiaomi의 MiMo 7B [@xia2025mimo]에도 반영되었습니다.
+
 ![DeepSeek-R1의 다단계 학습 파이프라인. *Nature*에 게재된 DeepSeek R1 논문의 [그림 2](https://www.nature.com/articles/s41586-025-09422-z/figures/2)를 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)에 따라 재현했습니다 [@guo2025deepseek].](images/deepseek-r1-pipeline.png){#fig:deepseek-r1-pipeline .center}
 
 그림(@fig:deepseek-r1-pipeline)에 제시된 DeepSeek 레시피는 다음과 같습니다:

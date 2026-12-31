@@ -36,7 +36,7 @@ RLHF의 기본 파이프라인은 세 단계로 구성됩니다.
 
 RLHF는 기술이 성숙해감에 따라 복잡성이 증가하면서 다양한 도메인에 성공적으로 적용되어 왔습니다.
 RLHF의 초기 획기적인 실험들은 심층 강화학습 [@christiano2017deep], 요약 [@stiennon2020learning], 지시 따르기 [@ouyang2022training], 질의응답을 위한 웹 정보 파싱 [@nakano2021webgpt], 그리고 "정렬 (alignment)" [@bai2022training]에 적용되었습니다.
-초기 RLHF 레시피의 요약은 아래 @fig:rlhf-basic에 나와 있습니다.
+초기 RLHF 레시피의 요약은 아래 @fig:rlhf-basic 에 나와 있습니다.
 
 ![지도 미세조정 (SFT), 보상 모델, 그리고 최적화로 구성된 초기 3단계 RLHF 과정의 렌더링.](images/rlhf-basic.png){#fig:rlhf-basic}
 

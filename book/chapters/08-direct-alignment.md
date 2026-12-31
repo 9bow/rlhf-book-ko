@@ -59,12 +59,12 @@ $$r(x, y) = \beta  \log \frac{\pi_r(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ {#e
 이는 (5장의 Bradley-Terry 모델 섹션에서 보이듯이) 최적 정책에 대한 Bradley-Terry 보상을 도출함으로써 나온다 (@eq:dpo_opt_policy 참조).
 본질적으로, DPO 논문에서 말하듯이, 이 재매개변수화는 "보상 모델이 아닌 최적 정책의 관점에서 인간 선호도 데이터의 확률"을 제공한다---이는 명시적인 보상 모델 학습을 완전히 우회할 수 있음을 의미한다.
 
-최적화기가 줄여야 하는 @eq:dpo_core의 손실을 고려해보자.
+최적화기가 줄여야 하는 @eq:dpo_core 의 손실을 고려해보자.
 여기서, 참조 모델로 정규화된 선택된 응답의 로그 비율이 거부된 응답의 로그 비율보다 클 때 손실이 낮아진다.
 실제로, 이는 제시된 데이터의 토큰 시퀀스에 걸친 모델의 로그 확률의 합이다.
 따라서 DPO는 선택된 응답과 거부된 응답 사이의 상대적 로그 확률의 격차를 벌린다.
 
-@eq:dpo_reward의 보상으로, 무슨 일이 일어나고 있는지 더 해석하기 위해 손실의 그래디언트를 쓸 수 있다:
+@eq:dpo_reward 의 보상으로, 무슨 일이 일어나고 있는지 더 해석하기 위해 손실의 그래디언트를 쓸 수 있다:
 
 $$\nabla_{\theta}\mathcal{L}_{\text{DPO}}(\pi_{\theta}; \pi_{\text{ref}}) = -\beta \mathbb{E}_{(x, y_c, y_r)\sim \mathcal{D}}\left[ w \cdot \left(\nabla_{\theta}\log \pi_{\theta}(y_c \mid x) - \nabla_{\theta}\log \pi_{\theta}(y_r \mid x)\right) \right]$$ {#eq:dpo_gradient}
 
@@ -133,7 +133,7 @@ $$ Z(x) = \sum_y \pi_{\text{ref}}(y|x)\exp\left(\frac{1}{\beta}r(x,y)\right) $$ 
 
 $$ \min_{\pi}\mathbb{E}_{x\sim\mathcal{D}}\mathbb{E}_{y\sim\pi(y|x)}\left[\log\frac{\pi(y|x)}{\frac{1}{Z(x)}\pi_{\text{ref}}(y|x)\exp\left(\frac{1}{\beta}r(x,y)\right)} - \log Z(x)\right] $$ {#eq:dpo_deriv_5}
 
-이것이 어떻게 얻어지는지 보기 위해, @eq:dpo_deriv_4의 최적화에서 대괄호 안의 내부 부분을 고려하자:
+이것이 어떻게 얻어지는지 보기 위해, @eq:dpo_deriv_4 의 최적화에서 대괄호 안의 내부 부분을 고려하자:
 
 $$ \log\frac{\pi(y|x)}{\pi_{\text{ref}}(y|x)} - \frac{1}{\beta}r(x,y) $$ {#eq:dpo_deriv_6}
 
@@ -149,7 +149,7 @@ $\log(x) + \log(y) = \log(x\cdot y)$ (그리고 $Z$를 분모로 이동)를 사�
 
 $$ = \log \frac{\pi(y|x)}{\frac{1}{Z(x)}\pi_{\text{ref}}(y|x)}- \log Z(x) - \frac{1}{\beta}r(x,y) $$ {#eq:dpo_deriv_9}
 
-다음으로, $\frac{1}{\beta}r(x,y)$를 $\log \exp \frac{1}{\beta}r(x,y)$로 전개하고 동일한 연산을 수행하여 @eq:dpo_deriv_5를 얻는데, 여기서 약간 다시 쓴다:
+다음으로, $\frac{1}{\beta}r(x,y)$를 $\log \exp \frac{1}{\beta}r(x,y)$로 전개하고 동일한 연산을 수행하여 @eq:dpo_deriv_5 를 얻는데, 여기서 약간 다시 쓴다:
 
 $$ \min_{\pi}\mathbb{E}_{x\sim\mathcal{D}} \left[ \mathbb{E}_{y\sim\pi(y|x)}\left[\log\frac{\pi(y|x)}{\frac{1}{Z(x)}\pi_{\text{ref}}(y|x)\exp\left(\frac{1}{\beta}r(x,y)\right)} \right] - \log Z(x)\right] $$ {#eq:dpo_deriv_10}
 
@@ -171,7 +171,7 @@ $$ \pi^*(y|x) = \pi(y|x) = \frac{1}{Z(x)}\pi_{\text{ref}}(y|x)\exp\left(\frac{1}
 
 $$p^*(y_1 \succ y_2 \mid x) = \frac{\exp\left(r^*(x,y_1)\right)}{\exp\left(r^*(x,y_1)\right) + \exp\left(r^*(x, y_2)\right)} $$ {#eq:bradley_terry_dpo}
 
-@eq:dpo_opt_policy를 조작하여 최적 보상을 풀 수 있다. 먼저, 양쪽에 로그를 취한다:
+@eq:dpo_opt_policy 를 조작하여 최적 보상을 풀 수 있다. 먼저, 양쪽에 로그를 취한다:
 
 $$\log \pi^*(y|x) = \log \left( \frac{1}{Z(x)}\pi_{\text{ref}}(y|x)\exp\left(\frac{1}{\beta}r^*(x,y)\right) \right)$$ {#eq:dpo_reward_deriv1}
 
@@ -187,7 +187,7 @@ $$\frac{1}{\beta}r^*(x,y) = \log \pi^*(y|x) - \log \pi_{\text{ref}}(y|x) + \log 
 
 $$r^*(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$ {#eq:dpo_reward_full}
 
-그런 다음 @eq:bradley_terry_dpo에 표시된 Bradley-Terry 방정식에 보상을 대입하면:
+그런 다음 @eq:bradley_terry_dpo 에 표시된 Bradley-Terry 방정식에 보상을 대입하면:
 
 $$p^*(y_1 \succ y_2 \mid x) = \frac{\exp\left(\beta \log \frac{\pi^*(y_1 \mid x)}{\pi_{\text{ref}}(y_1 \mid x)} + \beta \log Z(x)\right)}
 {\exp\left(\beta \log \frac{\pi^*(y_1 \mid x)}{\pi_{\text{ref}}(y_1 \mid x)} + \beta \log Z(x)\right) + \exp\left(\beta \log \frac{\pi^*(y_2 \mid x)}{\pi_{\text{ref}}(y_2 \mid x)} + \beta \log Z(x)\right)} $$ {#eq:dpo_loss_deriv0}
@@ -213,13 +213,13 @@ $$
 \end{aligned}
 $${#eq:dpo_loss_deriv4}
 
-이것이 @eq:dpo_core에서 보이는 형태의 DPO 손실 함수다.
+이것이 @eq:dpo_core 에서 보이는 형태의 DPO 손실 함수다.
 DPO 논문에는 실제로는 훨씬 덜 사용되는 Plackett-Luce 모델 하에서의 목적 함수에 대한 추가 도출이 있다 [@rafailov2024direct].
 
 #### 3. Bradley Terry DPO 그래디언트 도출
 
-@eq:dpo_gradient에서 보인 DPO 그래디언트를 모델이 어떻게 학습하는지에 대한 직관을 설명하기 위해 사용했다.
-이를 도출하기 위해, 모델 파라미터에 대한 @eq:dpo_loss_deriv4의 그래디언트를 취해야 한다.
+@eq:dpo_gradient 에서 보인 DPO 그래디언트를 모델이 어떻게 학습하는지에 대한 직관을 설명하기 위해 사용했다.
+이를 도출하기 위해, 모델 파라미터에 대한 @eq:dpo_loss_deriv4 의 그래디언트를 취해야 한다.
 
 $$\nabla_{\theta}\mathcal{L}_{\text{DPO}}(\pi_{\theta}; \pi_{\text{ref}}) = -\nabla_{\theta}\mathbb{E}_{(x,y_c,y_r)\sim\mathcal{D}}\left[ \log \sigma\left(\beta \log \frac{\pi_{\theta}(y_c|x)}{\pi_{\text{ref}}(y_c|x)} - \beta \log \frac{\pi_{\theta}(y_r|x)}{\pi_{\text{ref}}(y_r|x)}\right)\right] $$ {#eq:dpo_grad_0}
 
@@ -254,7 +254,7 @@ DPO 알고리즘의 약점을 해결하기 위해 많은 변형들이 제안되�
 ![DPO에서의 선호도 변위 스케치.](images/dpo_displacement.png){#fig:dpo_issue .center}
 
 DPO에서 *명백한* 핵심 문제 중 하나는 최적화가 선택된 응답과 거부된 응답의 확률 사이의 여백을 증가시키는 방향으로만 유도된다는 것이다.
-수치적으로, 모델은 선택된 응답과 거부된 응답 모두의 확률을 줄이지만, @fig:dpo_issue에 나타난 것처럼 *거부된 응답이 더 큰 폭으로 감소한다*.
+수치적으로, 모델은 선택된 응답과 거부된 응답 모두의 확률을 줄이지만, @fig:dpo_issue 에 나타난 것처럼 *거부된 응답이 더 큰 폭으로 감소한다*.
 직관적으로, 이것이 어떻게 일반화되는지는 명확하지 않지만, 연구들은 이것이 다루어지지 않은 행동들의 확률을 증가시킨다고 주장했다---즉, 언어 모델이 생성할 수 있지만 사후 학습 데이터셋의 분포에 없는 토큰들 [@razin2024unintentional] [@ren2024learning].
 이 **선호도 변위**를 최적화 과정을 조정하는 Cal-DPO [@xiao2024cal]와 보상 형태를 수정하는 AlphaPO [@gupta2025alphapo] 같은 단순한 방법들로 완화할 수 있다.
 실제로 이것의 정확한 영향은 잘 알려져 있지 않지만, 온라인 방법이 일반적인 DPO를 능가할 수 있는 잠재적 이유를 가리킨다.
