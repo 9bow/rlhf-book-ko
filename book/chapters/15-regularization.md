@@ -149,7 +149,9 @@ KL 발산은 두 분포 사이의 예상 로그 비율 $\mathbb{E}_{x \sim P}\!\
 SFT는 목표를 먼저 배치합니다 -- $\text{KL}(\pi_\star \| \pi_\theta)$ -- 반면 RL은 순서를 뒤집습니다 -- $\text{KL}(\pi_\theta \| \pi_\star)$ -- 어느 분포에서 샘플링하는지를 변경합니다.
 샘플들은 학습할 데이터를 제공합니다. 목적, SFT 또는 RL은, 해당 데이터로부터 모델을 형성합니다.
 
-**SFT $\approx$ 순방향 KL.** 순방향 KL의 정의로 시작합니다:
+#### SFT와 순방향 KL
+
+순방향 KL의 정의로 시작합니다:
 
 $$
 \text{KL}(\pi_\star \| \pi_\theta) = \mathbb{E}_{(x,y) \sim \mathcal{D}} \left[ \log \pi_\star(y \mid x) - \log \pi_\theta(y \mid x) \right]
@@ -170,7 +172,9 @@ $$ {#eq:sft_forward_kl}
 
 엔트로피 항이 $\theta$에 대해 상수이므로, 두 손실은 동일한 그래디언트와 동일한 최솟값을 공유합니다 -- SFT 손실을 최소화하는 것은 **순방향 KL** 발산 $\text{KL}(\pi_\star \| \pi_\theta)$를 최소화하는 것과 동등합니다.
 
-**RL $\approx$ 역방향 KL.** 표준 KL 정규화 RL 목적으로 시작합니다:
+#### RL과 역방향 KL
+
+표준 KL 정규화 RL 목적으로 시작합니다:
 
 $$
 \max_\pi \; \mathcal{J}_\text{RL}(\theta) = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi(\cdot \mid x)} \left[ r(x, y) \right] - \beta \cdot \text{KL}\!\left(\pi(\cdot \mid x) \| \pi_\text{ref}(\cdot \mid x)\right)
@@ -269,7 +273,7 @@ RL 정책에서 더 작은 KL 이동을 유발하는 것이 무엇인지 파악�
 ## 다른 유형의 정규화
 
 사후 학습 문헌 내에서, 많은 주요 모델들이 그들의 설정 내에서 선두 성능에 도달하는 데 도움이 되는 다른 정규화 방법들을 포함합니다.
-이 두 가지 예시는 일부 주요 모델들이 안정적인 최적화를 얻기 위해 사후 학습 설정을 어떻게 조작했는지 그림을 그리기 위해 포함된 것이며, 모든 설정에서 명시적으로 작동해야 하는 도구로서가 아닙니다.
+이러한 예시는 일부 주요 모델들이 안정적인 최적화를 얻기 위해 사후 학습 설정을 어떻게 조작했는지 그림을 그리기 위해 포함된 것이며, 모든 설정에서 명시적으로 작동해야 하는 도구로서가 아닙니다.
 더 많은 창의적인 솔루션들이 작동할 수 있고 발견될 것입니다!
 
 ### 사전 학습 그래디언트
@@ -287,8 +291,10 @@ $$
 J(\theta) = \mathbb{E}_{(x,y) \sim \mathcal{D}_{\pi_{\text{RL},\theta}}} \left[ r_{\theta}(y \mid x) - \lambda r_{\text{reg.}} \right] + \gamma \mathbb{E}_{x \sim \mathcal{D}_{\text{pretrain}}} \left[ \log(\pi_{\text{RL},\theta}(x)) \right]
 $$ {#eq:objective_pretraining}
 
+### DPO의 다음 토큰 정확도
+
 최근 연구는 직접 선호도 최적화 (DPO)의 최적화를 균형 잡기 위해 음의 로그 우도 (NLL) 항을 사용할 것을 제안했습니다 [@pang2024iterative].
-DPO 손실의 쌍별 특성을 감안할 때, 동일한 손실 수정이 보상 모델 훈련에 적용될 수 있어, 모델이 정확한 텍스트를 예측하도록 제한합니다(작업을 발표하지 않은 연구소의 소문).
+DPO 손실의 쌍별 특성을 감안할 때, 동일한 손실 수정이 보상 모델 훈련에 적용될 수 있어, 모델이 정확한 텍스트를 예측하도록 제한합니다.
 
 최적화는 DPO에 대한 수정으로 따릅니다.
 $$\mathcal{L}_{\text{DPO+NLL}} = \mathcal{L}_{\text{DPO}}(c_i^w, y_i^w, c_i^l, y_i^l \mid x_i) + \alpha \mathcal{L}_{\text{NLL}}(c_i^w, y_i^w \mid x_i)

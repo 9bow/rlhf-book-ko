@@ -258,11 +258,20 @@ ORM의 훈련 데이터는 표준 선호도 조정과 유사한 방식으로 구
 일반적인 보상 모델은 선형 헤드로 전체 시퀀스에 로짓 하나를 출력한다. 이 구현은 작은 헤드로 토큰마다 스칼라 로짓을 출력한다. 원래 GSM8K 논문은 이 ORM을 다음 토큰 언어 모델링 손실과 함께 학습했지만, 이것이 이후의 기본 관행으로 이어지지는 않았다.
 
 `outcome reward model`이라는 표현은 2022년에 결과 감독 ORM과 과정 보상 모델을 비교한 연구 [@uesato2022solving]에서 등장했다. 이 연구 계열에는 별도 스칼라 헤드 대신 LLM 토크나이저의 `correct`·`incorrect` 토큰을 단계 수준 신호로 쓰는 구현도 있다.
-형식적으로, [@lyu2025exploring]에 따르면 이는 토큰별 이진 교차 엔트로피 (binary cross-entropy) 손실이다:
 
-$$\mathcal{L}_{\text{CE}}(\theta) = -\mathbb{E}_{(s,r)\sim \mathcal{D}}\left[r\log p_\theta(s) + (1-r)\log(1-p_\theta(s))\right]$$ {#eq:orm_loss}
+이 책에서 따르는 표준 구현은 *Let's Verify Step by Step* 논문 [@lightman2023let]의 방식으로, 결과 보상 모델은 교차 엔트로피 손실을 사용해 답이 올바른지를 토큰별로 예측하도록 훈련된다.
 
-여기서 $r \in \{0,1\}$은 이진 레이블로 1은 주어진 프롬프트에 대한 올바른 답에 적용되고 0은 잘못된 답에 적용되며, $p_\theta(s)$는 훈련 중인 모델로부터의 정확도의 예측 확률에 비례하는 스칼라이다.
+형식적으로, 토큰별 손실은 모든 완성 토큰에 이진 교차 엔트로피 (binary cross-entropy)를 적용하며, 각 토큰의 결과 확률이 시퀀스의 결과 레이블에 가까워지도록 훈련한다:
+
+$$\mathcal{L}_{\text{token}}(\theta) = -\mathbb{E}_{(s,r)\sim \mathcal{D}}\left[\frac{1}{T}\sum_{t=1}^{T} \left( r\log p_\theta(s_t) + (1-r)\log\left(1-p_\theta(s_t)\right) \right)\right]$$ {#eq:orm_token_loss}
+
+여기서 $s$는 토큰 $T$개로 이루어진 완성이고, $r \in \{0,1\}$은 이진 레이블로 1은 주어진 프롬프트에 대한 올바른 답에, 0은 잘못된 답에 적용된다. $p_\theta(s_t) = \sigma(w_\theta(s_t))$는 모델의 스칼라 로짓 $w_\theta(s_t)$로부터 토큰 $t$에서 예측한 정답 확률이다.
+
+[@lyu2025exploring]을 따르는 더 단순한 형태의 ORM은 시퀀스 수준의 교차 엔트로피 손실을 사용하며, 훈련한 모델은 이후 토큰별 추론에 사용된다:
+
+$$\mathcal{L}_{\text{CE}}(\theta) = -\mathbb{E}_{(s,r)\sim \mathcal{D}}\left[r\log \bar{p}_\theta(s) + (1-r)\log(1-\bar{p}_\theta(s))\right]$$ {#eq:orm_loss}
+
+여기서 $r \in \{0,1\}$은 이진 레이블로 1은 주어진 프롬프트에 대한 올바른 답에 적용되고 0은 잘못된 답에 적용된다. $\bar{p}_\theta(s) = \sigma\left(\frac{1}{T}\sum_{t=1}^{T} w_\theta(s_t)\right)$는 토큰별 로짓의 평균을 완성 전체가 올바를 확률 하나로 변환한다. 평균을 낸 뒤에 시그모이드를 적용하므로, 이는 토큰별 확률의 평균과는 다르다.
 코드에서 이 결과 레이블은 모든 완성 토큰에 복사되고, 프롬프트 토큰은 `-100`으로 마스킹되어 손실에 기여하지 않는다.
 
 결과 보상 모델(그리고 과정 보상 모델에서 볼 것처럼 다른 유형들)을 구현하는 것은 완성이 올바른 샘플인지에 따라 토큰별로 교차 엔트로피 손실을 적용하는 것을 포함한다.

@@ -26,6 +26,8 @@ RLHF 과정에서 강화학습 (RL) 알고리즘은 보상 모델로부터 받�
 이 장에서는 보상 모델이 온-정책 데이터에 제공하는 신호로부터 학습하는 데 사용되는 다양한 알고리즘의 수학적 원리와 트레이드오프를 설명한다.
 이 알고리즘들은 수천 또는 수백만 개의 배치에 걸쳐 더 큰 프롬프트 집합에 대해 여러 에폭 동안 실행되며, 각 배치 사이마다 그래디언트 업데이트가 이루어진다.
 
+## RLHF에서 강화학습의 역할
+
 RLHF를 언어 모델에 적용하면서 대중화된 알고리즘은 정책 그래디언트 강화학습 (RL) 알고리즘이다.
 Proximal Policy Optimization (PPO, 근위 정책 최적화), Group Relative Policy Optimization (GRPO, 그룹 상대 정책 최적화), REINFORCE 등의 이 알고리즘들은 최근에 생성된 샘플을 사용하여 모델을 업데이트한다 (AlphaGo와 같은 프로젝트에서 사용된 Deep Q-Networks, DQN처럼 점수를 리플레이 버퍼에 저장하는 알고리즘과 달리).
 이 절에서는 정책 그래디언트 알고리즘의 기초와 현대 RLHF 프레임워크에서의 활용 방식을 다룬다.
@@ -36,7 +38,7 @@ Proximal Policy Optimization (PPO, 근위 정책 최적화), Group Relative Poli
 ![RLHF 훈련 루프 개요. 데이터셋의 프롬프트가 튜닝된 정책에 전달되면, 정책은 완성을 생성한다. 보상 모델이 이 완성에 점수를 매기는 동안, 고정된 초기 모델(일반적으로 RL 이전의 명령어 튜닝 모델)은 동일한 텍스트에 대한 로그 확률을 계산하여 과도한 이탈을 방지하는 KL 페널티를 산출한다. 결합된 보상 신호는 이후 정책 파라미터에 대한 강화학습 업데이트를 유도한다.](images/rlhf-overview.png){#fig:rlhf-overview}
 
 ChatGPT와 함께 RLHF가 등장했을 때, PPO의 변형이 사용되었다는 것이 널리 알려져 있었고, 많은 초기 연구들이 그것을 기반으로 구축되었다.
-시간이 지남에 따라 여러 연구 프로젝트들이 REINFORCE 스타일 알고리즘의 가능성을 보여주었으며 [@ahmadian2024back] [@wang2024helpsteer2p], 보상 모델 없이도 PPO에 비해 단순하고(메모리를 절약하여 필요한 GPU 수를 줄임), 가치 추정이 더 간단하다는 점(분산 감소를 위해 이점을 계산하는 방법인 Generalized Advantage Estimation, GAE 불필요)이 장점으로 부각되었다.
+시간이 지남에 따라 여러 연구 프로젝트들이 REINFORCE 스타일 알고리즘의 가능성을 보여주었으며 [@ahmadian2024back] [@wang2024helpsteer2p], 별도의 가치 모델이 없어 PPO에 비해 단순하고(메모리를 절약하여 필요한 GPU 수를 줄임), 이점 추정이 더 간단하다는 점(분산 감소를 위해 이점을 계산하는 방법인 Generalized Advantage Estimation, GAE 불필요)이 장점으로 부각되었다.
 GRPO를 포함한 더 많은 알고리즘들이 등장했으며, 특히 추론 작업에서 인기를 끌고 있지만, 일반적으로 이러한 알고리즘 대부분은 특정 작업에 맞게 조정될 수 있다.
 이 장에서는 정규 RLHF 문헌의 확립에 핵심적인 역할을 한 세 가지 알고리즘과 핵심 정책 그래디언트 설정을 다룬다.
 
@@ -384,7 +386,7 @@ $$\rho(\theta) = \frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}$$ {#eq:P
 정책의 그래디언트를 계산하는 과정에서 나타나며, 매우 직관적인 방식으로 파라미터 업데이트를 제어한다.
 임의의 데이터 배치에서, 정책 비율은 이 배치에 대한 첫 번째 그래디언트 스텝에서 1로 시작한다. 이 시점에서 $\pi_{\theta}$와 $\pi_{\theta_{\text{old}}}$가 동일하기 때문이다. 그런 다음 다음 그래디언트 스텝에서, 해당 그래디언트 스텝이 긍정적인 이점을 가진 특정 토큰의 likelihood를 증가시켰다면 정책 비율은 1보다 커지고, 반대의 경우에는 1보다 작아진다. 일반적인 관행은 $\pi_{\theta_{\text{old}}}$를 업데이트하기 전에 배치당 1-4 그래디언트 스텝을 취하는 것이다.
 
-#### PPO 목적함수 이해
+### PPO 목적함수 이해
 
 전반적으로, PPO 목적함수는 목적함수 대 정책 비율의 플롯의 두 선으로 시각화할 수 있으며, 이는 @fig:ppo-obj 에 나와 있다.
 PPO 목적함수는 샘플링된 행동의 확률을 변경하여 최대화된다.
@@ -413,7 +415,7 @@ PPO 목적함수는 샘플링된 행동의 확률을 변경하여 최대화된�
 
 같은 영역을 항별로 쓰면 다음과 같다:
 
-**긍정적 이점 ($A_t > 0$)**
+#### 긍정적 이점 ($A_t > 0$)
 
 이는 취해진 행동이 가치 함수에 따르면 유익했음을 의미하며, 미래에 그 행동을 취할 가능도를 높이고 싶다는 것이다. 이제 정책 비율 $\rho(\theta)$의 다양한 경우를 살펴보자:
 
@@ -449,7 +451,7 @@ PPO 목적함수는 샘플링된 행동의 확률을 변경하여 최대화된�
 - $\pi_{\text{new}}(a) \leq (1+\varepsilon) \pi_{\text{old}}(a)$인 경우에만 그래디언트 스텝을 수행한다. 직관적으로, 이점이 긍정적이었으므로 행동의 확률을 높이고 싶지만, 과도하게 가능도를 높이고 싶지는 않다.
 - 결정적으로, $\pi_{\text{new}}(a) > (1+\varepsilon) \pi_{\text{old}}(a)$일 때는 어떤 업데이트도 수행하지 않으며, 클리핑된 목적함수의 그래디언트는 $0$이다. 직관적으로, 새 정책에서 행동이 이미 더 많이 표현되어 있으므로 과도하게 강화하고 싶지 않다.
 
-**부정적 이점 ($A_t < 0$)**
+#### 부정적 이점 ($A_t < 0$)
 
 이는 취해진 행동이 가치 함수에 따르면 해로웠음을 의미하며, 미래에 그 행동을 취할 가능도를 낮추고 싶다는 것이다. 이제 정책 비율 $\rho(\theta)$의 다양한 경우를 살펴보자:
 
@@ -488,7 +490,7 @@ PPO 목적함수는 샘플링된 행동의 확률을 변경하여 최대화된�
 신뢰 영역 내에서 PPO는 표준 정책 그래디언트 형태와 거의 동일하다는 점을 기억하는 것이 중요하다.
 
 
-#### 가치 함수와 PPO
+### 가치 함수와 PPO
 
 PPO 내의 가치 함수는 토큰별 가치를 예측하는 데 사용되는 모델의 추가 사본이다.
 전통적인 RL에서 토큰(또는 상태)의 가치는 해당 시점부터의 미래 리턴을 예측하는 것으로, 종종 할인을 포함한다.
@@ -703,6 +705,50 @@ CISPO와 GSPO 모두 수치적 문제로 알려진 대규모 MoE 모델에 RL을
 
 CISPO는 또한 비대칭 클리핑 범위($\varepsilon_{\text{low}} \neq \varepsilon_{\text{high}}$)를 허용하는데, 이는 이 장 후반에서 다룰 DAPO의 "높게 클리핑" 수정과 유사하며, 모델이 확률을 높이고자 하는 토큰에 대해 더 큰 업데이트를 허용함으로써 탐색을 장려할 수 있습니다.
 관련 연구로는 테이퍼드 오프-정책 REINFORCE(TOPR) [@leroux2025topr]가 있으며, 이는 목적함수 내부에서 클리핑하는 PPO/GRPO와 달리 IS 가중치를 직접 클리핑하고(CISPO처럼), 시퀀스 수준에서 작동하며(GSPO처럼), 보상 부호에 따른 비대칭 클리핑을 사용합니다—양의 보상에 대해서는 IS 보정을 적용하지 않고, 음의 보상에 대해서는 비율을 $[0, 1]$로 클리핑합니다—안정적인 오프-정책 학습을 가능하게 합니다.
+
+
+### 알고리즘 비교
+
+이 장의 알고리즘은 모두 같은 핵심 그래디언트 형태(@eq:policy_gradient_intuition)를 공유하지만, 이점을 추정하고 최적화를 제어하는 방식이 다릅니다:
+
+- **REINFORCE**: 가장 단순한 정책 그래디언트 구현으로, 보상의 Monte Carlo 추정치와 분산을 줄이기 위한 상태 기반 기준선을 사용합니다.
+- **RLOO**: 프롬프트마다 여러 샘플을 사용하는 REINFORCE로, 각 샘플의 기준선을 나머지 샘플의 평균 보상(leave-one-out)으로 두어 그래디언트 분산을 줄입니다.
+- **PPO**: 학습된 가치 함수와 클리핑된 정책 비율을 추가해 더 정확하고 안정적인 그래디언트 업데이트를 얻습니다.
+- **GRPO**: PPO를 단순화한 변형으로, 프롬프트마다 여러 완성을 묶고 그룹 내에서 보상을 정규화해 이점을 계산하므로 가치 함수가 필요 없습니다.
+- **CISPO**: REINFORCE 계열 알고리즘으로, PPO/GRPO처럼 목적함수를 클리핑하는 대신 중요도 샘플링 가중치를 클리핑하고 안정성을 위해 그래디언트를 차단합니다. 따라서 모든 토큰이 그래디언트 신호를 받습니다.
+- **GSPO**: GRPO와 비슷하지만 정책 비율을 완성 길이로 정규화해 길이 편향을 방지합니다.
+- **DPO**: RL 알고리즘은 아니지만, 별도의 보상 모델을 완전히 건너뛰고 선호도 쌍에서 직접 최적화하여 같은 선호도 최적화 문제를 푸는 방법입니다(8장 참조).
+
+위의 정책 그래디언트 알고리즘은 모두 온-정책을 전제로 유도되었지만, 실제로는 대부분 약간 오프-정책으로 적용됩니다. DPO와 8장의 다른 직접 정렬 알고리즘은 기본적으로 오프-정책입니다.
+모든 알고리즘은 학습된 보상 모델이나 검증 가능한 보상과 함께 사용할 수 있습니다.
+학습된 가치 함수가 필요한 것은 PPO뿐입니다.
+REINFORCE와 RLOO에는 중요도 샘플링 비율이 없습니다. 나머지 알고리즘은 롤아웃 배치마다 여러 그래디언트 스텝을 수행할 수 있도록 각각 이 비율을 도입하며, 아래에 요약한 것처럼 적용 단위와 클리핑 전략이 다릅니다.
+
+| 방법 | IS 단위 | 클리핑 방식 | 이점 |
+| :----- | :-----------: | :------------------: | :-------------------: |
+| **REINFORCE** | 없음 | 없음 | Monte Carlo 기준선 |
+| **RLOO** | 없음 | 없음 | Leave-one-out |
+| **PPO** | 토큰 | 목적함수(양방향) | 학습된 가치 함수 |
+| **GRPO** | 토큰 | 목적함수(양방향) | 그룹 상대 |
+| **GSPO** | 시퀀스 | 목적함수(양방향) | 그룹 상대 |
+| **CISPO** | 토큰 | 가중치(그래디언트 차단) | 그룹 상대 |
+Table: 정책 그래디언트 알고리즘 비교. {#tbl:pg_compare}
+
+각 방법의 핵심 손실 $\mathcal{L}(\theta)$는 다음과 같습니다:
+
+$$\begin{aligned}
+\textbf{REINFORCE:}\quad & -\frac{1}{T}\sum_{t=1}^{T}\log \pi_\theta(a_t\mid s_t)\,\big(G_t - b(s_t)\big) \\[6pt]
+\textbf{RLOO:}\quad & -\frac{1}{K}\sum_{i=1}^{K}\sum_t \log \pi_\theta(a_{i,t}\mid s_{i,t})\left(R_i-\frac{1}{K-1}\sum_{j\neq i}R_j\right) \\[6pt]
+\textbf{CISPO:}\quad & -\sum_{i,t} \mathrm{sg}(\hat{\rho}_{i,t})\, A_{i,t} \log \pi_\theta(a_{i,t}\mid s_{i,t}) \\
+& \quad \hat{\rho}_{i,t} = \mathrm{clip}(\rho_{i,t},\, 1-\varepsilon_{\text{low}},\, 1+\varepsilon_{\text{high}}) \\[6pt]
+\textbf{PPO:}\quad & -\frac{1}{T}\sum_{t=1}^{T}\min\!\big(\rho_t A_t,\ \mathrm{clip}(\rho_t,1-\varepsilon,1+\varepsilon)\, A_t\big) \\
+& \quad \rho_t = \frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)} \\[6pt]
+\textbf{GRPO:}\quad & -\frac{1}{G}\sum_{i=1}^{G}\min\!\big(\rho_i A_i,\ \mathrm{clip}(\rho_i,1-\varepsilon,1+\varepsilon)\, A_i\big) \\
+& \quad \rho_i = \frac{\pi_\theta(a_i\mid s)}{\pi_{\theta_{\text{old}}}(a_i\mid s)},\quad A_i = \frac{r_i-\mathrm{mean}(r_{1:G})}{\mathrm{std}(r_{1:G})} \\[6pt]
+\textbf{GSPO:}\quad & -\frac{1}{G}\sum_{i=1}^{G}\min\!\big(\rho_i A_i,\ \mathrm{clip}(\rho_i,1-\varepsilon,1+\varepsilon)\, A_i\big) \\
+& \quad \rho_i = \left(\frac{\pi_\theta(a_i\mid s)}{\pi_{\theta_{\text{old}}}(a_i\mid s)}\right)^{1/|a_i|} \\[6pt]
+\textbf{DPO:}\quad & -\mathbb{E}_{(x,y^{w},y^{l})}\!\left[\log \sigma\!\big(\beta[\Delta\log \pi_\theta(x)-\Delta\log \pi_{\mathrm{ref}}(x)]\big)\right]
+\end{aligned}$$
 
 
 ## 구현
@@ -976,14 +1022,18 @@ $$ {#eq:tis_backend}
 이 두 보정은 상호 보완적이지만, 서로 다른 이유로 정책 그래디언트 구현에 포함됩니다—하나는 RL 배치의 훈련 내 정책 드리프트를 보상하고, 다른 하나는 구현으로 인한 발산을 보상합니다—그리고 동시에 적용될 수 있습니다.
 어떻게 결합되는지는 알고리즘에 따라 다릅니다:
 
-**TIS를 사용하는 REINFORCE**(단일 그래디언트 스텝): 정책 드리프트가 없으므로($\pi_\theta = \pi_{\theta_\text{old}}$) 유일한 불일치는 학습자와 샘플러 사이에 있습니다.
+#### TIS를 사용하는 REINFORCE (단일 그래디언트 스텝)
+
+정책 드리프트가 없으므로($\pi_\theta = \pi_{\theta_\text{old}}$) 유일한 불일치는 학습자와 샘플러 사이에 있습니다.
 여기서 $\pi_{\theta_\text{old}} = \pi_\theta^{\text{sampler}}$이며, TIS가 직접 학습자-샘플러 간격을 보정합니다:
 
 $$
 \nabla_\theta J \approx \mathbb{E}_{a \sim \pi_\theta^{\text{sampler}}} \left[ \tilde{\rho}_t^{\text{learner}} \cdot A_t \cdot \nabla_\theta \log \pi_\theta^{\text{learner}}(a_t \mid s, a_{<t}) \right].
 $$ {#eq:reinforce_tis}
 
-**TIS를 사용하는 PPO/GRPO**(여러 그래디언트 스텝): 이제 두 비율이 모두 활성화됩니다.
+#### TIS를 사용하는 PPO/GRPO (여러 그래디언트 스텝)
+
+이제 두 비율이 모두 활성화됩니다.
 신중한 구현에서, 정책 비율의 "이전 로그 확률"은 학습자에서 재계산되므로(GSPO 논문 [@zheng2025gspo] 참조), 정책 비율 $\rho_t^{\text{policy}} = \pi_\theta^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{learner}}$는 순수한 정책 드리프트를 포착하고, $\tilde{\rho}_t^{\text{learner}} = \min(\pi_{\theta_\text{old}}^{\text{learner}} / \pi_{\theta_\text{old}}^{\text{sampler}},\; C)$는 생성 체크포인트에서 백엔드 불일치를 별도로 보정합니다:
 
 $$
